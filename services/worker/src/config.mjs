@@ -43,6 +43,15 @@ export const config = {
   duracaoMin: Number(env.DURACAO_MIN ?? 60),
   duracaoMax: Number(env.DURACAO_MAX ?? 65),
   playlistSemanal: (env.PLAYLIST_SEMANAL ?? "1") === "1",
+  /** Vídeo longo da semana: compilado horizontal dos 10, montado depois que os 10 shorts são aprovados */
+  longo: (env.LONGO ?? "1") === "1",
+  /** dia da semana do longo (1 = segunda … 7 = domingo) e horário (Brasília) */
+  longoDia: Number(env.LONGO_DIA ?? 5),
+  longoHorario: env.LONGO_HORARIO ?? "18:00",
+  /** MM-DD: se o dia do longo cair num desses, ele sai na véspera (ex.: Natal e Ano-Novo numa sexta) */
+  feriados: (env.FERIADOS ?? "12-25,01-01").split(",").map((s) => s.trim()).filter(Boolean),
+  /** a prévia do longo no Telegram precisa caber no limite de 50 MB da API de bots */
+  previaMaxMb: Number(env.PREVIA_MAX_MB ?? 45),
   canalNome: env.CANAL_NOME ?? "Cabe No Seu Time",
   /** serviço cérebro (pautas): /pauta e /agenda no Telegram */
   cerebroUrl: env.CEREBRO_URL ?? "http://localhost:8080",

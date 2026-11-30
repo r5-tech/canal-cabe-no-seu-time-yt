@@ -1,4 +1,6 @@
 // Uso: node scripts/render.mjs ../../data/prontos/2026-w48-01.json [saida.mp4] [--frames=0-30] [--still=120]
+// O vídeo longo usa o mesmo script: node scripts/render.mjs ../../data/prontos/2026-w49-longo.json
+// (gera também <saida>.capitulos.json, que o worker usa na descrição do YouTube)
 import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { execFileSync } from "node:child_process";
@@ -24,9 +26,11 @@ const publicDir = path.join(DATA_DIR, "public");
 fs.cpSync(path.resolve(__dirname, "../../../assets"), path.join(publicDir, "assets"), { recursive: true });
 
 const serveUrl = await bundle({ entryPoint: path.resolve(__dirname, "../src/index.ts"), publicDir });
-const composition = await selectComposition({ serveUrl, id: "ShortScout", inputProps: ep, browserExecutable });
+const compId = ep.formato === "longo" ? "LongoScout" : "ShortScout";
+const composition = await selectComposition({ serveUrl, id: compId, inputProps: ep, browserExecutable });
 
 if (flags.still !== undefined) {
+  console.log(`${compId}: ${composition.durationInFrames} frames (${(composition.durationInFrames / composition.fps).toFixed(1)} s)`);
   const frames = String(flags.still).split(",").map(Number);
   for (const f of frames) {
     const out = saida.replace(/\.mp4$/, `-f${f}.png`);
@@ -54,5 +58,8 @@ if (flags.still !== undefined) {
   fs.renameSync(saida, tmp);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", tmp, "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", saida]);
   fs.rmSync(tmp);
+  if (composition.props?.capitulos) {
+    fs.writeFileSync(saida.replace(/\.mp4$/, ".capitulos.json"), JSON.stringify(composition.props.capitulos, null, 2));
+  }
   console.log(`${saida} (${composition.durationInFrames} frames) em ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 }

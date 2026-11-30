@@ -1,6 +1,7 @@
 import { config, log } from "./config.mjs";
 import { kv } from "./db.mjs";
 import { aprovar, aprovarSemana, comando, marcarPublicados, processarProximo, publicarAprovados, publicarInstagram, rejeitar, sincronizar } from "./acoes.mjs";
+import { aprovarLongo, marcarLongosPublicados, processarLongo, publicarLongos, rejeitarLongo, sincronizarLongos } from "./longo.mjs";
 import * as tg from "./telegram.mjs";
 
 const INTERVALO_MS = 60_000;
@@ -11,6 +12,7 @@ async function ciclo() {
   ocupado = true;
   try {
     sincronizar();
+    sincronizarLongos();
     const forcar = kv.get("forcar") === "1";
     if (forcar) kv.set("forcar", "0");
     // processa em sequência enquanto houver trabalho (um short por vez); /render libera a fila toda
@@ -19,7 +21,12 @@ async function ciclo() {
     while (await processarProximo({ forcar })) await publicarInstagram();
     await publicarAprovados();
     await publicarInstagram();
+    // vídeo longo: só depois dos shorts (o render dele leva dezenas de minutos)
+    sincronizarLongos();
+    if (await processarLongo({ forcar })) await publicarInstagram();
+    await publicarLongos();
     marcarPublicados();
+    marcarLongosPublicados();
   } catch (e) {
     log("erro no ciclo:", e);
   } finally {
@@ -28,7 +35,7 @@ async function ciclo() {
 }
 
 log(
-  `worker iniciado · horários ${config.horarios.join(", ")} · janela ${config.janelaRender}${config.instagram ? " · + Instagram" : ""}${config.dryRun ? " · DRY_RUN" : ""}`,
+  `worker iniciado · horários ${config.horarios.join(", ")} · janela ${config.janelaRender}${config.instagram ? " · + Instagram" : ""}${config.longo ? ` · longo dia ${config.longoDia} às ${config.longoHorario}` : ""}${config.dryRun ? " · DRY_RUN" : ""}`,
 );
 
 tg.escutar({
@@ -38,6 +45,12 @@ tg.escutar({
     if (texto.startsWith("/render")) ciclo();
   },
   aoBotao: async (acao, id, messageId) => {
+    if (acao === "lok" || acao === "lno") {
+      const r = acao === "lok" ? await aprovarLongo(id, messageId) : await rejeitarLongo(id, messageId);
+      log(r);
+      if (acao === "lok") ciclo();
+      return;
+    }
     if (acao === "lote") {
       await tg.enviarMensagem(await aprovarSemana(id));
       return ciclo();
