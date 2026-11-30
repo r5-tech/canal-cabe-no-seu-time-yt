@@ -50,6 +50,8 @@ Campos fixos: `voz: "pm_alex"`, `velocidade: 1.15`, `musica: "scout-01"`. O `tem
 
 Use `fichas/exemplo/2026-w48-01.json` (Rômulo) como modelo de tom e de estrutura.
 
+As mesmas dez fichas viram o **vídeo longo** da sexta (compilado horizontal, sem pesquisa extra). Na abertura dele, o `numero` e o `rotulo` do gancho do #10 ao #2 passam em flashes sem o nome do jogador, então o gancho precisa se sustentar sozinho; e o ranking final mostra o `preco` do veredito ao lado de cada nome.
+
 ## 5. Validar, commitar e avisar
 ```bash
 cd packages/video && npm install && cd ../..

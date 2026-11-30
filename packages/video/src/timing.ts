@@ -14,14 +14,17 @@ export const FINAL_SEG = 2.5;
 
 export const palavras = (t: string) => t.split(/\s+/).filter(Boolean);
 
-export const duracaoCenaFrames = (cena: Cena) => {
+/** Qualquer trecho narrado (cena do short, abertura e ranking do vídeo longo). */
+export type Narrado = Pick<Cena, "narracao" | "duracao" | "duracaoAudio">;
+
+export const duracaoNarradaFrames = (n: Narrado, minSeg = MIN_SEG) => {
   const seg =
-    cena.duracao ??
-    (cena.duracaoAudio !== undefined
-      ? cena.duracaoAudio + RESPIRO_SEG
-      : palavras(cena.narracao).length / PALAVRAS_POR_SEGUNDO + 0.5);
-  return Math.round(Math.max(seg, MIN_SEG) * FPS);
+    n.duracao ??
+    (n.duracaoAudio !== undefined ? n.duracaoAudio + RESPIRO_SEG : palavras(n.narracao).length / PALAVRAS_POR_SEGUNDO + 0.5);
+  return Math.round(Math.max(seg, minSeg) * FPS);
 };
+
+export const duracaoCenaFrames = (cena: Cena) => duracaoNarradaFrames(cena);
 
 export const duracaoTotalFrames = (f: Ficha) =>
   f.cenas.reduce((acc, c) => acc + duracaoCenaFrames(c), 0) + Math.round(FINAL_SEG * FPS);

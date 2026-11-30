@@ -73,3 +73,32 @@ export function dentroDaJanela(agora = new Date()) {
   const hora = Number(new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", hour12: false, timeZone: "America/Sao_Paulo" }).format(agora));
   return ini <= fim ? hora >= ini && hora < fim : hora >= ini || hora < fim;
 }
+
+const somarDias = (ymd, n) => {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+const feriado = (ymd) => config.feriados.includes(ymd.slice(5));
+
+/** Dia (YYYY-MM-DD) do vídeo longo da semana: o dia configurado ou, se for feriado, a véspera. */
+export function diaDoLongo(semana) {
+  let d = somarDias(segundaDaSemana(semana), config.longoDia - 1);
+  while (feriado(d)) d = somarDias(d, -1);
+  return d;
+}
+
+/**
+ * Horário (ISO UTC) do vídeo longo: sexta 18h por padrão. Se a aprovação chegar tarde,
+ * vai para o mesmo horário do próximo dia que não seja feriado.
+ */
+export function horarioDoLongo(semana, agora = new Date()) {
+  const minimo = agora.getTime() + config.antecedenciaMinHoras * 3_600_000;
+  let d = diaDoLongo(semana);
+  for (let i = 0; i < 30; i++, d = somarDias(d, 1)) {
+    if (i > 0 && feriado(d)) continue;
+    const t = new Date(`${d}T${config.longoHorario}:00${config.fusoOffset}`).getTime();
+    if (t >= minimo) return new Date(t).toISOString();
+  }
+  throw new Error(`sem horário para o longo de ${semana}`);
+}
