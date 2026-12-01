@@ -30,6 +30,7 @@ canal-cabe-no-seu-time-yt/
 │  ├─ src/LongoScout.tsx              # vídeo longo 1920×1080: abertura, os 10 com as cenas dos shorts, ranking final
 │  ├─ src/{timingLongo,textosLongo}.ts # tempos e capítulos do longo; narração da abertura e do ranking
 │  └─ scripts/{preparar,preparar-longo,render}.mjs   # voz → data/prontos ; vídeo → data/out
+├─ identidade/                        # avatar, banner, marca d'água, destaques e textos do canal
 ├─ services/tts/                      # Kokoro (o mesmo da Novelinha)
 ├─ services/worker/                   # fila, Telegram, YouTube
 ├─ services/cerebro/                  # pautas em SQLite + front mínimo (porta 8080, só no Tailscale)
