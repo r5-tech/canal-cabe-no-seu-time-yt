@@ -19,6 +19,8 @@ A cara geral é de **painel de dados**: fundo azul-noite com grade fina e marcas
 | `png/destaque-*.png` | Capas dos destaques do Instagram: top10, sub20, contratos, europa, veredito | 1080×1920, ícone no círculo central |
 | `png/folha-da-marca.png` | Referência rápida de cores e fontes | 1600×1000 |
 
+Nos shorts, o acento e o fundo trocam a cada série (`cor` da ficha; veja "Cor de cada série" no README da raiz). A paleta abaixo é a do canal: avatar, banner, vídeo longo e capa do longo.
+
 ### Paleta
 | Nome | Hex | Uso |
 |---|---|---|

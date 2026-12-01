@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Cena, Ficha } from "./schema";
-import { br, caber, COR, Entra, Linha, MONO, TEXTO, TITULO, useEntrada } from "./visual";
+import { br, caber, COR, Entra, Linha, MONO, TEXTO, TITULO, useEntrada, usePaleta } from "./visual";
 
 type Props<T extends Cena["tipo"]> = { cena: Extract<Cena, { tipo: T }> };
 
@@ -29,6 +29,7 @@ const rotuloDado = (texto: string | undefined, base: number): React.CSSPropertie
 });
 
 const Gancho: React.FC<Props<"gancho"> & { jogador: Ficha["jogador"] }> = ({ cena, jogador }) => {
+  const COR = usePaleta();
   const p = useEntrada(3, 36);
   const fAlerta = useEntrada(44, 10);
   const tam = caber(cena.numero, 520, 3);
@@ -70,6 +71,7 @@ const Gancho: React.FC<Props<"gancho"> & { jogador: Ficha["jogador"] }> = ({ cen
 };
 
 const LinhaDoTempo: React.FC<Props<"linhaDoTempo">> = ({ cena }) => {
+  const COR = usePaleta();
   const f = useCurrentFrame();
   const n = cena.itens.length;
   const passo = Math.min(290, 900 / n);
@@ -101,6 +103,7 @@ const LinhaDoTempo: React.FC<Props<"linhaDoTempo">> = ({ cena }) => {
 };
 
 const Numero: React.FC<Props<"numero">> = ({ cena }) => {
+  const COR = usePaleta();
   const p = useEntrada(3, 30);
   const a = useEntrada(0, 10);
   const txt = `${cena.prefixo}${br(cena.valor * p, cena.decimais)}${cena.sufixo}`;
@@ -132,6 +135,7 @@ const Numero: React.FC<Props<"numero">> = ({ cena }) => {
 };
 
 const Barras: React.FC<Props<"barras">> = ({ cena }) => {
+  const COR = usePaleta();
   const f = useCurrentFrame();
   const max = Math.max(...cena.barras.map((b) => b.valor));
   const larguraMax = 1080 - 2 * 90 - 40;
@@ -177,6 +181,7 @@ const Barras: React.FC<Props<"barras">> = ({ cena }) => {
 };
 
 const Destaque: React.FC<Props<"destaque">> = ({ cena }) => {
+  const COR = usePaleta();
   const a = useEntrada(0, 12);
   return (
     <>
@@ -216,6 +221,7 @@ const Destaque: React.FC<Props<"destaque">> = ({ cena }) => {
 };
 
 const PontoFraco: React.FC<Props<"pontoFraco">> = ({ cena }) => {
+  const COR = usePaleta();
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 10, stiffness: 160 } });
@@ -241,7 +247,9 @@ const PontoFraco: React.FC<Props<"pontoFraco">> = ({ cena }) => {
   );
 };
 
-const Botao: React.FC<{ tipo: "sim" | "nao"; a: number }> = ({ tipo, a }) => (
+const Botao: React.FC<{ tipo: "sim" | "nao"; a: number }> = ({ tipo, a }) => {
+  const COR = usePaleta();
+  return (
   <svg width={200} height={200} viewBox="0 0 200 200" style={{ transform: `scale(${0.6 + 0.4 * a})`, opacity: a }}>
     <circle cx={100} cy={100} r={100} fill={tipo === "sim" ? COR.acento : COR.vermelho} />
     {tipo === "sim" ? (
@@ -253,9 +261,11 @@ const Botao: React.FC<{ tipo: "sim" | "nao"; a: number }> = ({ tipo, a }) => (
       </>
     )}
   </svg>
-);
+  );
+};
 
 const Veredito: React.FC<Props<"veredito">> = ({ cena }) => {
+  const COR = usePaleta();
   const p = useEntrada(0, 24);
   const b = useEntrada(40, 12);
   return (

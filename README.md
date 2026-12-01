@@ -73,11 +73,22 @@ No Studio, a composição `LongoScout` abre com o top 10 da Série B (2026-w49),
 
 Toda cena tem `narracao` (números por extenso; 140 a 150 palavras no total, o que dá 60–65 s com a voz do canal). O `preparar.mjs` calcula a duração real depois da voz, e o Telegram avisa com ⚠️ se o short sair da meta (`DURACAO_MIN`/`DURACAO_MAX`). `fontes` é obrigatório: todo número do vídeo precisa de uma. `youtube.titulo/descricao/tags` são opcionais; sem eles o worker monta título, descrição com as fontes e hashtags. `capa.grande/linha` também é opcional: troca o número e o rótulo do gancho na thumbnail.
 
+## Cor de cada série
+
+Cada top 10 tem uma cor própria nos **shorts** e nas capas deles: o campo `cor` da ficha (`verde`, `laranja`, `roxo`, `rosa`, `azul` ou `dourado`), o mesmo nas dez fichas da semana. A cor troca o acento (números, palavra ativa da legenda, barra de progresso, selo, radar) e tinge o fundo e a grade. Vermelho (ponto fraco) e amarelo (alerta) continuam iguais em todas.
+
+A identidade do canal (ciano sobre azul-noite) fica **só no vídeo longo** e na capa dele: as cenas dos shorts que entram no longo aparecem nas cores do canal.
+
+- O validador recusa semana sem `cor`, com cores diferentes nas dez fichas ou com a mesma cor da semana anterior.
+- Sem `cor` na ficha (fichas antigas), a cor sai da semana, e semanas seguidas nunca repetem.
+- As paletas estão em `packages/video/src/visual.tsx` (`SERIES`). Para criar outra, acrescente lá e em `CORES_SERIE` (`schema.ts`).
+- Série B 2026 (2026-w49): `verde`.
+
 ## Thumbnails (capas)
 
 Sem capa, o YouTube mostra o primeiro frame, que no short é o gancho ainda contando do zero. Agora cada vídeo tem uma thumb própria, no visual do canal:
 
-- **Short** (1080×1920): `TOP 10 #N`, nome do jogador, o número do gancho com o rótulo e "CABE NO SEU TIME?". O essencial fica no meio, longe de onde o Shorts põe o título.
+- **Short** (1080×1920), na cor da série: `TOP 10 #N`, nome do jogador, o número do gancho com o rótulo e "CABE NO SEU TIME?". O essencial fica no meio, longe de onde o Shorts põe o título.
 - **Longo** (1280×720): `TOP 10`, o tema, "QUEM CABE NO SEU TIME?" e a marca com a vaga ("QUEM É O Nº 1?"), sem nada no canto da duração.
 
 O worker gera a thumb logo depois do render (`data/out/<id>.thumb.jpg`), manda as 10 capas da semana num álbum junto do resumo para aprovação (e a do longo junto da prévia) e aplica no YouTube logo depois do upload (`thumbnails.set`). Se a capa falhar, o vídeo continua agendado e o Telegram avisa.

@@ -3,21 +3,26 @@ import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame
 import { CenaConteudo } from "./Cenas";
 import type { Cena, Ficha, Palavra } from "./schema";
 import { duracaoCenaFrames, FINAL_SEG, FPS, tempoDasPalavras } from "./timing";
-import { COR, Entra, Etiqueta, Grade, Linha, MONO, Nome, Radar, TEXTO, TITULO } from "./visual";
+import { corDaSemana } from "./schema";
+import { ComPaleta, COR, Entra, Etiqueta, Grade, Linha, MONO, Nome, paletaDaSerie, Radar, TEXTO, TITULO, usePaleta } from "./visual";
 
 export type ShortScoutProps = Ficha;
 
 const VOLUME_MUSICA = 0.12;
 
 /** Fundo fixo do canal: grade de painel de dados. */
-const Fundo: React.FC = () => (
+const Fundo: React.FC = () => {
+  const COR = usePaleta();
+  return (
   <AbsoluteFill style={{ background: COR.fundo }}>
     <Grade w={1080} h={1920} />
   </AbsoluteFill>
-);
+  );
+};
 
 /** Marca, posição no top 10, tema da semana e barra de progresso. */
 const Cabecalho: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
+  const COR = usePaleta();
   const f = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const prog = Math.min(1, f / durationInFrames);
@@ -67,6 +72,7 @@ export const Legenda: React.FC<{ texto: string; palavras?: Palavra[]; duracao: n
   style,
   tamanho = 66,
 }) => {
+  const COR = usePaleta();
   const frame = useCurrentFrame();
   const tempos = tempoDasPalavras({ narracao: texto, palavras }, duracao);
   if (!tempos.length || frame < tempos[0].inicio - 3) return null;
@@ -121,7 +127,9 @@ const CenaView: React.FC<{ cena: Cena; duracao: number; ficha: Ficha }> = ({ cen
 );
 
 /** Cartela final: chama para a playlist da semana. */
-const Final: React.FC<{ ficha: Ficha }> = ({ ficha }) => (
+const Final: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
+  const COR = usePaleta();
+  return (
   <>
     <Linha y={520} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 200, color: COR.acento }}>
       <Entra>#{ficha.posicao}</Entra>
@@ -136,7 +144,8 @@ const Final: React.FC<{ ficha: Ficha }> = ({ ficha }) => (
       <Entra atraso={16}>Segue o canal · toda segunda tem top 10</Entra>
     </Linha>
   </>
-);
+  );
+};
 
 export const ShortScout: React.FC<ShortScoutProps> = (ficha) => {
   let inicio = 0;
@@ -154,6 +163,7 @@ export const ShortScout: React.FC<ShortScoutProps> = (ficha) => {
   const total = inicio + finalDur;
 
   return (
+    <ComPaleta paleta={paletaDaSerie(ficha.cor ?? corDaSemana(ficha.semana))}>
     <AbsoluteFill>
       <Fundo />
       {seqs}
@@ -175,5 +185,6 @@ export const ShortScout: React.FC<ShortScoutProps> = (ficha) => {
         />
       ) : null}
     </AbsoluteFill>
+    </ComPaleta>
   );
 };

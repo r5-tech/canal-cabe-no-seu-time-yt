@@ -50,6 +50,8 @@ Regras da narração (vira voz sintética, clonada da voz do canal, em pt-BR):
 
 Capa (thumbnail) do YouTube: sai sozinha com o nome do jogador, o `numero` e o `rotulo` do gancho e "CABE NO SEU TIME?". Se o número do gancho não for o melhor chamariz (ex.: texto longo demais), use o campo opcional `capa`: `{ "grande": "25 GOLS", "linha": "AOS 35 ANOS" }` (até 10 e 28 caracteres).
 
+**Cor da série** (`cor`, obrigatória pelo validador): cada top 10 tem a sua cor nos shorts e nas capas deles, a mesma nas dez fichas. Opções: `verde`, `laranja`, `roxo`, `rosa`, `azul`, `dourado`. Escolha uma que combine com o tema (ex.: `dourado` para mercado e valores, `verde` para garimpo das séries) e **nunca repita a cor da semana anterior** (veja a última pasta em `fichas/`; o validador confere). O vídeo longo não usa a cor da série: fica sempre com a identidade do canal.
+
 Campos fixos: `voz: "narrador"`, `velocidade: 1.15` (só vale para o motor reserva), `musica: "scout-01"`. O `tema` é o título da série (até 40 caracteres) e é igual nas dez fichas.
 
 Use `fichas/exemplo/2026-w48-01.json` (Rômulo) como modelo de tom e de estrutura.

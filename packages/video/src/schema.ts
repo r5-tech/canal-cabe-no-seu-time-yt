@@ -3,6 +3,12 @@ import { z } from "zod";
 /** "narrador" = voz clonada (Chatterbox); as outras são do Kokoro, o motor reserva. */
 export const VOZES = ["narrador", "pm_alex", "pm_santa", "pf_dora"] as const;
 export const MUSICAS = ["scout-01", "nenhuma"] as const;
+/** Cor de cada série nos shorts (valores em visual.tsx → SERIES). O vídeo longo usa sempre a cor do canal. */
+export const CORES_SERIE = ["verde", "laranja", "roxo", "rosa", "azul", "dourado"] as const;
+export type CorSerieNome = (typeof CORES_SERIE)[number];
+
+/** Sem `cor` na ficha, a série ganha uma cor pela semana: semanas seguidas nunca repetem. */
+export const corDaSemana = (semana: string): CorSerieNome => CORES_SERIE[Number(semana.slice(-2)) % CORES_SERIE.length];
 
 export const palavraSchema = z.object({ palavra: z.string(), inicio: z.number(), fim: z.number() });
 
@@ -112,6 +118,8 @@ export const fichaSchema = z
     posicao: z.number().int().min(1).max(10),
     /** título da série da semana, ex.: "Barganhas de fim de contrato" */
     tema: z.string().max(40),
+    /** cor da série nos shorts e nas capas deles; a mesma nas dez fichas da semana */
+    cor: z.enum(CORES_SERIE).optional(),
     jogador: z.object({
       nome: z.string(),
       clube: z.string(),

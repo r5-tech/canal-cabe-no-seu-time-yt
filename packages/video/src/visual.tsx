@@ -2,6 +2,7 @@ import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
 
 import "./fontes";
+import type { CorSerieNome } from "./schema";
 
 /**
  * Identidade visual do canal: painel de scout.
@@ -19,6 +20,34 @@ export const COR = {
   vermelho: "#FF4F6D",
   amarelo: "#FFB23F",
 };
+
+export type Paleta = { [K in keyof typeof COR]: string };
+
+/**
+ * Paleta de cada série (o top 10 da semana) nos shorts: o acento e um fundo tingido da mesma cor.
+ * A identidade do canal (ciano sobre azul-noite) fica só no vídeo longo e na capa dele.
+ * Nada de vermelho (é o do ponto fraco) nem de ciano (é o do canal).
+ */
+export const SERIES = {
+  verde: { acento: "#C6FF3D", fundo: "#090F07", fundo2: "#121C0F", linha: "#22331B" },
+  laranja: { acento: "#FF8A3D", fundo: "#130B06", fundo2: "#21140C", linha: "#3A2415" },
+  roxo: { acento: "#A98BFF", fundo: "#0C0918", fundo2: "#18122B", linha: "#2B2247" },
+  rosa: { acento: "#FF6AD5", fundo: "#140812", fundo2: "#22101E", linha: "#3B1C34" },
+  azul: { acento: "#5B9BFF", fundo: "#060B19", fundo2: "#0E172F", linha: "#1B2A50" },
+  dourado: { acento: "#FFD23F", fundo: "#110E05", fundo2: "#1E190B", linha: "#363015" },
+} as const satisfies Record<CorSerieNome, Partial<Paleta>>;
+export type CorSerie = CorSerieNome;
+
+/** Paleta completa da série: o que a série não define vem da identidade do canal. */
+export const paletaDaSerie = (cor: CorSerie): Paleta => ({ ...COR, ...SERIES[cor] });
+
+const PaletaContexto = React.createContext<Paleta>(COR);
+/** Cores em uso: a da série dentro de <ComPaleta> (shorts), a do canal fora dele (vídeo longo). */
+export const usePaleta = () => React.useContext(PaletaContexto);
+export const ComPaleta: React.FC<{ paleta: Paleta; children: React.ReactNode }> = ({ paleta, children }) => (
+  <PaletaContexto.Provider value={paleta}>{children}</PaletaContexto.Provider>
+);
+
 /** Títulos e números: sempre em caixa alta, peso 800. */
 export const TITULO = "'Barlow Condensed', sans-serif";
 export const TEXTO = "'IBM Plex Sans', sans-serif";
@@ -95,6 +124,7 @@ export const Radar: React.FC<{
   corGrade?: string;
   progresso?: number;
 }> = ({ cx, cy, r, grade = true, detalhe = true, corGrade = COR.cinza, progresso = 1 }) => {
+  const COR = usePaleta();
   const sw = Math.max(1, r * 0.022);
   const perfil = PERFIL.map((v) => v * progresso);
   return (
@@ -134,6 +164,7 @@ export const Radar: React.FC<{
 
 /** Fundo de painel: grade fina, com marcas de mira nos cruzamentos principais. */
 export const Grade: React.FC<{ w: number; h: number; passo?: number; opacidade?: number }> = ({ w, h, passo = 60, opacidade = 0.5 }) => {
+  const COR = usePaleta();
   const vs = Array.from({ length: Math.floor(w / passo) + 1 }, (_, i) => i * passo);
   const hs = Array.from({ length: Math.floor(h / passo) + 1 }, (_, i) => i * passo);
   const cruz = passo * 4;
@@ -162,20 +193,26 @@ export const Grade: React.FC<{ w: number; h: number; passo?: number; opacidade?:
 };
 
 /** O nome: "CABE NO SEU TIME" no branco e o "?" no acento. */
-export const Nome: React.FC<{ tamanho: number; style?: React.CSSProperties }> = ({ tamanho, style }) => (
+export const Nome: React.FC<{ tamanho: number; style?: React.CSSProperties }> = ({ tamanho, style }) => {
+  const COR = usePaleta();
+  return (
   <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: tamanho, lineHeight: 0.95, color: COR.branco, letterSpacing: tamanho * 0.005, ...style }}>
     CABE NO SEU TIME<span style={{ color: COR.acento }}>?</span>
   </div>
-);
+  );
+};
 
 /** Etiqueta de dado: texto mono dentro de um contorno fino. */
 export const Etiqueta: React.FC<{ children: React.ReactNode; tamanho?: number; cor?: string; cheia?: boolean; style?: React.CSSProperties }> = ({
   children,
   tamanho = 30,
-  cor = COR.acento,
+  cor: corProp,
   cheia = false,
   style,
-}) => (
+}) => {
+  const COR = usePaleta();
+  const cor = corProp ?? COR.acento;
+  return (
   <span
     style={{
       fontFamily: MONO,
@@ -193,4 +230,5 @@ export const Etiqueta: React.FC<{ children: React.ReactNode; tamanho?: number; c
   >
     {children}
   </span>
-);
+  );
+};

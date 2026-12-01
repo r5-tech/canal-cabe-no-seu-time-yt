@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import type { Ficha, Longo } from "./schema";
-import { caber, COR, Etiqueta, Grade, MONO, Nome, Radar, TEXTO, TITULO } from "./visual";
+import { corDaSemana, type Ficha, type Longo } from "./schema";
+import { caber, ComPaleta, COR, Etiqueta, Grade, MONO, Nome, paletaDaSerie, Radar, TEXTO, TITULO, usePaleta } from "./visual";
 
 /**
  * Thumbnails (capas) do YouTube, na identidade do painel de scout (visual.tsx).
@@ -15,7 +15,15 @@ import { caber, COR, Etiqueta, Grade, MONO, Nome, Radar, TEXTO, TITULO } from ".
  */
 export const THUMB_SHORT = { w: 1080, h: 1920 };
 
-export const ThumbShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
+/** Capa do short nas cores da série (as mesmas do vídeo); a do longo fica com as do canal. */
+export const ThumbShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => (
+  <ComPaleta paleta={paletaDaSerie(ficha.cor ?? corDaSemana(ficha.semana))}>
+    <CapaShort ficha={ficha} />
+  </ComPaleta>
+);
+
+const CapaShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
+  const COR = usePaleta();
   const g = ficha.cenas[0];
   const gancho = g.tipo === "gancho" ? g : null;
   const grande = ficha.capa?.grande ?? gancho?.numero ?? `#${ficha.posicao}`;
