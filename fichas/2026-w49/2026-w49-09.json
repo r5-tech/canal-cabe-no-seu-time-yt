@@ -42,7 +42,7 @@
           "destaque": true
         }
       ],
-      "narracao": "Cria da Chapecoense: cento e setenta e nove jogos e quarenta e nove gols, terceiro maior artilheiro da história do clube. Rodou por Portugal, Japão e Polônia… e chegou ao Sport em março, com contrato até o fim da Série B."
+      "narracao": "Cria da Chapecoense: quarenta e nove gols, terceiro maior artilheiro da história do clube. Rodou por Portugal, Japão e Polônia… e chegou ao Sport em março, com contrato até o fim da Série B."
     },
     {
       "tipo": "numero",
@@ -57,7 +57,7 @@
       "grande": "14,35",
       "linha": "GOLS ESPERADOS (xG)",
       "nota": "e ele fez 15 na Série B",
-      "narracao": "E não foi sorte: o xG dele foi de quatorze vírgula trinta e cinco. Quinze gols… é o finalizador entregando o que a jogada promete."
+      "narracao": "E não foi sorte: o xG dele foi de quatorze vírgula trinta e cinco. Quinze gols… entregou o que as jogadas prometiam."
     },
     {
       "tipo": "pontoFraco",
@@ -67,7 +67,7 @@
         "Perdeu a titularidade",
         "na reta final"
       ],
-      "narracao": "O ponto fraco: só uma assistência na Série B. Ele finaliza, mas quase não cria. E perdeu a titularidade na reta final."
+      "narracao": "O ponto fraco: só uma assistência na Série B. Finaliza, mas quase não cria. E perdeu a titularidade na reta final."
     },
     {
       "tipo": "veredito",
@@ -75,7 +75,7 @@
       "preco": "NOV/2026",
       "tag": "Renovação em aberto",
       "pergunta": "CABE NO SEU TIME?",
-      "narracao": "A renovação está em aberto: o estafe pediu aumento e mais de uma temporada, e o Sport depende da eleição para decidir. Se não fechar… ele fica livre no mercado. Cabe no seu time?",
+      "narracao": "A renovação está em aberto: o estafe pediu aumento e mais de uma temporada, e o Sport depende da eleição. Se não fechar… ele chega livre ao mercado. Cabe no seu time?",
       "conversao": "depende da eleição"
     }
   ],

@@ -43,7 +43,7 @@
           "destaque": true
         }
       ],
-      "narracao": "Revelado pelo Joinville, apareceu no Paulistão pelo São Bernardo. Em dois mil e vinte e quatro, o Sport pagou cerca de seis milhões de reais. Hoje é tricampeão pernambucano."
+      "narracao": "Revelado pelo Joinville, apareceu pelo São Bernardo. Em dois mil e vinte e quatro, o Sport pagou cerca de seis milhões de reais. Hoje é tricampeão pernambucano."
     },
     {
       "tipo": "barras",
@@ -76,7 +76,7 @@
       "valor": 17,
       "rotulo": "GOLS NO ANO",
       "sub": "em 47 jogos",
-      "narracao": "No ano todo, dezessete gols em quarenta e sete jogos. E ele é o batedor oficial de pênaltis do time."
+      "narracao": "No ano, dezessete gols em quarenta e sete jogos. E é ele quem bate os pênaltis."
     },
     {
       "tipo": "pontoFraco",
@@ -86,7 +86,7 @@
         "Dependência da dupla",
         "com Perotti"
       ],
-      "narracao": "O ponto fraco: mesmo com ele entre os cinco artilheiros, o Sport terminou em nono. E em junho já se falava em dependência excessiva da dupla com o Perotti."
+      "narracao": "O ponto fraco: mesmo com ele entre os cinco artilheiros, o Sport terminou em nono. E em junho já se falava em dependência da dupla com o Perotti."
     },
     {
       "tipo": "veredito",
@@ -94,7 +94,7 @@
       "preco": "JUL/2029",
       "tag": "Inter, Botafogo e Vasco",
       "pergunta": "CABE NO SEU TIME?",
-      "narracao": "Contrato até dois mil e vinte e nove, e o Sport já recusou o Botafogo. Inter, Novorizontino e Vasco estão na briga. Vai ter que pagar caro… cabe no seu time?",
+      "narracao": "Contrato até dois mil e vinte e nove; o Sport já recusou o Botafogo. Inter, Novorizontino e Vasco na briga. Vai custar caro… cabe no seu time?",
       "conversao": "Sport tem 50% dos direitos"
     }
   ],

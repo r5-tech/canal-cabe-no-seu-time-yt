@@ -20,7 +20,7 @@
       "rotulo": "PARA FICAR ATÉ 2029",
       "sub": "OPÇÃO DE COMPRA DO CRB",
       "alerta": "O EMPRÉSTIMO ACABA DIA 30",
-      "narracao": "Um milhão e trezentos mil reais: o valor da opção de compra do CRB pelo seu melhor meia… e o empréstimo acaba no dia trinta. Esse é o Crystopher, vinte e oito anos. Cabe no seu time?"
+      "narracao": "Um milhão e trezentos mil reais: a opção de compra do CRB pelo seu melhor meia… e o empréstimo acaba dia trinta. Esse é o Crystopher, vinte e oito anos. Cabe no seu time?"
     },
     {
       "tipo": "linhaDoTempo",
@@ -48,7 +48,7 @@
           "destaque": true
         }
       ],
-      "narracao": "Gaúcho, passou por Criciúma, Paysandu, Boavista e pela segunda divisão de Portugal. Chegou ao CRB em dois mil e vinte e cinco… e fez o melhor ano da carreira."
+      "narracao": "Gaúcho, rodou por Criciúma, Paysandu, Boavista e Portugal. No CRB desde dois mil e vinte e cinco… fez o melhor ano da carreira."
     },
     {
       "tipo": "numero",
@@ -62,7 +62,7 @@
       "valor": 59,
       "rotulo": "PASSES-CHAVE",
       "sub": "3º da Série B · 55 chances criadas",
-      "narracao": "Na Série B, cinquenta e nove passes-chave, o terceiro do campeonato. E cinquenta e cinco chances criadas, o quarto."
+      "narracao": "Na Série B, cinquenta e nove passes-chave, terceiro do campeonato. E cinquenta e cinco chances criadas."
     },
     {
       "tipo": "destaque",
@@ -70,7 +70,7 @@
       "grande": "0,3%",
       "linha": "DA META DA VAQUINHA",
       "nota": "R$ 3.657 de R$ 1,3 milhão",
-      "narracao": "Detalhe: a torcida fez uma vaquinha para bancar a compra. Arrecadou três mil, seiscentos e cinquenta e sete reais… menos de zero vírgula três por cento da meta."
+      "narracao": "Detalhe: a torcida fez vaquinha para a compra. Arrecadou três mil, seiscentos e cinquenta e sete reais… nem zero vírgula três por cento da meta."
     },
     {
       "tipo": "pontoFraco",
@@ -80,7 +80,7 @@
         "Direitos são do Boavista",
         "que quer lucrar"
       ],
-      "narracao": "O ponto fraco: até setembro, só quinze das quarenta e sete finalizações foram no alvo. E quem manda no passe é o Boavista, que quer lucrar."
+      "narracao": "O ponto fraco: até setembro, só quinze de quarenta e sete chutes no alvo. E o passe é do Boavista, que quer lucrar."
     },
     {
       "tipo": "veredito",
@@ -88,7 +88,7 @@
       "preco": "R$ 1,3 MI",
       "tag": "Botafogo já fez proposta",
       "pergunta": "CABE NO SEU TIME?",
-      "narracao": "O Botafogo já fez proposta, e Corinthians, Grêmio e Novorizontino observam. O melhor custo-benefício da Série B… cabe no seu time?",
+      "narracao": "O Botafogo já fez proposta; Corinthians e Grêmio observam. O melhor custo-benefício da Série B… cabe no seu time?",
       "conversao": "Grêmio e Timão de olho"
     }
   ],

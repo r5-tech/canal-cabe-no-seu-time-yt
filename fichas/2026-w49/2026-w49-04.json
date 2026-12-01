@@ -20,7 +20,7 @@
       "rotulo": "GOLS NA SÉRIE B",
       "sub": "CAMISA 10 DO OPERÁRIO",
       "alerta": "\"ELE NÃO QUER SAIR\"",
-      "narracao": "Treze gols na Série B, e um presidente que avisa: ele não quer sair. Esse é o Gabriel Boschilia, trinta anos, camisa dez e capitão do Operário. Cabe no seu time?"
+      "narracao": "Treze gols na Série B, e um presidente que avisa: ele não quer sair. Esse é o Gabriel Boschilia, trinta anos, capitão do Operário. Cabe no seu time?"
     },
     {
       "tipo": "linhaDoTempo",
@@ -43,7 +43,7 @@
           "destaque": true
         }
       ],
-      "narracao": "Revelado pelo São Paulo, jogou no Monaco, no Nantes e no Standard Liège. Voltou ao Brasil em dois mil e vinte… e se reinventou no Operário, craque do Paranaense."
+      "narracao": "Revelado pelo São Paulo, jogou no Monaco, no Nantes e no Standard Liège. Voltou em dois mil e vinte… e se reinventou no Operário."
     },
     {
       "tipo": "numero",
@@ -58,7 +58,7 @@
       "grande": "3 de 4",
       "linha": "DOS TOP 4 ERAM EX-COXA",
       "nota": "Robson, Boschilia e Coutinho",
-      "narracao": "Detalhe: ele faz parte de uma curiosidade. Em setembro, três dos quatro maiores artilheiros da Série B tinham passado pelo Coritiba… onde ele fez só um gol."
+      "narracao": "Detalhe: em setembro, três dos quatro maiores artilheiros da Série B tinham passado pelo Coritiba… onde ele fez só um gol."
     },
     {
       "tipo": "pontoFraco",

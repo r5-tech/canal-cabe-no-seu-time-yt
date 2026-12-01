@@ -43,7 +43,7 @@
           "destaque": true
         }
       ],
-      "narracao": "Saiu do Corinthians, rodou por empréstimos e passou pelo Ceará. Em dois mil e vinte e cinco subiu com o Remo… e no Vila Nova virou outro jogador."
+      "narracao": "Saiu do Corinthians, rodou por empréstimos e pelo Ceará. Em dois mil e vinte e cinco subiu com o Remo… e no Vila virou outro jogador."
     },
     {
       "tipo": "barras",
@@ -73,14 +73,14 @@
           "valor": 14
         }
       ],
-      "narracao": "Na seleção da Série B, só três jogadores participaram de mais gols. E entre eles, em assistências, só o Rômulo passou dele."
+      "narracao": "Na seleção da Série B, só três participaram de mais gols. E em assistências, só o Rômulo passou dele."
     },
     {
       "tipo": "numero",
       "valor": 9,
       "rotulo": "ASSISTÊNCIAS",
       "sub": "e 10 gols na Série B",
-      "narracao": "Dez gols e nove assistências. Um atacante que faz e que serve."
+      "narracao": "Dez gols e nove assistências."
     },
     {
       "tipo": "destaque",
@@ -88,7 +88,7 @@
       "grande": "20%",
       "linha": "DO PASSE AINDA É DO CEARÁ",
       "nota": "se o Vila vender, o Vozão ganha",
-      "narracao": "Detalhe: o Ceará ainda tem vinte por cento dos direitos dele. Se o Vila vender, o Vozão também ganha."
+      "narracao": "Detalhe: o Ceará ainda tem vinte por cento dele. Se o Vila vender, o Vozão também ganha."
     },
     {
       "tipo": "pontoFraco",
@@ -97,7 +97,7 @@
         "Só 3 gols em 2025",
         "Um ano fora da curva?"
       ],
-      "narracao": "O ponto fraco: em dois mil e vinte e cinco, somando Atlético-GO e Remo, foram só três gols. É uma temporada fora da curva… ou o novo normal?"
+      "narracao": "O ponto fraco: em dois mil e vinte e cinco, entre Atlético-GO e Remo, foram só três gols. Temporada fora da curva… ou o novo normal?"
     },
     {
       "tipo": "veredito",
@@ -105,7 +105,7 @@
       "preco": "NOV/2027",
       "tag": "Vila Nova em definitivo",
       "pergunta": "CABE NO SEU TIME?",
-      "narracao": "Contrato com o Vila até novembro de dois mil e vinte e sete, valor nunca divulgado. Dezenove gols em que ele botou o pé… cabe no seu time?",
+      "narracao": "Contrato com o Vila até novembro de dois mil e vinte e sete, valor não divulgado. Um atacante que faz e que serve… cabe no seu time?",
       "conversao": "valor nunca divulgado"
     }
   ],
