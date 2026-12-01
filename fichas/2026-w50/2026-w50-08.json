@@ -1,0 +1,87 @@
+{
+  "id": "2026-w50-08",
+  "semana": "2026-w50",
+  "posicao": 8,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Jean",
+    "clube": "Maranhão",
+    "posicao": "Goleiro",
+    "idade": 34
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "15",
+      "rotulo": "GOLS SOFRIDOS NA SÉRIE C",
+      "sub": "GOLEIRO DO MARANHÃO",
+      "alerta": "O GOLEIRO DA SELEÇÃO DA SÉRIE C",
+      "narracao": "Quinze gols sofridos em toda a Série C… e o goleiro da seleção do campeonato. Esse é o Jean, trinta e quatro anos, do Maranhão Atlético. Cabe no seu time?"
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NOS ACRÉSCIMOS:",
+      "grande": "PÊNALTI",
+      "linha": "DEFENDIDO CONTRA O ITABAIANA",
+      "nota": "na goleada do Maranhão",
+      "narracao": "Contra o Itabaiana, já nos acréscimos, defendeu o pênalti cobrado pelo Rodrigo Alves, na goleada do Maranhão. E comemorou: mais uma penalidade defendida."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "PRATA DA CASA:",
+      "grande": "SÃO LUÍS",
+      "linha": "NASCIDO NA CAPITAL",
+      "nota": "o goleiro do time da cidade",
+      "narracao": "Nascido em São Luís, é o goleiro do time da cidade… e foi escolhido para a seleção da Terceirona, montada pelas notas médias do ano."
+    },
+    {
+      "tipo": "numero",
+      "valor": 31,
+      "rotulo": "GOLS SOFRIDOS EM 2026",
+      "sub": "em 4 competições",
+      "narracao": "No ano todo, trinta e um gols sofridos em quatro competições: Série C, Copa do Nordeste, Maranhense e Copa do Brasil."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "10 gols sofridos no estadual",
+        "34 anos"
+      ],
+      "narracao": "O ponto fraco: no Maranhense, foram dez gols sofridos, o pior momento da temporada. E já tem trinta e quatro anos: é solução para agora, não para o futuro."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "GOLEIRO DA SELEÇÃO",
+      "preco": "MAC",
+      "conversao": "34 anos",
+      "tag": "seleção da Série C",
+      "narracao": "Goleiro experiente, decisivo em pênalti, com números de seleção na Série C. Para quem procura um camisa um… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Imirante — Goleiro do MAC e maranhense do Maringá são escolhidos para seleção da Série C",
+      "url": "https://imirante.com/esporte/sao-luis/2026/11/16/jean-maranhense-maringa-selecao-serie-c"
+    },
+    {
+      "titulo": "Imirante — Jean vibra com pênalti defendido em goleada do Maranhão Atlético",
+      "url": "https://imirante.com/esporte/sao-luis/2026/08/24/jean-vibra-com-penalti-defendido-em-goleada-do-maranhao"
+    },
+    {
+      "titulo": "ogol — Jean: ficha do jogador (Maranhão, 2026)",
+      "url": "https://www.ogol.com.br/jogador/jean/264743"
+    },
+    {
+      "titulo": "Metrópoles — Com Nenê, Série C divulga seleção da temporada de 2026",
+      "url": "https://www.metropoles.com/esportes/com-nene-brasileirao-serie-c-divulga-selecao-da-temporada-de-2026"
+    },
+    {
+      "titulo": "A Tarde — Jogador campeão francês aparece na seleção da Série C 2026",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    }
+  ]
+}

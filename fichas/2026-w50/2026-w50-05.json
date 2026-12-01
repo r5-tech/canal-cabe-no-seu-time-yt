@@ -1,0 +1,94 @@
+{
+  "id": "2026-w50-05",
+  "semana": "2026-w50",
+  "posicao": 5,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Albano",
+    "clube": "Ferroviária",
+    "posicao": "Meia",
+    "idade": 29
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "5",
+      "rotulo": "ASSISTÊNCIAS NA SÉRIE C",
+      "sub": "MEIA DA FERROVIÁRIA",
+      "alerta": "NA SELEÇÃO DO CAMPEONATO",
+      "narracao": "Cinco assistências na Série C… e vaga na seleção do campeonato. Esse é o Albano, vinte e nove anos, meia da Ferroviária, que subiu para a Série B. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "24/25",
+          "linha1": "Inter de Limeira",
+          "linha2": "4 gols e 6 assistências"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Ferroviária",
+          "linha2": "emprestado"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Compra definitiva",
+          "linha2": "e vice da Série C",
+          "destaque": true
+        }
+      ],
+      "narracao": "Apareceu na Inter de Limeira: quatro gols e seis assistências em duas temporadas. Chegou emprestado à Ferroviária… e o clube comprou em definitivo."
+    },
+    {
+      "tipo": "numero",
+      "valor": 45,
+      "rotulo": "JOGOS EM 2026",
+      "sub": "4 gols no ano",
+      "narracao": "Em dois mil e vinte e seis, quarenta e cinco jogos e quatro gols. Não sai do time."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "1 gol em 22 jogos de Série C",
+        "2025: 1 gol e 1 assistência"
+      ],
+      "narracao": "O ponto fraco: chega pouco ao gol. Na Série C, um gol em vinte e dois jogos. E em dois mil e vinte e cinco foram só um gol e uma assistência em vinte e nove partidas."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO ATÉ O FIM DE 2027",
+      "preco": "ATÉ 2027",
+      "conversao": "ex-Inter de Limeira",
+      "tag": "vai jogar a Série B",
+      "narracao": "Contrato até o fim de dois mil e vinte e sete, e a Ferroviária vai jogar a Série B. Para tirar, só negociando. Um meia que serve e não sai do time… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "RCI Araraquara — Ferroviária oficializa a contratação em definitivo de Albano",
+      "url": "https://rciararaquara.com.br/ferroviaria/ferroviaria-oficializa-a-contratacao-em-definitivo-do-meio-campista-albano/"
+    },
+    {
+      "titulo": "ogol — Albano: ficha do jogador (Ferroviária, 2026)",
+      "url": "https://www.ogol.com.br/jogador/albano/551956"
+    },
+    {
+      "titulo": "Portal Morada — Seleção da Série C tem dois jogadores da Ferroviária",
+      "url": "https://portalmorada.com.br/selecao-da-serie-c-tem-dois-jogadores-da-ferroviaria"
+    },
+    {
+      "titulo": "Metrópoles — Com Nenê, Série C divulga seleção da temporada de 2026",
+      "url": "https://www.metropoles.com/esportes/com-nene-brasileirao-serie-c-divulga-selecao-da-temporada-de-2026"
+    },
+    {
+      "titulo": "A Tarde — Jogador campeão francês aparece na seleção da Série C 2026",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    }
+  ]
+}

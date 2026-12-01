@@ -1,0 +1,109 @@
+{
+  "id": "2026-w50-03",
+  "semana": "2026-w50",
+  "posicao": 3,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Gustavo Medina",
+    "clube": "Ferroviária",
+    "posicao": "Zagueiro",
+    "idade": 25
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "25",
+      "rotulo": "ANOS E NA SELEÇÃO DA SÉRIE C",
+      "sub": "ZAGUEIRO DA FERROVIÁRIA",
+      "alerta": "CONTRATO ACABA EM DEZEMBRO",
+      "narracao": "Vinte e cinco anos, zagueiro do vice-campeão… e na seleção da Série C. Esse é o Gustavo Medina, da Ferroviária. E o contrato acaba agora, em dezembro. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2001",
+          "linha1": "Nasce em Rio Branco (AC)"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Corinthians sonda",
+          "linha2": "a pedido de Dorival"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Vice da Série C",
+          "linha2": "e acesso à Série B",
+          "destaque": true
+        }
+      ],
+      "narracao": "Acreano de Rio Branco. No fim de dois mil e vinte e cinco, o Corinthians chegou a sondar o zagueiro, a pedido do Dorival. Ele ficou… e subiu com a Ferroviária."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "A SELEÇÃO:",
+      "grande": "2",
+      "linha": "DA FERROVIÁRIA NA SELEÇÃO",
+      "nota": "Medina e Albano, pelas notas",
+      "narracao": "A seleção da Série C foi montada pelas notas médias do ano. A Ferroviária foi o clube com mais nomes: ele e o Albano."
+    },
+    {
+      "tipo": "numero",
+      "valor": 2,
+      "rotulo": "GOLS EM 2026",
+      "sub": "zagueiro que aparece na área",
+      "narracao": "E ainda fez dois gols na temporada."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "No time que caiu em 2025",
+        "Poucos números públicos"
+      ],
+      "narracao": "O ponto fraco: em dois mil e vinte e cinco, ele estava na Ferroviária que caiu da Série B. A Série B não é novidade… e da primeira vez não deu certo."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO ATÉ DEZEMBRO",
+      "preco": "LIVRE?",
+      "conversao": "renovação não anunciada",
+      "tag": "Corinthians já sondou",
+      "narracao": "Se a Ferroviária não renovar, ele sai sem custo de transferência. Zagueiro de vinte e cinco anos, de graça… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Bolavip — Corinthians mira Gustavo Medina, zagueiro da Ferroviária",
+      "url": "https://br.bolavip.com/corinthians/corinthians-pode-fechar-1o-reforco-com-dorival-apos-sondagem-por-gustavo-medina"
+    },
+    {
+      "titulo": "Antenados no Futebol — Corinthians pode fechar com Gustavo Medina a pedido de Dorival",
+      "url": "https://www.antenadosnofutebol.com.br/mercado-da-bola/corinthians-pode-fechar-com-gustavo-medina-da-ferroviaria-a-pedido-de-dorival"
+    },
+    {
+      "titulo": "ogol — Gustavo Medina: ficha do jogador (Ferroviária, 2026)",
+      "url": "https://www.ogol.com.br/jogador/gustavo-medina/693131"
+    },
+    {
+      "titulo": "Portal Morada — Seleção da Série C tem dois jogadores da Ferroviária",
+      "url": "https://portalmorada.com.br/selecao-da-serie-c-tem-dois-jogadores-da-ferroviaria"
+    },
+    {
+      "titulo": "Wikipedia — Gustavo Medina",
+      "url": "https://en.wikipedia.org/wiki/Gustavo_Medina"
+    },
+    {
+      "titulo": "Metrópoles — Com Nenê, Série C divulga seleção da temporada de 2026",
+      "url": "https://www.metropoles.com/esportes/com-nene-brasileirao-serie-c-divulga-selecao-da-temporada-de-2026"
+    },
+    {
+      "titulo": "A Tarde — Jogador campeão francês aparece na seleção da Série C 2026",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    }
+  ]
+}

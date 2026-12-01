@@ -1,0 +1,105 @@
+{
+  "id": "2026-w50-10",
+  "semana": "2026-w50",
+  "posicao": 10,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Nenê",
+    "clube": "Botafogo-PB",
+    "posicao": "Meia-atacante",
+    "idade": 45
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "45",
+      "rotulo": "ANOS E NA SELEÇÃO DA SÉRIE C",
+      "sub": "ARTILHEIRO DO BOTAFOGO-PB",
+      "alerta": "NÃO DEVE RENOVAR PARA 2027",
+      "narracao": "Quarenta e cinco anos… e na seleção da Série C. Esse é o Nenê, artilheiro do Botafogo da Paraíba. E ele não quer parar. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "PARIS",
+          "linha1": "Campeão francês no PSG"
+        },
+        {
+          "ano": "BRASIL",
+          "linha1": "Vasco, São Paulo,",
+          "linha2": "Fluminense e Juventude"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Botafogo-PB",
+          "linha2": "artilheiro do time",
+          "destaque": true
+        }
+      ],
+      "narracao": "Campeão francês pelo Paris Saint-Germain. No Brasil, Vasco, São Paulo, Fluminense e Juventude. Em dois mil e vinte e seis, foi para a Paraíba… e virou o artilheiro."
+    },
+    {
+      "tipo": "numero",
+      "valor": 16,
+      "rotulo": "PARTICIPAÇÕES EM 2026",
+      "sub": "10 gols, 6 assistências, 33 jogos",
+      "narracao": "Dez gols e seis assistências em trinta e três jogos. Trinta e dois como titular."
+    },
+    {
+      "tipo": "numero",
+      "valor": 12,
+      "rotulo": "NA SÉRIE C",
+      "sub": "7 gols e 5 assistências",
+      "narracao": "Só na Série C, sete gols e cinco assistências."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "45 anos",
+        "Salário alto para a Série C",
+        "Time caiu na 2ª fase"
+      ],
+      "narracao": "O ponto fraco: quarenta e cinco anos. E custa caro: o próprio CEO do clube vê a renovação como difícil. O time liderou a primeira fase… e só venceu uma vez na segunda."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "NÃO DEVE RENOVAR",
+      "preco": "LIVRE",
+      "conversao": "quer jogar em 2027",
+      "tag": "brincou com volta ao Vasco",
+      "narracao": "Ele quer jogar em dois mil e vinte e sete, e brincou: se o Vasco chamar, ele vai. É curiosidade, não scout de contratação… mas cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Torcedores.com — Nenê admite seguir jogando aos 45 anos após terminar temporada como artilheiro",
+      "url": "https://www.torcedores.com/noticias/2026/10/nene-botafogo-pb-2027-aposentadoria-saf"
+    },
+    {
+      "titulo": "WSCOM — CEO da SAF do Botafogo-PB vê permanência de Nenê para 2027 como improvável",
+      "url": "https://wscom.com.br/destaque/destaque-relevante/2026/11/16/bem-dificil-ceo-da-saf-do-botafogo-pb-ve-permanencia-de-nene-no-elenco-para-2027-como-improvavel-por-alto-custo-mas-cita-possibilidade-de-atleta-virar-investidor/"
+    },
+    {
+      "titulo": "Jornal da Paraíba — Nenê brinca sobre volta ao Vasco em 2027",
+      "url": "https://jornaldaparaiba.com.br/esportes/nene-brinca-sobre-volta-ao-vasco-em-2027-so-me-chamar-que-eu-vou"
+    },
+    {
+      "titulo": "Polêmica Paraíba — Nenê não deve renovar com o Botafogo-PB para 2027",
+      "url": "https://www.polemicaparaiba.com.br/esportes/nene-nao-deve-renovar-com-o-botafogo-pb-para-2027/"
+    },
+    {
+      "titulo": "Metrópoles — Com Nenê, Série C divulga seleção da temporada de 2026",
+      "url": "https://www.metropoles.com/esportes/com-nene-brasileirao-serie-c-divulga-selecao-da-temporada-de-2026"
+    },
+    {
+      "titulo": "A Tarde — Jogador campeão francês aparece na seleção da Série C 2026",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    }
+  ]
+}

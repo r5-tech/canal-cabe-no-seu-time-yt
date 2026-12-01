@@ -1,0 +1,88 @@
+{
+  "id": "2026-w50-01",
+  "semana": "2026-w50",
+  "posicao": 1,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Ítalo Carvalho",
+    "clube": "Volta Redonda",
+    "posicao": "Centroavante",
+    "idade": 30
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "R$1 mi",
+      "rotulo": "O PAYSANDU NÃO PAGOU",
+      "sub": "19 GOLS EM 2026",
+      "alerta": "O ARTILHEIRO ESTÁ NO MERCADO",
+      "narracao": "Um milhão de reais: foi o que o Paysandu não pagou pelo seu artilheiro. Dezenove gols no ano… e agora ele está no mercado. Esse é o Ítalo Carvalho, trinta anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 19,
+      "rotulo": "GOLS EM 2026",
+      "sub": "em 43 jogos pelo Paysandu",
+      "narracao": "Dezenove gols em quarenta e três jogos. Artilheiro do Paysandu no ano… e vice-artilheiro da Série C."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "E NÃO FORAM GOLS VAZIOS:",
+      "grande": "3",
+      "linha": "TÍTULOS EM 2026",
+      "nota": "Paraense, Copa Norte e Copa Verde",
+      "narracao": "E não foram gols vazios: três títulos no ano. Campeonato Paraense, Copa Norte e Copa Verde."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "O IMPASSE:",
+      "grande": "À VISTA",
+      "linha": "O VOLTA REDONDA QUIS R$ 1 MI",
+      "nota": "o Paysandu ofereceu 4 parcelas",
+      "narracao": "O Paysandu ofereceu quatro parcelas de duzentos e cinquenta mil. O Volta Redonda, dono dos direitos, quis tudo à vista. O prazo acabou no dia trinta."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "30 anos",
+        "Já viveu jejum longo no ano",
+        "Direitos do Volta Redonda"
+      ],
+      "narracao": "O ponto fraco: trinta anos. Depois de um início avassalador, viveu o maior jejum com a camisa do Paysandu. E quem negocia é o Volta Redonda."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "DIREITOS: VOLTA REDONDA",
+      "preco": "R$ 1 MI",
+      "conversao": "contrato até o fim de 2027",
+      "tag": "Remo e Náutico de olho",
+      "narracao": "Remo e Náutico já monitoram. O preço está na mesa: um milhão de reais por um artilheiro de dezenove gols… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "DOL — Paysandu não chega a acordo com Volta Redonda e perde artilheiro Ítalo",
+      "url": "https://dol.com.br/esporte/paysandu/969798/paysandu-nao-chega-a-acordo-com-volta-redonda-e-perde-artilheiro-italo"
+    },
+    {
+      "titulo": "Diário do Pará — Artilheiro do Paysandu em 2026, Ítalo deve deixar o clube e é monitorado pelo Remo",
+      "url": "https://diariodopara.com.br/bola/italo-deixa-o-paysandu-e-possivel-acerto-com-o-remo-ganha-forca-para-2027-entenda/"
+    },
+    {
+      "titulo": "Ver-o-Fato — Paysandu não renova com Ítalo e diz que jogador recusou aumento",
+      "url": "https://ver-o-fato.com.br/paysandu-e-italo-nao-chegam-a-acordo-e-clube-afirma-que-jogador-recusou-aumento-salarial/"
+    },
+    {
+      "titulo": "Brasil em Folhas — Náutico monitora situação de artilheiro do Paysandu para 2027",
+      "url": "https://brasilemfolhas.com.br/2026/11/nautico-monitora-situacao-de-artilheiro-do-paysandu-para-2027/"
+    },
+    {
+      "titulo": "Papão — Após início avassalador, Ítalo vive maior jejum com a camisa do Paysandu",
+      "url": "https://papao.com.br/italo-vive-maior-jejum-com/"
+    }
+  ]
+}

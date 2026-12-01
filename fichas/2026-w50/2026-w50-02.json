@@ -1,0 +1,95 @@
+{
+  "id": "2026-w50-02",
+  "semana": "2026-w50",
+  "posicao": 2,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Ronald Camarão",
+    "clube": "Maringá",
+    "posicao": "Atacante",
+    "idade": 26
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "12",
+      "rotulo": "PARTICIPAÇÕES NA SÉRIE C",
+      "sub": "ATÉ O QUADRANGULAR",
+      "alerta": "FEZ GOL NO ACESSO E NA FINAL",
+      "narracao": "Doze participações em gol até o quadrangular… e depois ele marcou no jogo do acesso e no jogo do título. Esse é o Ronald Camarão, vinte e seis anos, do campeão Maringá. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 8,
+      "rotulo": "GOLS NA SÉRIE C",
+      "sub": "e 4 assistências antes da final",
+      "narracao": "Oito gols e quatro assistências antes da reta final. Maranhense, já tinha feito doze gols pelo Maranhão e dez pelo Confiança."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NO JOGO DO ACESSO:",
+      "grande": "NO ÂNGULO",
+      "linha": "BOMBA DE FORA DA ÁREA",
+      "nota": "Maringá 2 x 0 Floresta",
+      "narracao": "No jogo do acesso inédito, contra o Floresta, recebeu fora da área e mandou uma bomba no ângulo."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NA FINAL:",
+      "grande": "2 x 1",
+      "linha": "GOL DA VITÓRIA NO TÍTULO",
+      "nota": "contra a Ferroviária",
+      "narracao": "Na final, em Araraquara, fez o segundo gol da vitória por dois a um sobre a Ferroviária. Primeiro título nacional do clube."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "Vitrine de uma temporada só",
+        "Antes, só clubes do Nordeste"
+      ],
+      "narracao": "O ponto fraco: a vitrine é de uma temporada só. Antes do Maringá, a carreira foi no Nordeste, em Maranhão e Confiança."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO COM O MARINGÁ",
+      "preco": "ATÉ 2027",
+      "conversao": "o clube sobe à Série B",
+      "tag": "seleção da Série C 2026",
+      "narracao": "Contrato até dezembro de dois mil e vinte e sete, e o Maringá vai jogar a Série B. Foi o único do campeão na seleção… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Imirante — Ronald Camarão marca golaço, e Maringá conquista acesso inédito à Série B",
+      "url": "https://imirante.com/esporte/sao-luis/2026/10/11/maranhense-ronald-camarao-marca-golaco-maringa"
+    },
+    {
+      "titulo": "Imirante — Dupla maranhense ajuda o Maringá a conquistar a Série C",
+      "url": "https://m.imirante.com/esporte/brasil/2026/10/24/dupla-maranhense-ajuda-maringa-conquistar-serie-c"
+    },
+    {
+      "titulo": "Bem Paraná — Maringá é campeão da Série C 2026",
+      "url": "https://www.bemparana.com.br/esportes/maringa-e-campeao-da-serie-c-2026-apos-vitoria-e-confusao-em-araraquara/"
+    },
+    {
+      "titulo": "Folha de Londrina — Maringá bate o Floresta e conquista acesso inédito",
+      "url": "https://www.folhadelondrina.com.br/esporte/maringa-bate-o-floresta-e-conquista-acesso-inedito-a-serie-b-3328471e.html"
+    },
+    {
+      "titulo": "Imirante — Goleiro do MAC e maranhense do Maringá na seleção da Série C",
+      "url": "https://imirante.com/esporte/sao-luis/2026/11/16/jean-maranhense-maringa-selecao-serie-c"
+    },
+    {
+      "titulo": "Metrópoles — Com Nenê, Série C divulga seleção da temporada de 2026",
+      "url": "https://www.metropoles.com/esportes/com-nene-brasileirao-serie-c-divulga-selecao-da-temporada-de-2026"
+    },
+    {
+      "titulo": "A Tarde — Jogador campeão francês aparece na seleção da Série C 2026",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    }
+  ]
+}

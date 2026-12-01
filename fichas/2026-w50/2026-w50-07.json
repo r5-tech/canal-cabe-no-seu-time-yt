@@ -1,0 +1,75 @@
+{
+  "id": "2026-w50-07",
+  "semana": "2026-w50",
+  "posicao": 7,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Guilherme Xavier",
+    "clube": "Ituano",
+    "posicao": "Meia",
+    "idade": 31
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "4",
+      "rotulo": "GOLS, TODOS DE FORA DA ÁREA",
+      "sub": "E 4 ASSISTÊNCIAS",
+      "alerta": "7 VEZES NA SELEÇÃO DA RODADA",
+      "narracao": "Quatro gols na temporada… todos de fora da área. E mais quatro assistências. Esse é o Guilherme Xavier, trinta e um anos, camisa dez do Ituano. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 31,
+      "rotulo": "JOGOS COMO TITULAR",
+      "sub": "dos 33 do Ituano até agosto",
+      "narracao": "Titular em trinta e um dos trinta e três jogos do Ituano até agosto. Chegou do Amazonas, ganhou uma nova função… e virou o dono da camisa dez."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NA SÉRIE C:",
+      "grande": "7 VEZES",
+      "linha": "NA SELEÇÃO DA RODADA",
+      "nota": "nota 7,6 na 18ª rodada",
+      "narracao": "Na Série C, entrou sete vezes na seleção da rodada. A sétima foi na décima oitava rodada, com nota sete vírgula seis."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "Amazonas: 5 gols em 86 jogos",
+        "Faz 32 anos em dezembro"
+      ],
+      "narracao": "O ponto fraco: antes do Ituano, foram só cinco gols em oitenta e seis jogos pelo Amazonas. A fase é boa… mas é a primeira. E ele faz trinta e dois anos agora em dezembro."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "MEIA DE CHUTE DE FORA",
+      "preco": "CAMISA 10",
+      "conversao": "titular em 31 de 33",
+      "tag": "ex-Amazonas",
+      "narracao": "Um meia que finaliza de longe, dá assistência e quase nunca sai do time. Para quem precisa de chute de média distância… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Tudo Sobre Paulista — Guilherme Xavier celebra nova função e recordes no Ituano",
+      "url": "https://tudosobrepaulista.com.br/materia/guilherme-xavier-celebra-nova-funcao-e-recordes-no-ituano/"
+    },
+    {
+      "titulo": "Tudo Sobre Paulista — Guilherme Xavier entra na seleção da rodada da Série C pela sétima vez",
+      "url": "https://tudosobrepaulista.com.br/materia/guilherme-xavier-entra-na-selecao-da-rodada-da-serie-c-pela-setima-vez/"
+    },
+    {
+      "titulo": "ogol — Guilherme Xavier deixa o Amazonas para reforçar o Ituano",
+      "url": "https://www.ogol.com.br/noticias/guilherme-xavier-deixa-o-amazonas-para-reforcar-o-ituano/1009171"
+    },
+    {
+      "titulo": "ogol — Guilherme Xavier: ficha do jogador",
+      "url": "https://www.ogol.com.br/jogador/guilherme-xavier/240582"
+    }
+  ]
+}

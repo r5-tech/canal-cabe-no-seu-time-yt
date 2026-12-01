@@ -1,0 +1,78 @@
+{
+  "id": "2026-w50-04",
+  "semana": "2026-w50",
+  "posicao": 4,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Denilson",
+    "clube": "Ferroviária (emp. Rio Claro)",
+    "posicao": "Atacante",
+    "idade": 28
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "9",
+      "rotulo": "GOLS NO MELHOR ANO",
+      "sub": "ARTILHEIRO DA FERROVIÁRIA",
+      "alerta": "O EMPRÉSTIMO ERA ATÉ OUTUBRO",
+      "narracao": "Nove gols, o melhor ano da carreira… e artilheiro do vice-campeão na Série C. Esse é o Denilson, vinte e oito anos. Mas o empréstimo à Ferroviária era só até outubro. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 12,
+      "rotulo": "PARTICIPAÇÕES",
+      "sub": "9 gols, 3 assistências, 27 jogos",
+      "narracao": "Em vinte e sete jogos, nove gols e três assistências: doze participações."
+    },
+    {
+      "tipo": "numero",
+      "valor": 7,
+      "rotulo": "GOLS NA SÉRIE C",
+      "sub": "artilheiro do time na competição",
+      "narracao": "Sete deles na Série C: artilheiro da Ferroviária no campeonato do acesso, à frente de todo o elenco."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "O ACESSO:",
+      "grande": "1 ANO",
+      "linha": "DA QUEDA À VOLTA À SÉRIE B",
+      "nota": "a Ferroviária caiu em 2025",
+      "narracao": "Detalhe: a Ferroviária tinha caído da Série B em dois mil e vinte e cinco. Voltou em um ano… com ele como artilheiro do time na Série C."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "Lesão no menisco na reta final",
+        "Lesões musculares no ano"
+      ],
+      "narracao": "O ponto fraco: o corpo. Passou o ano superando lesões musculares… e ficou fora de jogos da reta final com uma lesão no menisco."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VÍNCULO: RIO CLARO",
+      "preco": "RIO CLARO",
+      "conversao": "cessão até outubro de 2026",
+      "tag": "vice-campeão da Série C",
+      "narracao": "Ele chegou por cessão do Rio Claro, com contrato até outubro. Atacante no melhor momento da carreira, com o vínculo de empréstimo encerrado… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "TV Sim — Com 9 gols, Denílson vive a melhor temporada da carreira na Ferroviária",
+      "url": "https://tvsimbrasil.com.br/sp/araraquara/esportes/noticia/2026/10/02/denilson-vive-melhor-temporada-carreira-ferroviaria"
+    },
+    {
+      "titulo": "Ferroviária SAF — Atacante Denilson é o novo reforço da Ferroviária",
+      "url": "https://ferroviariasaf.com/2026/01/05/atacante-denilson-e-o-novo-reforco-da-ferroviaria/"
+    },
+    {
+      "titulo": "Tudo Sobre Paulista — Ferroviária x Confiança: prováveis escalações",
+      "url": "https://tudosobrepaulista.com.br/materia/ferroviaria-x-confianca-onde-assistir-e-provaveis-escalacoes/"
+    }
+  ]
+}

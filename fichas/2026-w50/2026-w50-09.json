@@ -1,0 +1,84 @@
+{
+  "id": "2026-w50-09",
+  "semana": "2026-w50",
+  "posicao": 9,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Ícaro",
+    "clube": "Confiança",
+    "posicao": "Zagueiro",
+    "idade": 33
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "5",
+      "rotulo": "GOLS: ARTILHEIRO DO TIME",
+      "sub": "SENDO ZAGUEIRO",
+      "alerta": "O CONFIANÇA FOI REBAIXADO",
+      "narracao": "Cinco gols e artilheiro do time na temporada… sendo zagueiro. Esse é o Ícaro, trinta e três anos, do Confiança. Cabe no seu time?"
+    },
+    {
+      "tipo": "destaque",
+      "topo": "O PROBLEMA:",
+      "grande": "PIOR",
+      "linha": "ATAQUE DA SÉRIE C",
+      "nota": "e o artilheiro era o zagueiro",
+      "narracao": "Detalhe: o Confiança tinha o pior ataque da competição. Quem resolvia lá na frente era o zagueiro, que passou Maikon Aquino e Wendel na artilharia do time."
+    },
+    {
+      "tipo": "numero",
+      "valor": 3,
+      "rotulo": "GOLS NA SÉRIE C",
+      "sub": "e o 5º do ano contra o Maringá",
+      "narracao": "Três dos gols foram na Série C. O quinto do ano saiu no empate com o Maringá, o futuro campeão."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "MESMO REBAIXADO:",
+      "grande": "SELEÇÃO",
+      "linha": "DA SÉRIE C 2026",
+      "nota": "pelas notas médias do ano",
+      "narracao": "O time caiu… mas ele entrou na seleção da Série C, montada pelas notas médias do campeonato. Ao lado de Medina e Léo Gobo na defesa."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "33 anos",
+        "Time rebaixado",
+        "Desfalque por suspensão"
+      ],
+      "narracao": "O ponto fraco: trinta e três anos, e um time rebaixado. E chegou a desfalcar o Confiança por suspensão na briga contra a queda."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "ZAGUEIRO-ARTILHEIRO",
+      "preco": "5 GOLS",
+      "conversao": "nascido em Joinville",
+      "tag": "seleção da Série C",
+      "narracao": "Zagueiro que faz gol e chega à seleção do campeonato mesmo caindo. Para a sua defesa… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Dragão de Aracaju — Ícaro vira artilheiro do Confiança e expõe problema no ataque",
+      "url": "https://dragaodearacaju.com.br/2026/08/19/icaro-artilheiro-confianca-cinco-gols-2026/"
+    },
+    {
+      "titulo": "ogol — Ícaro: ficha do jogador (Confiança, 2026)",
+      "url": "https://www.ogol.com.br/jogador/icaro/394166"
+    },
+    {
+      "titulo": "Metrópoles — Com Nenê, Série C divulga seleção da temporada de 2026",
+      "url": "https://www.metropoles.com/esportes/com-nene-brasileirao-serie-c-divulga-selecao-da-temporada-de-2026"
+    },
+    {
+      "titulo": "A Tarde — Jogador campeão francês aparece na seleção da Série C 2026",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    }
+  ]
+}

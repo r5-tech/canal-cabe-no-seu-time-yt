@@ -1,0 +1,101 @@
+{
+  "id": "2026-w50-06",
+  "semana": "2026-w50",
+  "posicao": 6,
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Miguel Bianconi",
+    "clube": "Inter de Limeira",
+    "posicao": "Centroavante",
+    "idade": 34
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "10",
+      "rotulo": "GOLS: ARTILHEIRO DA SÉRIE C",
+      "sub": "AOS 34 ANOS",
+      "alerta": "DEPOIS DE RODAR POR 7 PAÍSES",
+      "narracao": "Dez gols: o artilheiro da Série C. Aos trinta e quatro anos, depois de rodar por sete países. Esse é o Miguel Bianconi, da Inter de Limeira. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A VOLTA AO MUNDO",
+      "itens": [
+        {
+          "ano": "BASE",
+          "linha1": "Revelado no Palmeiras"
+        },
+        {
+          "ano": "FORA",
+          "linha1": "Ásia, Europa e Bolívia",
+          "linha2": "7 países"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Artilheiro da Série C",
+          "linha2": "pela Inter de Limeira",
+          "destaque": true
+        }
+      ],
+      "narracao": "Revelado no Palmeiras, rodou por sete países: Coreia do Sul, Japão, Romênia, Grécia, Bolívia, Tailândia e Espanha. Voltou ao Brasil… e na Inter de Limeira achou casa."
+    },
+    {
+      "tipo": "numero",
+      "valor": 10,
+      "rotulo": "GOLS NA SÉRIE C",
+      "sub": "em 24 jogos",
+      "narracao": "Dez gols em vinte e quatro jogos na Série C. Ninguém fez mais no campeonato."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "HISTÓRIA:",
+      "grande": "16",
+      "linha": "GOLS EM BRASILEIROS PELA INTER",
+      "nota": "igualou o recorde do Machado",
+      "narracao": "Em setembro, chegou a dezesseis gols pela Inter em Campeonatos Brasileiros e igualou o Machado, maior artilheiro do clube nessas competições."
+    },
+    {
+      "tipo": "pontoFraco",
+      "itens": [
+        "34 anos",
+        "Acabou de renovar até 2028"
+      ],
+      "narracao": "O ponto fraco: trinta e quatro anos. E a Inter acabou de renovar com ele até dois mil e vinte e oito: tirar de Limeira vai custar."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "RENOVOU EM NOVEMBRO",
+      "preco": "ATÉ 2028",
+      "conversao": "quer ficar na Inter",
+      "tag": "artilheiro da Série C",
+      "narracao": "Renovou em novembro, até dois mil e vinte e oito, e disse que quer ficar. Um centroavante pronto, de área, artilheiro da Terceirona… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Rápido no Ar — Miguel Bianconi renova com a Inter até 2028",
+      "url": "https://rapidonoar.com.br/miguel-bianconi-renova-com-a-inter-ate-2028/"
+    },
+    {
+      "titulo": "VAVEL — Bianconi faz história e vira artilheiro da Série C",
+      "url": "https://www.vavel.com/br/futebol/2026/09/18/1271904-miguel-bianconi-faz-historia-e-assume-artilharia-da-serie-c-pela-inter-de-limeira.html"
+    },
+    {
+      "titulo": "Band — Inter de Limeira renova com Bianconi",
+      "url": "https://www.band.com.br/esportes/inter-de-limeira-renova-com-bianconi-e-movimenta-mercado-para-a-serie-b"
+    },
+    {
+      "titulo": "Metrópoles — Com Nenê, Série C divulga seleção da temporada de 2026",
+      "url": "https://www.metropoles.com/esportes/com-nene-brasileirao-serie-c-divulga-selecao-da-temporada-de-2026"
+    },
+    {
+      "titulo": "A Tarde — Jogador campeão francês aparece na seleção da Série C 2026",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    }
+  ]
+}
