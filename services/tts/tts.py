@@ -75,7 +75,7 @@ def _peso(palavra: str) -> float:
 # Mudar este arquivo muda a VERSAO do TTS, então os áudios em cache são gerados de novo.
 PRONUNCIA: dict[str, str] = {
     # jogadores
-    "Crystopher": "Cristófer",
+    "Crystopher": "Cristôfer",
     "Chrystian": "Crístian",
     "Perotti": "Perótti",
     "Calleri": "Caléri",
