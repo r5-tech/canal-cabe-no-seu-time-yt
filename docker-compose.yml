@@ -4,13 +4,18 @@ services:
     restart: unless-stopped
     volumes:
       - ./data/public:/data/public
+      - ./data/vozes:/vozes:ro     # narrador.wav: a gravação de referência (fica só na VPS, nunca no git)
+      - ./data/modelos:/cache      # Chatterbox + Whisper (~3 GB), baixados no 1º start
     environment:
-      OMP_NUM_THREADS: "2"
+      TTS_MOTOR: ${TTS_MOTOR:-chatterbox}   # "kokoro" volta para a voz antiga, sem referência
+      TTS_THREADS: ${TTS_CPUS:-2}
+      OMP_NUM_THREADS: ${TTS_CPUS:-2}
+      WHISPER_MODELO: ${WHISPER_MODELO:-small}
     deploy:
       resources:
         limits:
-          cpus: "2"
-          memory: 1500M
+          cpus: "${TTS_CPUS:-2}"
+          memory: ${TTS_MEMORIA:-6G}   # Chatterbox ~3,5 GB + Whisper small ~0,5 GB
 
   worker:
     build:

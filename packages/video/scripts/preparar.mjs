@@ -13,7 +13,7 @@ const DATA_DIR = path.resolve(process.env.DATA_DIR ?? path.join(__dirname, "../.
 const epPath = process.argv[2];
 if (!epPath) throw new Error("Informe o JSON da ficha");
 const ep = JSON.parse(fs.readFileSync(epPath, "utf8"));
-const voz = ep.voz ?? "pm_alex";
+const voz = ep.voz ?? "narrador";
 const velocidade = ep.velocidade ?? 1.15;
 
 const versao = await versaoTts(TTS_URL);

@@ -50,8 +50,14 @@ if [ ! -f /root/.ssh/cabe_deploy ]; then
   echo
 fi
 
-mkdir -p data
-echo "==> Subindo containers (o primeiro build baixa o modelo de voz e o Chrome; leva alguns minutos)"
+mkdir -p data/vozes data/modelos
+if [ ! -f data/vozes/narrador.wav ]; then
+  echo
+  echo "⚠️  Falta a voz de referência: copie a gravação para $DIR/data/vozes/narrador.wav"
+  echo "    (15 a 30 s, veja a seção Voz do README). Sem ela, o preparo falha; para usar a voz antiga, TTS_MOTOR=kokoro no .env da raiz."
+  echo
+fi
+echo "==> Subindo containers (o 1º build baixa o PyTorch e o Chrome; o 1º start do tts baixa ~3 GB de modelos de voz)"
 docker compose up -d --build
 docker compose ps
 echo

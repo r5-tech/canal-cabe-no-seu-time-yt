@@ -39,15 +39,16 @@ Estrutura de cenas, de 5 a 7:
 5. `pontoFraco` (obrigatória): o lado ruim, sempre honesto.
 6. `veredito` (obrigatória, última): preço/situação contratual e a pergunta.
 
-Regras da narração (vira voz sintética Kokoro em pt-BR):
+Regras da narração (vira voz sintética, clonada da voz do canal, em pt-BR):
 - Escreva números **por extenso** ("vinte e dois", "dois mil e vinte e quatro", "cinco milhões de dólares"). Os textos na tela podem ter algarismos.
 - Frases curtas, tom de comentarista empolgado mas sério. Reticências (…) criam pausa dramática.
 - Total de **150 a 170 palavras** por ficha: é o que dá 60 a 65 s de vídeo com a voz em 1.15 (o exemplo tem 163 palavras e 63,9 s). O validador confere.
 - Nada de opinião sobre a vida pessoal do jogador. Só futebol, números e mercado.
-- **Pronúncia:** na narração, escreva nomes com a grafia real (ela vira a legenda). Se um nome de jogador, clube ou liga for estrangeiro ou tiver tônica pouco óbvia (Perotti, Calleri, Monaco, Inter…), confira o dicionário `PRONUNCIA` em `services/tts/tts.py` e acrescente o nome lá com a grafia de como se fala ("Perotti": "Perótti"). Siglas de clube que se soletram (CRB, CSA) não precisam.
+- **Pronúncia:** na narração, escreva nomes com a grafia real (ela vira a legenda). Se um nome de jogador, clube ou liga for estrangeiro ou tiver tônica pouco óbvia (Perotti, Calleri, Monaco, Inter…), confira o dicionário `PRONUNCIA` em `services/tts/pronuncia.py` e acrescente o nome lá com a grafia de como se fala ("Perotti": "Perótti"). Siglas (CRB, CSA, G6) e algarismos o serviço de voz já converte sozinho.
+- Perguntas sempre com "?": a voz gera a pergunta separada e escolhe a versão com entonação de pergunta.
 - Limites de tamanho dos textos de tela estão no schema; o validador acusa.
 
-Campos fixos: `voz: "pm_alex"`, `velocidade: 1.15`, `musica: "scout-01"`. O `tema` é o título da série (até 40 caracteres) e é igual nas dez fichas.
+Campos fixos: `voz: "narrador"`, `velocidade: 1.15` (só vale para o motor reserva), `musica: "scout-01"`. O `tema` é o título da série (até 40 caracteres) e é igual nas dez fichas.
 
 Use `fichas/exemplo/2026-w48-01.json` (Rômulo) como modelo de tom e de estrutura.
 

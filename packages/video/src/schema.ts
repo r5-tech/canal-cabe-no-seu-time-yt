@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const VOZES = ["pm_alex", "pm_santa", "pf_dora"] as const;
+/** "narrador" = voz clonada (Chatterbox); as outras são do Kokoro, o motor reserva. */
+export const VOZES = ["narrador", "pm_alex", "pm_santa", "pf_dora"] as const;
 export const MUSICAS = ["scout-01", "nenhuma"] as const;
 
 export const palavraSchema = z.object({ palavra: z.string(), inicio: z.number(), fim: z.number() });
@@ -10,7 +11,7 @@ const base = {
   narracao: z.string().min(1),
   /** duração forçada em segundos (opcional; senão vem do áudio ou da estimativa) */
   duracao: z.number().optional(),
-  /** preenchidos pelo preparar.mjs (voz Kokoro) */
+  /** preenchidos pelo preparar.mjs (serviço de voz) */
   audio: z.string().optional(),
   duracaoAudio: z.number().optional(),
   palavras: z.array(palavraSchema).optional(),
@@ -117,7 +118,7 @@ export const fichaSchema = z
       posicao: z.string(),
       idade: z.number().int().optional(),
     }),
-    voz: z.enum(VOZES).default("pm_alex"),
+    voz: z.enum(VOZES).default("narrador"),
     velocidade: z.number().default(1.15),
     musica: z.enum(MUSICAS).default("scout-01"),
     cenas: z.array(cenaSchema).min(3).max(8),
