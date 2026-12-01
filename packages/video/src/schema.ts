@@ -126,6 +126,11 @@ export const fichaSchema = z
     youtube: z
       .object({ titulo: z.string().optional(), descricao: z.string().optional(), tags: z.array(z.string()).optional() })
       .optional(),
+    /**
+     * Thumbnail (capa) do short no YouTube. Opcional: sem ela, a capa usa o número e o rótulo do gancho.
+     * `grande` é o número/palavra em destaque; `linha` vai logo abaixo.
+     */
+    capa: z.object({ grande: z.string().max(10).optional(), linha: z.string().max(28).optional() }).optional(),
   })
   .superRefine((f, ctx) => {
     if (!f.id.startsWith(f.semana)) ctx.addIssue({ code: "custom", message: "id precisa começar pela semana" });

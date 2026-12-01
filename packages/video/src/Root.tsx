@@ -6,6 +6,7 @@ import { Avatar, Banner, CapaDestaque, DESTAQUES, type Destaque, FolhaMarca, Mar
 import { LongoScout } from "./LongoScout";
 import { fichaSchema, longoSchema } from "./schema";
 import { ShortScout, type ShortScoutProps } from "./ShortScout";
+import { THUMB_LONGO, THUMB_SHORT, ThumbLongo, ThumbShort } from "./Thumb";
 import { ALTURA, duracaoTotalFrames, FPS, LARGURA } from "./timing";
 import { ALTURA_LONGO, capitulosLongo, LARGURA_LONGO, layoutLongo } from "./timingLongo";
 
@@ -39,6 +40,23 @@ export const RemotionRoot: React.FC = () => (
         const lay = layoutLongo(l);
         return { durationInFrames: lay.total, props: { ...l, capitulos: capitulosLongo(lay) } };
       }}
+    />
+    {/* thumbnails do YouTube: node scripts/thumb.mjs <ficha pronta ou longo>.json */}
+    <Still
+      id="ThumbShort"
+      component={ThumbShort}
+      defaultProps={{ ficha: fichaSchema.parse(exemplo) as ShortScoutProps }}
+      width={THUMB_SHORT.w}
+      height={THUMB_SHORT.h}
+      calculateMetadata={({ props }) => ({ props: { ficha: fichaSchema.parse(props.ficha) } })}
+    />
+    <Still
+      id="ThumbLongo"
+      component={ThumbLongo}
+      defaultProps={{ longo: exemploLongo }}
+      width={THUMB_LONGO.w}
+      height={THUMB_LONGO.h}
+      calculateMetadata={({ props }) => ({ props: { longo: longoSchema.parse(props.longo) } })}
     />
     {/* identidade digital: node scripts/identidade.mjs */}
     <Still id="Avatar" component={Avatar} width={800} height={800} />

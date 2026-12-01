@@ -46,6 +46,8 @@ Regras da narração (vira voz sintética Kokoro em pt-BR):
 - Nada de opinião sobre a vida pessoal do jogador. Só futebol, números e mercado.
 - Limites de tamanho dos textos de tela estão no schema; o validador acusa.
 
+Capa (thumbnail) do YouTube: sai sozinha com o nome do jogador, o `numero` e o `rotulo` do gancho e "CABE NO SEU TIME?". Se o número do gancho não for o melhor chamariz (ex.: texto longo demais), use o campo opcional `capa`: `{ "grande": "25 GOLS", "linha": "AOS 35 ANOS" }` (até 10 e 28 caracteres).
+
 Campos fixos: `voz: "pm_alex"`, `velocidade: 1.15`, `musica: "scout-01"`. O `tema` é o título da série (até 40 caracteres) e é igual nas dez fichas.
 
 Use `fichas/exemplo/2026-w48-01.json` (Rômulo) como modelo de tom e de estrutura.

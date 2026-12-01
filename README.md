@@ -71,7 +71,26 @@ No Studio, a composição `LongoScout` abre com o top 10 da Série B (2026-w49),
 | `pontoFraco` (obrigatória) | o lado ruim | `itens[]` |
 | `veredito` (última, obrigatória) | preço e a pergunta | `topo`, `preco`, `conversao`, `tag`, `pergunta` |
 
-Toda cena tem `narracao` (números por extenso; 150 a 170 palavras no total, o que dá 60–65 s). O `preparar.mjs` calcula a duração real depois da voz, e o Telegram avisa com ⚠️ se o short sair da meta (`DURACAO_MIN`/`DURACAO_MAX`). `fontes` é obrigatório: todo número do vídeo precisa de uma. `youtube.titulo/descricao/tags` são opcionais; sem eles o worker monta título, descrição com as fontes e hashtags.
+Toda cena tem `narracao` (números por extenso; 150 a 170 palavras no total, o que dá 60–65 s). O `preparar.mjs` calcula a duração real depois da voz, e o Telegram avisa com ⚠️ se o short sair da meta (`DURACAO_MIN`/`DURACAO_MAX`). `fontes` é obrigatório: todo número do vídeo precisa de uma. `youtube.titulo/descricao/tags` são opcionais; sem eles o worker monta título, descrição com as fontes e hashtags. `capa.grande/linha` também é opcional: troca o número e o rótulo do gancho na thumbnail.
+
+## Thumbnails (capas)
+
+Sem capa, o YouTube mostra o primeiro frame, que no short é o gancho ainda contando do zero. Agora cada vídeo tem uma thumb própria, no visual do canal:
+
+- **Short** (1080×1920): `TOP 10 #N`, nome do jogador, o número do gancho com o rótulo e "CABE NO SEU TIME?". O essencial fica no meio, longe de onde o Shorts põe o título.
+- **Longo** (1280×720): `TOP 10`, o tema, "QUEM CABE NO SEU TIME?" e a marca com a vaga ("QUEM É O Nº 1?"), sem nada no canto da duração.
+
+O worker gera a thumb logo depois do render (`data/out/<id>.thumb.jpg`), manda as 10 capas da semana num álbum junto do resumo para aprovação (e a do longo junto da prévia) e aplica no YouTube logo depois do upload (`thumbnails.set`). Se a capa falhar, o vídeo continua agendado e o Telegram avisa.
+
+- **O canal precisa estar verificado por telefone** (youtube.com/verify) para aceitar thumbnail personalizada; senão o YouTube responde 403.
+- `/thumb 2026-w49-07` gera de novo e reaplica a capa de um short; `/thumb 2026-w49` faz a semana toda, mais o longo. Serve para pôr capa no que subiu antes deste recurso.
+- No Instagram, a API só aceita capa por URL pública; o worker escolhe o frame de 2,5 s (`IG_CAPA_MS`), com o gancho já completo.
+
+```bash
+node scripts/thumb.mjs ../../fichas/2026-w49/2026-w49-01.json     # a ficha crua serve; sai em data/out/2026-w49-01.thumb.jpg
+node scripts/thumb.mjs ../../data/prontos/2026-w49-longo.json      # capa do longo
+```
+No Studio, as composições `ThumbShort` e `ThumbLongo`.
 
 ## VPS
 
@@ -126,7 +145,7 @@ O worker renova o token sozinho toda semana. Se a renovação falhar, ele avisa 
 Se o upload direto der erro no login do Instagram, a alternativa documentada pela Meta é o login do Facebook: conta do Instagram ligada a uma Página, token de Página e `IG_HOST=graph.facebook.com`.
 Limite da Meta: 100 posts via API por 24 h (o top 10 usa 10).
 
-Comandos no bot: `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
+Comandos no bot: `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/thumb 2026-w49-07` (ou a semana), `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
 
 ## Cérebro (pautas)
 

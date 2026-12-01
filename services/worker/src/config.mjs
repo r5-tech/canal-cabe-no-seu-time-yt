@@ -39,6 +39,8 @@ export const config = {
   /** graph.instagram.com (login do Instagram) ou graph.facebook.com (login do Facebook + Página) */
   igHost: env.IG_HOST ?? "graph.instagram.com",
   igVersao: env.IG_VERSAO ?? "v25.0",
+  /** capa do Reel: momento do vídeo, em ms (2,5 s = o número do gancho já contou e o alerta já entrou) */
+  igCapaMs: Number(env.IG_CAPA_MS ?? 2500),
   /** meta de duração do short (s): fora dela o Telegram mostra um aviso */
   duracaoMin: Number(env.DURACAO_MIN ?? 60),
   duracaoMax: Number(env.DURACAO_MAX ?? 65),
