@@ -1,5 +1,10 @@
-kokoro-onnx==0.6.1
+# torch/torchaudio (CPU) são instalados antes, no Dockerfile, pelo índice de CPU do PyTorch
+chatterbox-tts==0.1.7
+resemble-perth==1.0.1
+setuptools<81          # a marca d'água (perth) ainda usa pkg_resources
+faster-whisper==1.2.1
+praat-parselmouth==0.4.7
+num2words==0.5.14
 soundfile==0.14.0
-numpy==2.5.5
 fastapi==0.165.0
 uvicorn==0.54.0

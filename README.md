@@ -1,6 +1,6 @@
 # Cabe No Seu Time — pipeline de shorts de scout
 
-Toda segunda, um **top 10**: dez shorts de 60–65 s, do #10 ao #1, cada um analisando um jogador com números e fechando com "cabe no seu time?". Na sexta, o **vídeo longo** da semana: os mesmos dez num compilado horizontal de ~10 min, sem pesquisa nem dado extra. Mesmo esqueleto da Novelinha (`r5-tech/daniel-gamer-yt`): voz Kokoro pt-BR, Remotion, worker com aprovação no Telegram e agendamento no YouTube.
+Toda segunda, um **top 10**: dez shorts de 60–65 s, do #10 ao #1, cada um analisando um jogador com números e fechando com "cabe no seu time?". Na sexta, o **vídeo longo** da semana: os mesmos dez num compilado horizontal de ~10 min, sem pesquisa nem dado extra. Mesmo esqueleto da Novelinha (`r5-tech/daniel-gamer-yt`): voz clonada (Chatterbox, open source), Remotion, worker com aprovação no Telegram e agendamento no YouTube.
 
 ```
 sempre    você sugere e agenda pautas no cérebro (front no celular, ou /pauta no Telegram); a VPS publica cerebro/agenda.json
@@ -31,7 +31,7 @@ canal-cabe-no-seu-time-yt/
 │  ├─ src/{timingLongo,textosLongo}.ts # tempos e capítulos do longo; narração da abertura e do ranking
 │  └─ scripts/{preparar,preparar-longo,render}.mjs   # voz → data/prontos ; vídeo → data/out
 ├─ identidade/                        # avatar, banner, marca d'água, destaques e textos do canal
-├─ services/tts/                      # Kokoro (o mesmo da Novelinha)
+├─ services/tts/                      # voz: Chatterbox (voz clonada) + Whisper; Kokoro de reserva
 ├─ services/worker/                   # fila, Telegram, YouTube
 ├─ services/cerebro/                  # pautas em SQLite + front mínimo (porta 8080, só no Tailscale)
 └─ tools/
@@ -71,7 +71,7 @@ No Studio, a composição `LongoScout` abre com o top 10 da Série B (2026-w49),
 | `pontoFraco` (obrigatória) | o lado ruim | `itens[]` |
 | `veredito` (última, obrigatória) | preço e a pergunta | `topo`, `preco`, `conversao`, `tag`, `pergunta` |
 
-Toda cena tem `narracao` (números por extenso; 150 a 170 palavras no total, o que dá 60–65 s). O `preparar.mjs` calcula a duração real depois da voz, e o Telegram avisa com ⚠️ se o short sair da meta (`DURACAO_MIN`/`DURACAO_MAX`). `fontes` é obrigatório: todo número do vídeo precisa de uma. `youtube.titulo/descricao/tags` são opcionais; sem eles o worker monta título, descrição com as fontes e hashtags. `capa.grande/linha` também é opcional: troca o número e o rótulo do gancho na thumbnail.
+Toda cena tem `narracao` (números por extenso; 140 a 150 palavras no total, o que dá 60–65 s com a voz do canal). O `preparar.mjs` calcula a duração real depois da voz, e o Telegram avisa com ⚠️ se o short sair da meta (`DURACAO_MIN`/`DURACAO_MAX`). `fontes` é obrigatório: todo número do vídeo precisa de uma. `youtube.titulo/descricao/tags` são opcionais; sem eles o worker monta título, descrição com as fontes e hashtags. `capa.grande/linha` também é opcional: troca o número e o rótulo do gancho na thumbnail.
 
 ## Thumbnails (capas)
 
@@ -91,6 +91,34 @@ node scripts/thumb.mjs ../../fichas/2026-w49/2026-w49-01.json     # a ficha crua
 node scripts/thumb.mjs ../../data/prontos/2026-w49-longo.json      # capa do longo
 ```
 No Studio, as composições `ThumbShort` e `ThumbLongo`.
+
+## Voz
+
+A narração é a voz do canal clonada pelo **Chatterbox Multilingual** (open source, MIT, roda em CPU, custo zero). O serviço `services/tts` recebe o texto da cena e, frase a frase:
+
+1. gera a fala e corta o silêncio que o modelo deixa nas pontas;
+2. confere com o **Whisper**: palavra a mais ou faltando (o modelo às vezes "alucina") gera de novo;
+3. em pergunta, gera 3 versões e fica a que mais sobe no fim (entonação de pergunta); se nenhuma subir, o Praat levanta o tom do final;
+4. devolve o tempo real de cada palavra (o Whisper marca), que sincroniza a legenda.
+
+Siglas (CRB → "cê érre bê"), algarismos e os nomes de `services/tts/pronuncia.py` são convertidos só no áudio; a legenda mantém a grafia real. Frases que não passaram na conferência aparecem como `⚠️ voz:` no log do preparo.
+
+### Gravação de referência (uma vez)
+A voz sai de uma gravação sua em `data/vozes/narrador.wav` na VPS. **Nunca coloque essa gravação no repositório** (ele é público: qualquer um clonaria a voz).
+- 15 a 30 s falando no ritmo do canal, com variação de tom, ênfase e pelo menos uma pergunta ("…cabe no seu time?").
+- Sem música e sem eco; celular a ~20 cm da boca. O serviço limpa ruído e ajusta o volume sozinho.
+- WAV (ou converta: `ffmpeg -i gravacao.m4a data/vozes/narrador.wav`). Trocou o arquivo? `docker compose restart tts`: os áudios em cache são refeitos no próximo preparo.
+
+O Chatterbox põe uma marca d'água inaudível (Perth) em todo áudio que gera, que identifica a voz como sintética.
+
+### Custo de máquina
+| | Chatterbox (padrão) | Kokoro (reserva) |
+|---|---|---|
+| RAM do serviço | ~5 GB (limite padrão 6 GB) | ~1 GB |
+| Tempo por short (2 CPUs) | ~10 min | ~20 s |
+| 1º start | baixa ~3 GB de modelos para `data/modelos/` | nada |
+
+Variáveis no `.env` da raiz: `TTS_CPUS` (padrão 2), `TTS_MEMORIA` (padrão `6G`), `WHISPER_MODELO` (`small`; `medium` confere melhor e pesa mais), `TTS_MOTOR=kokoro` para voltar à voz antiga sem gravação. Na VPS com menos de 8 GB de RAM, use o Kokoro ou aumente a swap.
 
 ## VPS
 

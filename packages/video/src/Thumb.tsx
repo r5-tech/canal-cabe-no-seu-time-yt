@@ -1,20 +1,17 @@
-import "@fontsource/anton";
-import "@fontsource/inter/600.css";
-import "@fontsource/inter/700.css";
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { Marca } from "./Identidade";
 import type { Ficha, Longo } from "./schema";
-import { caber, COR, TEXTO, TITULO } from "./visual";
+import { caber, COR, Etiqueta, Grade, MONO, Nome, Radar, TEXTO, TITULO } from "./visual";
 
 /**
- * Thumbnails (capas) do YouTube. Sem elas, o YouTube mostra o primeiro frame do vídeo, que no short é
- * o gancho ainda contando do zero ("R$ 0,0 mi") e, no longo, a abertura vazia.
+ * Thumbnails (capas) do YouTube, na identidade do painel de scout (visual.tsx).
+ * Sem elas, o YouTube mostra o primeiro frame do vídeo, que no short é o gancho ainda contando
+ * do zero ("R$ 0,0 mi") e, no longo, a abertura vazia.
  * Gerar: node scripts/thumb.mjs ../../data/prontos/2026-w49-01.json   (ou o <semana>-longo.json)
  */
 
 /* ---------- Short · 1080×1920 ----------
- * O Shorts corta a capa no feed e põe o título por cima da parte de baixo: o essencial fica entre y 260 e 1450.
+ * O Shorts corta a capa no feed e põe o título por cima da parte de baixo: o essencial fica entre y 220 e 1450.
  */
 export const THUMB_SHORT = { w: 1080, h: 1920 };
 
@@ -30,32 +27,34 @@ export const ThumbShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
     .toUpperCase();
   return (
     <AbsoluteFill style={{ background: COR.fundo }}>
+      <Grade w={THUMB_SHORT.w} h={THUMB_SHORT.h} />
       <svg width={THUMB_SHORT.w} height={THUMB_SHORT.h} style={{ position: "absolute" }}>
-        <polygon points="0,1180 1080,960 1080,1060 0,1280" fill={COR.fundo2} />
-        <g opacity={0.18}>
-          <Marca cx={900} cy={1650} r={260} contorno={false} opDots={0.6} />
+        {/* o radar atrás do número, apagado: a marca sem disputar a leitura */}
+        <g opacity={0.2}>
+          <Radar cx={540} cy={960} r={430} />
         </g>
       </svg>
 
       {/* selo do top 10 */}
-      <div style={{ position: "absolute", top: 250, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 26 }}>
-        <div style={{ background: COR.acento, borderRadius: 16, padding: "6px 30px", fontFamily: TITULO, fontSize: 84, color: COR.fundo, lineHeight: 1.15 }}>
+      <div style={{ position: "absolute", top: 230, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 28 }}>
+        <Etiqueta tamanho={58} cheia>
           TOP 10
-        </div>
-        <div style={{ fontFamily: TITULO, fontSize: 150, color: COR.branco, lineHeight: 1 }}>#{ficha.posicao}</div>
+        </Etiqueta>
+        <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 170, color: COR.branco, lineHeight: 1 }}>#{ficha.posicao}</div>
       </div>
 
       {/* jogador */}
       <div
         style={{
           position: "absolute",
-          top: 470,
+          top: 440,
           left: 50,
           right: 50,
           textAlign: "center",
           fontFamily: TITULO,
-          fontSize: caber(nome, 170, 10),
-          lineHeight: 1.02,
+          fontWeight: 800,
+          fontSize: caber(nome, 190, 10),
+          lineHeight: 1,
           color: COR.branco,
         }}
       >
@@ -64,13 +63,14 @@ export const ThumbShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
       <div
         style={{
           position: "absolute",
-          top: 700,
+          top: 680,
           left: 60,
           right: 60,
           textAlign: "center",
-          fontFamily: TEXTO,
-          fontWeight: 700,
-          fontSize: caber(info, 40, 40),
+          fontFamily: MONO,
+          fontWeight: 600,
+          fontSize: caber(info, 34, 40),
+          letterSpacing: 2,
           color: COR.cinza,
         }}
       >
@@ -81,12 +81,13 @@ export const ThumbShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
       <div
         style={{
           position: "absolute",
-          top: 790,
+          top: 760,
           left: 40,
           right: 40,
           textAlign: "center",
           fontFamily: TITULO,
-          fontSize: caber(grande, 330, 5),
+          fontWeight: 800,
+          fontSize: caber(grande, 400, 5),
           lineHeight: 1.05,
           color: COR.acento,
         }}
@@ -97,13 +98,14 @@ export const ThumbShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
         <div
           style={{
             position: "absolute",
-            top: 1180,
+            top: 1190,
             left: 60,
             right: 60,
             textAlign: "center",
             fontFamily: TITULO,
-            fontSize: caber(linha, 84, 20),
-            lineHeight: 1.1,
+            fontWeight: 800,
+            fontSize: caber(linha, 92, 20),
+            lineHeight: 1.05,
             color: COR.branco,
           }}
         >
@@ -113,9 +115,7 @@ export const ThumbShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
 
       {/* a pergunta do canal */}
       <div style={{ position: "absolute", top: 1330, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-        <div style={{ background: COR.vermelho, borderRadius: 18, padding: "10px 34px", fontFamily: TITULO, fontSize: 76, color: COR.fundo, lineHeight: 1.15 }}>
-          CABE NO SEU TIME?
-        </div>
+        <Nome tamanho={96} style={{ background: COR.fundo2, border: `3px solid ${COR.linha}`, borderRadius: 18, padding: "10px 34px" }} />
       </div>
     </AbsoluteFill>
   );
@@ -132,30 +132,29 @@ export const ThumbLongo: React.FC<{ longo: Longo }> = ({ longo }) => {
   const tema = (longo.tema.replace(/^\s*top\s*\d+\s*(d[aoe]s?\s+)?/i, "").trim() || longo.tema).toUpperCase();
   return (
     <AbsoluteFill style={{ background: COR.fundo }}>
+      <Grade w={THUMB_LONGO.w} h={THUMB_LONGO.h} passo={40} />
       <svg width={THUMB_LONGO.w} height={THUMB_LONGO.h} style={{ position: "absolute" }}>
-        <polygon points="0,560 1280,330 1280,400 0,630" fill={COR.fundo2} />
-        <Marca cx={1020} cy={330} r={205} />
+        <Radar cx={1015} cy={315} r={225} />
       </svg>
-      <div style={{ position: "absolute", left: 56, top: 50, width: 700 }}>
+      <div style={{ position: "absolute", left: 56, top: 52, width: 700 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div style={{ background: COR.acento, borderRadius: 12, padding: "2px 22px", fontFamily: TITULO, fontSize: 86, color: COR.fundo, lineHeight: 1.15 }}>
+          <Etiqueta tamanho={44} cheia>
             TOP {n}
-          </div>
-          <div style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 30, color: COR.cinza, lineHeight: 1.2 }}>
-            DO #{n}
-            <br />
-            AO #1
-          </div>
+          </Etiqueta>
+          <span style={{ fontFamily: MONO, fontWeight: 600, fontSize: 26, letterSpacing: 2, color: COR.cinza }}>
+            // DO #{n} AO #1
+          </span>
         </div>
-        <div style={{ fontFamily: TITULO, fontSize: caber(tema, 112, 18), lineHeight: 1.04, color: COR.branco, marginTop: 26 }}>{tema}</div>
+        <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: caber(tema, 150, 14), lineHeight: 0.95, color: COR.branco, marginTop: 30 }}>{tema}</div>
       </div>
-      <div style={{ position: "absolute", left: 56, bottom: 52, display: "flex" }}>
-        <div style={{ background: COR.vermelho, borderRadius: 14, padding: "6px 26px", fontFamily: TITULO, fontSize: 64, color: COR.fundo, lineHeight: 1.15 }}>
-          QUEM CABE NO SEU TIME?
+      <div style={{ position: "absolute", left: 56, bottom: 56 }}>
+        <Nome tamanho={92} />
+        <div style={{ fontFamily: TEXTO, fontWeight: 600, fontSize: 30, color: COR.cinza, marginTop: 8 }}>
+          Números, contexto e o veredito de cada um
         </div>
       </div>
-      <div style={{ position: "absolute", left: 815, width: 410, top: 560, textAlign: "center", fontFamily: TITULO, fontSize: 54, color: COR.acento }}>
-        QUEM É O Nº 1?
+      <div style={{ position: "absolute", left: 790, width: 450, top: 568, textAlign: "center" }}>
+        <Etiqueta tamanho={34}>QUEM É O Nº 1?</Etiqueta>
       </div>
     </AbsoluteFill>
   );

@@ -32,7 +32,7 @@ for (const f of fichas) {
 }
 
 const base = fichas[0];
-const voz = base.voz ?? "pm_alex";
+const voz = base.voz ?? "narrador";
 const velocidade = base.velocidade ?? 1.15;
 const longo = {
   id: `${semana}-longo`,
