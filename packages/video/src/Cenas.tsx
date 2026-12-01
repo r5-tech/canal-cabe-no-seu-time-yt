@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Cena, Ficha } from "./schema";
-import { br, caber, COR, Entra, Linha, TEXTO, TITULO, useEntrada } from "./visual";
+import { br, caber, COR, Entra, Linha, MONO, TEXTO, TITULO, useEntrada } from "./visual";
 
 type Props<T extends Cena["tipo"]> = { cena: Extract<Cena, { tipo: T }> };
 
@@ -15,19 +15,32 @@ const contarTexto = (texto: string, p: number) => {
   return `${pre}${br(v, dec)}${suf}`;
 };
 
+/** Linha do jogador no gancho: NOME · POSIÇÃO · IDADE. */
+const fichaJogador = (j: Ficha["jogador"]) =>
+  [j.nome, j.posicao, j.idade ? `${j.idade} anos` : null].filter(Boolean).join(" · ").toUpperCase();
+
+/** Rótulo de dado: mono, cinza, com tamanho que cabe na largura (a mono é mais larga). */
+const rotuloDado = (texto: string | undefined, base: number): React.CSSProperties => ({
+  fontFamily: MONO,
+  fontWeight: 600,
+  fontSize: caber(texto ?? "", base, 26),
+  letterSpacing: 2,
+  color: COR.cinza,
+});
+
 const Gancho: React.FC<Props<"gancho"> & { jogador: Ficha["jogador"] }> = ({ cena, jogador }) => {
   const p = useEntrada(3, 36);
   const fAlerta = useEntrada(44, 10);
   const tam = caber(cena.numero, 520, 3);
   return (
     <>
-      <Linha y={330} style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 46, color: COR.cinza }}>
-        <Entra>{[jogador.nome, jogador.posicao, jogador.idade ? `${jogador.idade} anos` : null].filter(Boolean).join(" · ").toUpperCase()}</Entra>
+      <Linha y={330} style={{ ...rotuloDado(fichaJogador(jogador), 44) }}>
+        <Entra>{fichaJogador(jogador)}</Entra>
       </Linha>
-      <Linha y={400} style={{ fontFamily: TITULO, fontSize: tam, lineHeight: 1.05, color: COR.acento }}>
+      <Linha y={400} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: tam, lineHeight: 1.05, color: COR.acento }}>
         {contarTexto(cena.numero, p)}
       </Linha>
-      <Linha y={990} style={{ fontFamily: TITULO, fontSize: caber(cena.rotulo, 92, 20), color: COR.branco, lineHeight: 1.15 }}>
+      <Linha y={990} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: caber(cena.rotulo, 92, 20), color: COR.branco, lineHeight: 1.15 }}>
         <Entra atraso={14}>{cena.rotulo}</Entra>
         {cena.sub ? <Entra atraso={18}>{cena.sub}</Entra> : null}
       </Linha>
@@ -42,7 +55,7 @@ const Gancho: React.FC<Props<"gancho"> & { jogador: Ficha["jogador"] }> = ({ cen
             borderRadius: 18,
             background: COR.vermelho,
             textAlign: "center",
-            fontFamily: TITULO,
+            fontFamily: TITULO, fontWeight: 800,
             fontSize: caber(cena.alerta, 58, 30),
             color: COR.fundo,
             opacity: fAlerta,
@@ -65,17 +78,17 @@ const LinhaDoTempo: React.FC<Props<"linhaDoTempo">> = ({ cena }) => {
   const linha = interpolate(f, [8, 8 + 30 * n], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <>
-      <Linha y={330} style={{ fontFamily: TITULO, fontSize: 110, color: COR.branco }}>
+      <Linha y={330} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 110, color: COR.branco }}>
         <Entra>{cena.titulo}</Entra>
       </Linha>
-      <div style={{ position: "absolute", left: x0 - 4, top: y0 + 40, width: 8, height: passo * (n - 1) * linha, background: COR.fundo2 }} />
+      <div style={{ position: "absolute", left: x0 - 4, top: y0 + 40, width: 8, height: passo * (n - 1) * linha, background: COR.linha }} />
       {cena.itens.map((it, i) => {
         const cor = it.destaque ? COR.acento : i === 0 ? COR.branco : COR.cinza;
         const atraso = 12 + i * 22;
         return (
           <Entra key={i} atraso={atraso} dy={0} style={{ position: "absolute", left: 0, top: y0 + i * passo, width: "100%" }}>
             <div style={{ position: "absolute", left: x0 - 26, top: 30, width: 52, height: 52, borderRadius: 26, background: cor }} />
-            <div style={{ position: "absolute", left: x0 + 70, top: -10, fontFamily: TITULO, fontSize: 110, color: cor }}>{it.ano}</div>
+            <div style={{ position: "absolute", left: x0 + 70, top: -10, width: 240, whiteSpace: "nowrap", fontFamily: TITULO, fontWeight: 800, fontSize: caber(it.ano, 110, 4), color: cor }}>{it.ano}</div>
             <div style={{ position: "absolute", left: x0 + 330, top: 14, right: 40 }}>
               <div style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 48, color: COR.branco }}>{it.linha1}</div>
               {it.linha2 ? <div style={{ fontFamily: TEXTO, fontWeight: 500, fontSize: 44, color: COR.cinza, marginTop: 6 }}>{it.linha2}</div> : null}
@@ -96,7 +109,7 @@ const Numero: React.FC<Props<"numero">> = ({ cena }) => {
       <Linha
         y={430}
         style={{
-          fontFamily: TITULO,
+          fontFamily: TITULO, fontWeight: 800,
           fontSize: caber(`${cena.prefixo}${br(cena.valor, cena.decimais)}${cena.sufixo}`, 420, 3),
           lineHeight: 1.05,
           color: COR.acento,
@@ -106,7 +119,7 @@ const Numero: React.FC<Props<"numero">> = ({ cena }) => {
       >
         {txt}
       </Linha>
-      <Linha y={1000} style={{ fontFamily: TITULO, fontSize: caber(cena.rotulo, 100, 14), color: COR.branco }}>
+      <Linha y={1000} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: caber(cena.rotulo, 100, 14), color: COR.branco }}>
         <Entra atraso={8}>{cena.rotulo}</Entra>
       </Linha>
       {cena.sub ? (
@@ -124,7 +137,7 @@ const Barras: React.FC<Props<"barras">> = ({ cena }) => {
   const larguraMax = 1080 - 2 * 90 - 40;
   return (
     <>
-      <Linha y={330} style={{ fontFamily: TITULO, fontSize: 120, color: COR.branco }}>
+      <Linha y={330} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 120, color: COR.branco }}>
         <Entra>{cena.titulo}</Entra>
       </Linha>
       {cena.sub ? (
@@ -147,7 +160,7 @@ const Barras: React.FC<Props<"barras">> = ({ cena }) => {
                   position: "absolute",
                   top: 2,
                   ...(dentro ? { right: 14 } : { left: w + 14 }),
-                  fontFamily: TITULO,
+                  fontFamily: TITULO, fontWeight: 800,
                   fontSize: 48,
                   color: dentro ? COR.fundo : COR.branco,
                   whiteSpace: "nowrap",
@@ -168,14 +181,14 @@ const Destaque: React.FC<Props<"destaque">> = ({ cena }) => {
   return (
     <>
       {cena.topo ? (
-        <Linha y={420} style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 54, color: COR.cinza }}>
+        <Linha y={420} style={{ ...rotuloDado(cena.topo, 48) }}>
           <Entra>{cena.topo}</Entra>
         </Linha>
       ) : null}
       <Linha
         y={500}
         style={{
-          fontFamily: TITULO,
+          fontFamily: TITULO, fontWeight: 800,
           fontSize: caber(cena.grande, 330, 5),
           lineHeight: 1.05,
           color: COR.acento,
@@ -185,7 +198,7 @@ const Destaque: React.FC<Props<"destaque">> = ({ cena }) => {
       >
         {cena.grande}
       </Linha>
-      <Linha y={930} style={{ fontFamily: TITULO, fontSize: caber(cena.linha, 76, 26), color: COR.branco }}>
+      <Linha y={930} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: caber(cena.linha, 76, 26), color: COR.branco }}>
         <Entra atraso={9}>{cena.linha}</Entra>
       </Linha>
       {cena.nota ? (
@@ -211,12 +224,12 @@ const PontoFraco: React.FC<Props<"pontoFraco">> = ({ cena }) => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 380, display: "flex", justifyContent: "center", transform: `scale(${s})` }}>
         <svg width={330} height={290} viewBox="0 0 330 290">
           <polygon points="165,0 330,290 0,290" fill={COR.amarelo} />
-          <text x="165" y="250" textAnchor="middle" fontFamily="Anton" fontSize="200" fill={COR.fundo}>
+          <text x="165" y="250" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight={800} fontSize="200" fill={COR.fundo}>
             !
           </text>
         </svg>
       </div>
-      <Linha y={760} style={{ fontFamily: TITULO, fontSize: 120, color: COR.branco }}>
+      <Linha y={760} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 120, color: COR.branco }}>
         <Entra atraso={8}>{cena.titulo}</Entra>
       </Linha>
       {cena.itens.map((it, i) => (
@@ -247,10 +260,10 @@ const Veredito: React.FC<Props<"veredito">> = ({ cena }) => {
   const b = useEntrada(40, 12);
   return (
     <>
-      <Linha y={320} style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 54, color: COR.cinza }}>
+      <Linha y={320} style={{ ...rotuloDado(cena.topo, 48) }}>
         <Entra>{cena.topo}</Entra>
       </Linha>
-      <Linha y={390} style={{ fontFamily: TITULO, fontSize: caber(cena.preco, 250, 8), lineHeight: 1.05, color: COR.acento, opacity: p }}>
+      <Linha y={390} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: caber(cena.preco, 250, 8), lineHeight: 1.05, color: COR.acento, opacity: p }}>
         {contarTexto(cena.preco, p)}
       </Linha>
       {cena.conversao ? (
@@ -265,7 +278,7 @@ const Veredito: React.FC<Props<"veredito">> = ({ cena }) => {
           </div>
         </Entra>
       ) : null}
-      <Linha y={960} style={{ fontFamily: TITULO, fontSize: caber(cena.pergunta, 120, 17), color: COR.branco }}>
+      <Linha y={960} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: caber(cena.pergunta, 120, 17), color: COR.branco }}>
         <Entra atraso={30}>{cena.pergunta}</Entra>
       </Linha>
       <div style={{ position: "absolute", top: 1170, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 140 }}>

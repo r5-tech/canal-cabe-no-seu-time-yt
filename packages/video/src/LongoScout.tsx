@@ -1,7 +1,3 @@
-import "@fontsource/anton";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import "@fontsource/inter/700.css";
 import React from "react";
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { CenaConteudo } from "./Cenas";
@@ -10,7 +6,7 @@ import { Legenda } from "./ShortScout";
 import { normalizar, ORDINAIS } from "./textosLongo";
 import { FPS, tempoDasPalavras } from "./timing";
 import { ALTURA_LONGO, type BlocoJogador, LARGURA_LONGO, layoutLongo, type LayoutLongo, ordemDaContagem } from "./timingLongo";
-import { caber, COR, Entra, TEXTO, TITULO, useEntrada } from "./visual";
+import { caber, COR, Entra, Etiqueta, Grade, MONO, Nome, Radar, TEXTO, TITULO, useEntrada } from "./visual";
 
 export type LongoScoutProps = Longo;
 
@@ -27,9 +23,7 @@ const COL = { x: 60, largura: painelX - 60 - 70 };
 
 const Fundo: React.FC = () => (
   <AbsoluteFill style={{ background: COR.fundo }}>
-    <svg width={LARGURA_LONGO} height={ALTURA_LONGO} style={{ position: "absolute" }}>
-      <polygon points={`0,860 ${LARGURA_LONGO},640 ${LARGURA_LONGO},700 0,920`} fill={COR.fundo2} />
-    </svg>
+    <Grade w={LARGURA_LONGO} h={ALTURA_LONGO} />
   </AbsoluteFill>
 );
 
@@ -54,11 +48,12 @@ const Cabecalho: React.FC<{ longo: Longo; lay: LayoutLongo }> = ({ longo, lay })
   return (
     <>
       <div style={{ position: "absolute", top: 40, left: 60, display: "flex", alignItems: "center", gap: 22 }}>
-        <div style={{ background: COR.acento, borderRadius: 10, padding: "2px 18px", fontFamily: TITULO, fontSize: 40, color: COR.fundo }}>
-          CABE NO SEU TIME
-        </div>
-        <div style={{ fontFamily: TITULO, fontSize: 40, color: COR.branco }}>{selo}</div>
-        <div style={{ fontFamily: TEXTO, fontWeight: 600, fontSize: 26, color: COR.cinza, marginLeft: 8 }}>{longo.tema.toUpperCase()}</div>
+        <svg width={56} height={56}>
+          <Radar cx={28} cy={30} r={27} detalhe={false} corGrade={COR.branco} />
+        </svg>
+        <Nome tamanho={46} />
+        <Etiqueta tamanho={28}>{selo}</Etiqueta>
+        <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 24, letterSpacing: 2, color: COR.cinza, marginLeft: 8 }}>{"// " + longo.tema.toUpperCase()}</div>
       </div>
       <div
         style={{
@@ -69,14 +64,14 @@ const Cabecalho: React.FC<{ longo: Longo; lay: LayoutLongo }> = ({ longo, lay })
           background: ultimo ? COR.acento : "transparent",
           borderRadius: 40,
           padding: "4px 26px",
-          fontFamily: TITULO,
+          fontFamily: TITULO, fontWeight: 800,
           fontSize: 36,
           color: ultimo ? COR.fundo : COR.branco,
         }}
       >
         {contador}
       </div>
-      <div style={{ position: "absolute", top: 128, left: 60, right: 60, height: 6, background: COR.fundo2 }}>
+      <div style={{ position: "absolute", top: 128, left: 60, right: 60, height: 6, background: COR.linha }}>
         <div style={{ width: `${Math.min(1, f / lay.total) * 100}%`, height: "100%", background: COR.acento }} />
       </div>
     </>
@@ -102,10 +97,10 @@ const Abertura: React.FC<{ longo: Longo; dur: number }> = ({ longo, dur }) => {
     <>
       {f < inicioFlash ? (
         <>
-          <div style={{ ...centro, top: 250, fontFamily: TITULO, fontSize: 300, color: COR.acento, lineHeight: 1 }}>
+          <div style={{ ...centro, top: 250, fontFamily: TITULO, fontWeight: 800, fontSize: 300, color: COR.acento, lineHeight: 1 }}>
             <Entra>TOP 10</Entra>
           </div>
-          <div style={{ ...centro, top: 590, fontFamily: TITULO, fontSize: caber(longo.tema, 90, 28), color: COR.branco }}>
+          <div style={{ ...centro, top: 590, fontFamily: TITULO, fontWeight: 800, fontSize: caber(longo.tema, 90, 28), color: COR.branco }}>
             <Entra atraso={6}>{longo.tema.toUpperCase()}</Entra>
           </div>
         </>
@@ -113,17 +108,17 @@ const Abertura: React.FC<{ longo: Longo; dur: number }> = ({ longo, dur }) => {
       {atual ? (
         <AbsoluteFill style={{ transform: `scale(${pop})` }}>
           <div style={{ ...centro, top: 190, fontFamily: TEXTO, fontWeight: 700, fontSize: 40, color: COR.cinza }}>#{atual.posicao}</div>
-          <div style={{ ...centro, top: 240, fontFamily: TITULO, fontSize: caber(atual.gancho.numero, 330, 4), color: COR.acento, lineHeight: 1.05 }}>
+          <div style={{ ...centro, top: 240, fontFamily: TITULO, fontWeight: 800, fontSize: caber(atual.gancho.numero, 330, 4), color: COR.acento, lineHeight: 1.05 }}>
             {atual.gancho.numero}
           </div>
-          <div style={{ ...centro, top: 640, fontFamily: TITULO, fontSize: caber(atual.gancho.rotulo, 80, 24), color: COR.branco }}>
+          <div style={{ ...centro, top: 640, fontFamily: TITULO, fontWeight: 800, fontSize: caber(atual.gancho.rotulo, 80, 24), color: COR.branco }}>
             {atual.gancho.rotulo}
           </div>
         </AbsoluteFill>
       ) : null}
       {f >= pergunta ? (
         <div style={{ ...centro, top: 300, opacity: aPergunta, transform: `scale(${0.9 + 0.1 * aPergunta})` }}>
-          <div style={{ fontFamily: TITULO, fontSize: 210, color: COR.branco, lineHeight: 1.1 }}>QUEM É O Nº 1?</div>
+          <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 210, color: COR.branco, lineHeight: 1.1 }}>QUEM É O Nº 1?</div>
           <div style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 48, color: COR.acento, marginTop: 20 }}>fica até o final</div>
         </div>
       ) : null}
@@ -147,10 +142,10 @@ const Cartela: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
   const centro: React.CSSProperties = { position: "absolute", left: 0, right: 0, textAlign: "center" };
   return (
     <>
-      <div style={{ ...centro, top: 170, fontFamily: TITULO, fontSize: 400, lineHeight: 1, color: COR.acento, opacity: a, transform: `scale(${0.8 + 0.2 * a})` }}>
+      <div style={{ ...centro, top: 170, fontFamily: TITULO, fontWeight: 800, fontSize: 400, lineHeight: 1, color: COR.acento, opacity: a, transform: `scale(${0.8 + 0.2 * a})` }}>
         #{ficha.posicao}
       </div>
-      <div style={{ ...centro, top: 620, fontFamily: TITULO, fontSize: caber(ficha.jogador.nome, 110, 22), color: COR.branco }}>
+      <div style={{ ...centro, top: 620, fontFamily: TITULO, fontWeight: 800, fontSize: caber(ficha.jogador.nome, 110, 22), color: COR.branco }}>
         <Entra atraso={5}>{ficha.jogador.nome.toUpperCase()}</Entra>
       </div>
       <div style={{ ...centro, top: 780, fontFamily: TEXTO, fontWeight: 700, fontSize: 40, color: COR.cinza }}>
@@ -175,7 +170,7 @@ const Painel: React.FC<{ cena: Cena; jogador: Ficha["jogador"] }> = ({ cena, jog
       height: painelA,
       overflow: "hidden",
       borderRadius: 28,
-      border: `3px solid ${COR.fundo2}`,
+      border: `3px solid ${COR.linha}`,
       background: COR.fundo,
     }}
   >
@@ -198,8 +193,8 @@ const Painel: React.FC<{ cena: Cena; jogador: Ficha["jogador"] }> = ({ cena, jog
 /** Coluna da esquerda: quem é o jogador. Fica parada enquanto as cenas passam no painel. */
 const FichaLateral: React.FC<{ ficha: Ficha }> = ({ ficha }) => (
   <div style={{ position: "absolute", left: COL.x, top: 190, width: COL.largura }}>
-    <div style={{ fontFamily: TITULO, fontSize: 170, lineHeight: 1, color: COR.acento }}>#{ficha.posicao}</div>
-    <div style={{ fontFamily: TITULO, fontSize: caber(ficha.jogador.nome, 92, 16), color: COR.branco, marginTop: 10, lineHeight: 1.1 }}>
+    <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 170, lineHeight: 1, color: COR.acento }}>#{ficha.posicao}</div>
+    <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: caber(ficha.jogador.nome, 92, 16), color: COR.branco, marginTop: 10, lineHeight: 1.1 }}>
       {ficha.jogador.nome.toUpperCase()}
     </div>
     <div style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 34, color: COR.cinza, marginTop: 10 }}>{nomeLinha(ficha.jogador)}</div>
@@ -290,11 +285,11 @@ const LinhaRanking: React.FC<{ ficha: Ficha; aparece: number }> = ({ ficha, apar
         transform: `translateX(${(1 - a) * -40}px)`,
       }}
     >
-      <div style={{ width: 120, fontFamily: TITULO, fontSize: 72, color: primeiro ? COR.fundo : COR.acento }}>#{ficha.posicao}</div>
+      <div style={{ width: 120, fontFamily: TITULO, fontWeight: 800, fontSize: 72, color: primeiro ? COR.fundo : COR.acento }}>#{ficha.posicao}</div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
-            fontFamily: TITULO,
+            fontFamily: TITULO, fontWeight: 800,
             fontSize: caber(ficha.jogador.nome, 48, 20),
             color: primeiro ? COR.fundo : COR.branco,
             whiteSpace: "nowrap",
@@ -318,7 +313,7 @@ const LinhaRanking: React.FC<{ ficha: Ficha; aparece: number }> = ({ ficha, apar
           {ficha.jogador.clube}
         </div>
       </div>
-      <div style={{ fontFamily: TITULO, fontSize: 44, color: primeiro ? COR.fundo : COR.branco, whiteSpace: "nowrap" }}>{precoDo(ficha)}</div>
+      <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 44, color: primeiro ? COR.fundo : COR.branco, whiteSpace: "nowrap" }}>{precoDo(ficha)}</div>
     </div>
   );
 };
@@ -349,7 +344,7 @@ const Ranking: React.FC<{ longo: Longo; dur: number }> = ({ longo, dur }) => {
           right: 60,
           top: 870,
           textAlign: "center",
-          fontFamily: TITULO,
+          fontFamily: TITULO, fontWeight: 800,
           fontSize: 72,
           color: COR.branco,
           opacity: aCta,
