@@ -1,6 +1,6 @@
 # Cabe No Seu Time — pipeline de shorts de scout
 
-Toda segunda, um **top 10**: dez shorts de 60–65 s, do #10 ao #1, cada um analisando um jogador com números e fechando com "cabe no seu time?". Mesmo esqueleto da Novelinha (`r5-tech/daniel-gamer-yt`): voz Kokoro pt-BR, Remotion, worker com aprovação no Telegram e agendamento no YouTube.
+Toda segunda, um **top 10**: dez shorts de 60–65 s, do #10 ao #1, cada um analisando um jogador com números e fechando com "cabe no seu time?". Na sexta, o **vídeo longo** da semana: os mesmos dez num compilado horizontal de ~10 min, sem pesquisa nem dado extra. Mesmo esqueleto da Novelinha (`r5-tech/daniel-gamer-yt`): voz Kokoro pt-BR, Remotion, worker com aprovação no Telegram e agendamento no YouTube.
 
 ```
 sempre    você sugere e agenda pautas no cérebro (front no celular, ou /pauta no Telegram); a VPS publica cerebro/agenda.json
@@ -8,8 +8,10 @@ sábado    cérebro de scout (tarefa agendada no Claude) lê a agenda, pesquisa 
           a VPS faz git pull a cada 10 min
 madrugada worker gera voz + vídeo dos 10, um por vez, e manda cada um pro Telegram
 domingo   você aprova (um a um ou "✅ Aprovar os 10 da semana")
+          aprovados os 10, o worker monta o vídeo longo e manda a prévia; você aprova
 segunda   o YouTube publica sozinho: #10 às 08:00 … #1 às 21:30, todos na playlist da semana
           com INSTAGRAM=1, o worker publica cada um também como Reel, no mesmo horário
+sexta     o YouTube publica o vídeo longo às 18:00, com capítulos e o link de cada short
 ```
 
 ## Estrutura
@@ -25,7 +27,9 @@ canal-cabe-no-seu-time-yt/
 │  ├─ src/schema.ts                   # schema zod da ficha (tipos de cena e limites de texto)
 │  ├─ src/Cenas.tsx                   # gancho, linhaDoTempo, numero, barras, destaque, pontoFraco, veredito
 │  ├─ src/ShortScout.tsx              # cabeçalho TOP 10 · #N, legenda palavra a palavra, cartela final
-│  └─ scripts/{preparar,render}.mjs   # voz → data/prontos ; vídeo → data/out
+│  ├─ src/LongoScout.tsx              # vídeo longo 1920×1080: abertura, os 10 com as cenas dos shorts, ranking final
+│  ├─ src/{timingLongo,textosLongo}.ts # tempos e capítulos do longo; narração da abertura e do ranking
+│  └─ scripts/{preparar,preparar-longo,render}.mjs   # voz → data/prontos ; vídeo → data/out
 ├─ identidade/                        # avatar, banner, marca d'água, destaques e textos do canal
 ├─ services/tts/                      # Kokoro (o mesmo da Novelinha)
 ├─ services/worker/                   # fila, Telegram, YouTube
@@ -46,6 +50,14 @@ node scripts/render.mjs ../../data/prontos/2026-w48-01.json --still=95,600     #
 npm run studio                                                                 # preview no navegador
 ```
 Com Chrome instalado: `CHROME_PATH=/usr/bin/google-chrome`. Medido aqui: 64 s de vídeo em ~2 min.
+
+Vídeo longo, depois de preparar as fichas da semana (ele reaproveita a voz delas e só gera a da abertura e do ranking):
+```bash
+node scripts/preparar-longo.mjs 2026-w49                                       # data/prontos/2026-w49-longo.json
+node scripts/render.mjs ../../data/prontos/2026-w49-longo.json                 # mp4 + .capitulos.json em data/out/
+node scripts/render.mjs ../../data/prontos/2026-w49-longo.json --still=400,19000
+```
+No Studio, a composição `LongoScout` abre com o top 10 da Série B (2026-w49), sem áudio.
 
 ## A ficha
 
@@ -79,9 +91,25 @@ Telegram e YouTube se configuram igual à Novelinha (veja o README de lá). Dife
 | `MAX_EM_REVISAO` | `12` | Pausa o render se houver esse tanto esperando aprovação |
 | `PLAYLIST_SEMANAL` | `1` | Cria a playlist pública da semana e põe os 10 nela |
 | `INSTAGRAM` | `0` | `1` publica cada short também como Reel (veja abaixo) |
+| `LONGO` | `1` | `1` monta o vídeo longo quando os 10 shorts da semana estão aprovados |
+| `LONGO_DIA` / `LONGO_HORARIO` | `5` / `18:00` | Dia (1 = segunda … 5 = sexta) e horário do longo |
+| `FERIADOS` | `12-25,01-01` | Datas (MM-DD) em que o longo não sai: vai para a véspera |
 | `DRY_RUN` | `0` | `1` simula Telegram, YouTube e Instagram |
 
 Se a aprovação atrasar e a segunda já tiver passado, cada short cai no próximo horário livre da lista.
+
+### Vídeo longo
+
+Quando os 10 shorts de uma semana estão aprovados, o worker monta o vídeo longo, sempre dentro da `JANELA_RENDER` e só depois de não haver short na fila:
+
+1. `preparar-longo.mjs` junta as 10 fichas prontas (com a voz dos shorts) e gera só a voz da abertura e do ranking final.
+2. O render sai em 1920×1080: abertura com os números de impacto e "quem é o nº 1?", cada jogador com cartela `#N`, a ficha na coluna da esquerda, as cenas do short no painel da direita e o contador "faltam N até o nº 1" no topo, e o ranking final revelado junto com a narração. Medido aqui: ~9 frames/s, ou seja, ~35 min para 10 min de vídeo.
+3. O Telegram recebe uma prévia em 640×360 (cabe no limite de 50 MB) com a duração, o título e os capítulos, e os botões ✅ / 🔁.
+4. Aprovado, o vídeo sobe privado com `publishAt` na sexta às 18:00 (na véspera, se for feriado; se a aprovação atrasar, no próximo dia útil às 18:00). A descrição leva os capítulos, o link de cada short da semana e as fontes de todas as fichas.
+
+Se uma ficha da semana mudar antes da aprovação do longo, ele volta para a fila sozinho. Ligar o recurso não gera longo de semanas cuja sexta já passou. Um Reel com horário nas próximas 2 h segura o render do longo, para o Instagram não atrasar.
+
+Comandos: `/longo` (ou `/longo 2026-w49`), `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`. `/render` também libera o longo fora da janela.
 
 ### Instagram (Reels)
 
@@ -98,7 +126,7 @@ O worker renova o token sozinho toda semana. Se a renovação falhar, ele avisa 
 Se o upload direto der erro no login do Instagram, a alternativa documentada pela Meta é o login do Facebook: conta do Instagram ligada a uma Página, token de Página e `IG_HOST=graph.facebook.com`.
 Limite da Meta: 100 posts via API por 24 h (o top 10 usa 10).
 
-Comandos no bot: `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`.
+Comandos no bot: `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
 
 ## Cérebro (pautas)
 

@@ -137,3 +137,28 @@ export const fichaSchema = z
 export type Ficha = z.infer<typeof fichaSchema>;
 export type Cena = z.infer<typeof cenaSchema>;
 export type Palavra = z.infer<typeof palavraSchema>;
+
+/** Trecho narrado do vídeo longo (abertura e ranking final), com a voz preenchida pelo preparar-longo.mjs. */
+const trechoLongo = z.object(base);
+
+/**
+ * Vídeo longo da semana (1920×1080): abertura, os 10 jogadores com as mesmas cenas e áudios dos shorts
+ * e o ranking final. Montado pelo scripts/preparar-longo.mjs a partir das fichas prontas.
+ */
+export const longoSchema = z.object({
+  /** ex.: 2026-w49-longo */
+  id: z.string().regex(/^\d{4}-w\d{2}-longo$/),
+  formato: z.literal("longo"),
+  semana: z.string().regex(/^\d{4}-w\d{2}$/),
+  tema: z.string().max(40),
+  musica: z.enum(MUSICAS).default("scout-01"),
+  abertura: trechoLongo,
+  /** em qualquer ordem; o vídeo vai do maior número para o #1 */
+  fichas: z.array(fichaSchema).min(3).max(10),
+  encerramento: trechoLongo,
+  /** preenchido pelo calculateMetadata (Root.tsx): o render grava ao lado do mp4 para a descrição do YouTube */
+  capitulos: z.array(z.object({ seg: z.number(), titulo: z.string() })).optional(),
+});
+
+export type Longo = z.infer<typeof longoSchema>;
+export type TrechoLongo = z.infer<typeof trechoLongo>;

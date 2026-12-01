@@ -32,6 +32,20 @@ db.exec(`
     atualizado_em TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE TABLE IF NOT EXISTS kv (chave TEXT PRIMARY KEY, valor TEXT);
+  -- vídeo longo da semana: draft -> rendered -> in_review -> approved -> scheduled -> published (ou rejected / erro)
+  CREATE TABLE IF NOT EXISTS longos (
+    semana TEXT PRIMARY KEY,
+    hash TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'draft',
+    tentativas INTEGER NOT NULL DEFAULT 0,
+    erro TEXT,
+    video TEXT,
+    telegram_msg_id INTEGER,
+    youtube_id TEXT,
+    publish_at TEXT,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now')),
+    atualizado_em TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `);
 // Instagram: ig_status = pendente | publicado | erro (nulo = não vai pro Instagram)
 for (const col of ["ig_status TEXT", "ig_media_id TEXT", "ig_erro TEXT", "ig_tentativas INTEGER NOT NULL DEFAULT 0"]) {
@@ -69,6 +83,24 @@ export const sh = {
       .prepare("SELECT publish_at FROM shorts WHERE publish_at IS NOT NULL AND status IN ('approved','scheduled','published')")
       .all()
       .map((r) => r.publish_at),
+  /** Reels que saem nas próximas `horas`: o render do longo espera, para não atrasar o Instagram. */
+  igEmBreve: (horas) =>
+    db
+      .prepare("SELECT COUNT(*) AS n FROM shorts WHERE ig_status = 'pendente' AND publish_at <= ?")
+      .get(new Date(Date.now() + horas * 3_600_000).toISOString()).n,
+};
+
+export const lg = {
+  get: (semana) => db.prepare("SELECT * FROM longos WHERE semana = ?").get(semana),
+  todos: () => db.prepare("SELECT * FROM longos ORDER BY semana").all(),
+  porStatus: (...status) => db.prepare(`SELECT * FROM longos WHERE status IN (${status.map(() => "?").join(",")}) ORDER BY semana`).all(...status),
+  contar: (status) => db.prepare("SELECT COUNT(*) AS n FROM longos WHERE status = ?").get(status).n,
+  inserir: (semana, hash) => db.prepare("INSERT INTO longos (semana, hash) VALUES (?, ?)").run(semana, hash),
+  atualizar: (semana, campos) => {
+    const chaves = Object.keys(campos);
+    const sets = chaves.map((k) => `${k} = ?`).join(", ");
+    db.prepare(`UPDATE longos SET ${sets}, atualizado_em = datetime('now') WHERE semana = ?`).run(...chaves.map((k) => campos[k] ?? null), semana);
+  },
 };
 
 export const kv = {

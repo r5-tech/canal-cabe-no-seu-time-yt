@@ -59,8 +59,17 @@ const Cabecalho: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
   );
 };
 
-/** Legenda palavra a palavra, em blocos de até 4 palavras, acima da área dos botões do Shorts. */
-const Legenda: React.FC<{ texto: string; palavras?: Palavra[]; duracao: number }> = ({ texto, palavras, duracao }) => {
+/**
+ * Legenda palavra a palavra, em blocos de até 4 palavras. No short fica acima da área dos botões;
+ * o vídeo longo passa `style` e `tamanho` para posicionar na coluna da esquerda.
+ */
+export const Legenda: React.FC<{ texto: string; palavras?: Palavra[]; duracao: number; style?: React.CSSProperties; tamanho?: number }> = ({
+  texto,
+  palavras,
+  duracao,
+  style,
+  tamanho = 66,
+}) => {
   const frame = useCurrentFrame();
   const tempos = tempoDasPalavras({ narracao: texto, palavras }, duracao);
   if (!tempos.length || frame < tempos[0].inicio - 3) return null;
@@ -83,8 +92,9 @@ const Legenda: React.FC<{ texto: string; palavras?: Palavra[]; duracao: number }
         gap: "0 18px",
         transform: `scale(${pop})`,
         fontFamily: TITULO,
-        fontSize: 66,
+        fontSize: tamanho,
         lineHeight: 1.15,
+        ...style,
       }}
     >
       {visiveis.map((t, i) => {

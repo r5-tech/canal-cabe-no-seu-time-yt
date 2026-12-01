@@ -29,6 +29,15 @@ export const botoesRevisao = (id) => ({
   ],
 });
 
+export const botoesLongo = (semana) => ({
+  inline_keyboard: [
+    [
+      { text: "✅ Aprovar o longo", callback_data: `lok:${semana}` },
+      { text: "🔁 Refazer", callback_data: `lno:${semana}` },
+    ],
+  ],
+});
+
 export const botoesLote = (semana, n) => ({
   inline_keyboard: [[{ text: `✅ Aprovar os ${n} da semana`, callback_data: `lote:${semana}` }]],
 });
@@ -38,16 +47,16 @@ export async function enviarMensagem(texto, extra = {}) {
   return chamar("sendMessage", { chat_id: config.telegramChatId, text: texto, parse_mode: "HTML", ...extra });
 }
 
-export async function enviarVideo(arquivo, legenda, replyMarkup) {
+export async function enviarVideo(arquivo, legenda, replyMarkup, { largura = 1080, altura = 1920, nome = "short.mp4" } = {}) {
   const form = new FormData();
   form.set("chat_id", config.telegramChatId);
   form.set("caption", legenda);
   form.set("parse_mode", "HTML");
   form.set("supports_streaming", "true");
-  form.set("width", "1080");
-  form.set("height", "1920");
+  form.set("width", String(largura));
+  form.set("height", String(altura));
   if (replyMarkup) form.set("reply_markup", JSON.stringify(replyMarkup));
-  form.set("video", await fs.openAsBlob(arquivo, { type: "video/mp4" }), "short.mp4");
+  form.set("video", await fs.openAsBlob(arquivo, { type: "video/mp4" }), nome);
   return chamar("sendVideo", form);
 }
 
@@ -59,6 +68,16 @@ export async function editarLegenda(messageId, legenda) {
     parse_mode: "HTML",
     reply_markup: { inline_keyboard: [] },
   }).catch((e) => log("aviso:", e.message));
+}
+
+/** Troca o texto de uma mensagem com vídeo (legenda) ou só de texto, e tira os botões. */
+export async function editarMensagem(messageId, html) {
+  const base = { chat_id: config.telegramChatId, message_id: messageId, parse_mode: "HTML", reply_markup: { inline_keyboard: [] } };
+  try {
+    return await chamar("editMessageCaption", { ...base, caption: html });
+  } catch {
+    return chamar("editMessageText", { ...base, text: html }).catch((e) => log("aviso:", e.message));
+  }
 }
 
 /**
@@ -89,7 +108,7 @@ export async function escutar({ aoComando, aoBotao }) {
           continue;
         }
         if (u.callback_query) {
-          const [acao, id] = u.callback_query.data.split(":"); // ok:<id> | no:<id> | lote:<semana>
+          const [acao, id] = u.callback_query.data.split(":"); // ok:<id> | no:<id> | lote:<semana> | lok:<semana> | lno:<semana>
           await chamar("answerCallbackQuery", { callback_query_id: u.callback_query.id }).catch(() => {});
           await aoBotao(acao, id, u.callback_query.message.message_id);
         } else if (u.message?.text) {

@@ -7,9 +7,35 @@ import { caminhoPronto, caminhoVideo, hashArquivo, lerFicha, limparArquivos, pre
 import * as tg from "./telegram.mjs";
 import * as ig from "./instagram.mjs";
 import * as yt from "./youtube.mjs";
+import { aprovarLongo, longoTexto, retentarLongo } from "./longo.mjs";
 
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-const PENDENTES = ["draft", "audio_ok", "rendered"];
+const escAttr = (s) => esc(s).replace(/"/g, "&quot;");
+
+/** Tamanho que o Telegram conta: o texto visível, sem tags e com entidades desfeitas. */
+const tamanhoVisivel = (html) =>
+  [...html.replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|quot);/g, "x")].length;
+
+/**
+ * Monta a legenda sem passar de 1024 caracteres visíveis. Nunca corta no meio de uma tag:
+ * vai incluindo as fontes inteiras enquanto couberem e avisa quantas ficaram de fora.
+ */
+function legendaQueCabe(cabecalho, linhas, limite = 1024) {
+  let texto = cabecalho;
+  for (let i = 0; i < linhas.length; i++) {
+    const resto = linhas.length - i - 1;
+    const candidato = `${texto}\n${linhas[i]}`;
+    const comAviso = resto ? `${candidato}\n<i>+${resto} fonte(s)</i>` : candidato;
+    if (tamanhoVisivel(comAviso) > limite) {
+      const faltam = linhas.length - i;
+      return `${texto}\n<i>+${faltam} fonte(s) na ficha</i>`;
+    }
+    texto = candidato;
+  }
+  return texto;
+}
+
+const PENDENTES =["draft", "audio_ok", "rendered"];
 
 /** Arquivos fichas/<semana>/*.json (a pasta "exemplo" fica de fora). */
 function listarFichas() {
@@ -104,12 +130,9 @@ export async function processarProximo({ forcar = false } = {}) {
         : dur < config.duracaoMin || dur > config.duracaoMax
           ? `⚠️ ${dur.toFixed(1)} s (meta ${config.duracaoMin}–${config.duracaoMax} s)`
           : `⏱ ${dur.toFixed(1)} s`;
-    const fontes = f.fontes.map((x) => `• <a href="${esc(x.url)}">${esc(x.titulo)}</a>`).join("\n");
-    const msg = await tg.enviarVideo(
-      atual.video,
-      `<b>#${f.posicao}</b> ${esc(f.jogador.nome)} · ${esc(f.tema)}\n${avisoDur}\n\n<b>Título:</b> ${esc(m.titulo)}\n\n<b>Fontes</b>\n${fontes}`.slice(0, 1024),
-      tg.botoesRevisao(atual.id),
-    );
+    const cabecalho = `<b>#${f.posicao}</b> ${esc(f.jogador.nome)} · ${esc(f.tema)}\n${avisoDur}\n\n<b>Título:</b> ${esc(m.titulo)}\n\n<b>Fontes</b>`;
+    const fontes = f.fontes.map((x) => `• <a href="${escAttr(x.url)}">${esc(x.titulo)}</a>`);
+    const msg = await tg.enviarVideo(atual.video, legendaQueCabe(cabecalho, fontes), tg.botoesRevisao(atual.id));
     sh.atualizar(e.id, { status: "in_review", telegram_msg_id: msg.message_id, tentativas: 0, erro: null });
     log(`[${e.id}] enviado para revisão`);
     await talvezResumoDaSemana(e.semana);
@@ -247,6 +270,7 @@ export function statusTexto() {
       ? `📸 Instagram: ${sh.todos().filter((e) => e.ig_status === "pendente").length} na fila · ${sh.todos().filter((e) => e.ig_status === "publicado").length} publicados · ${sh.todos().filter((e) => e.ig_status === "erro").length} com erro`
       : "",
     prox ? `\n<b>Próximas publicações</b>\n${prox}` : "",
+    config.longo ? `\n${longoTexto()}` : "",
   ].join("\n");
 }
 
@@ -312,7 +336,7 @@ export async function comando(texto) {
       return "▶️ render retomado";
     case "/render":
       kv.set("forcar", "1");
-      return "🎬 vou renderizar a fila agora, fora da janela";
+      return "🎬 vou renderizar a fila agora, fora da janela (shorts primeiro, depois o vídeo longo, se estiver na fila)";
     case "/aprovar_semana":
       return arg ? aprovarSemana(arg) : "uso: /aprovar_semana 2026-w48";
     case "/retentar": {
@@ -327,12 +351,18 @@ export async function comando(texto) {
       sh.atualizar(e.id, { ig_status: "pendente", ig_tentativas: 0, ig_erro: null });
       return `${e.id} volta para a fila do Instagram`;
     }
+    case "/longo":
+      return longoTexto(arg);
+    case "/aprovar_longo":
+      return arg ? aprovarLongo(arg) : "uso: /aprovar_longo 2026-w49";
+    case "/longo_retentar":
+      return retentarLongo(arg);
     case "/erro": {
       const e = arg && sh.get(arg);
       const txt = [e?.erro, e?.ig_erro && `Instagram: ${e.ig_erro}`].filter(Boolean).join("\n\n");
       return txt ? `<code>${esc(txt.slice(0, 3500))}</code>` : "sem erro registrado";
     }
     default:
-      return "Comandos: /pauta sua ideia · /agenda · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07";
+      return "Comandos: /pauta sua ideia · /agenda · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
   }
 }

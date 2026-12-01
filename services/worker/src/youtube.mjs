@@ -79,16 +79,69 @@ async function playlistDaSemana(f) {
   return j.id;
 }
 
+const mmss = (seg) => {
+  const h = Math.floor(seg / 3600);
+  const m = Math.floor((seg % 3600) / 60);
+  const ss = String(Math.floor(seg % 60)).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${String(m).padStart(2, "0")}:${ss}`;
+};
+
+/**
+ * Título, descrição e tags do vídeo longo. A descrição leva os capítulos (o YouTube cria as marcações
+ * sozinho a partir dos tempos), o link de cada short da semana e as fontes de todas as fichas.
+ * `shorts`: [{ posicao, youtube_id }] dos shorts já enviados.
+ */
+export function metadadosLongo(fichas, capitulos, shorts = []) {
+  const ordem = [...fichas].sort((a, b) => b.posicao - a.posicao);
+  const tema = ordem[0].tema;
+  const n = ordem.length;
+  const titulo = `${tema}: quem cabe no seu time? Do #${ordem[0].posicao} ao #1`;
+  const links = ordem
+    .map((f) => ({ f, id: shorts.find((s) => s.posicao === f.posicao)?.youtube_id }))
+    .filter((x) => x.id && !x.id.startsWith("dry-"))
+    .map((x) => `#${x.f.posicao} ${x.f.jogador.nome}: https://youtube.com/shorts/${x.id}`);
+  const fontes = [];
+  const vistas = new Set();
+  for (const f of ordem)
+    for (const x of f.fontes)
+      if (!vistas.has(x.url)) {
+        vistas.add(x.url);
+        fontes.push(`• ${x.titulo}: ${x.url}`);
+      }
+  const inicio = [
+    `${tema}: ${n} nomes fora do óbvio, do #${ordem[0].posicao} ao #1. Em cada um, o número que importa e o veredito do scout: cabe ou não cabe no seu time?`,
+    "",
+    ...(capitulos?.length ? ["Capítulos", ...capitulos.map((c) => `${mmss(c.seg)} ${c.titulo}`), ""] : []),
+    ...(links.length ? ["Os shorts da semana", ...links, ""] : []),
+  ];
+  const fim = ["", `${config.canalNome}: scout de futebol fora do óbvio. Toda segunda tem top 10 novo nos Shorts.`, "", "#scout #futebol #mercadodabola #top10"];
+  // as fontes entram inteiras enquanto couberem nos 5.000 caracteres da descrição
+  const LIMITE = 4900;
+  let corpo = [...inicio, "Fontes dos números"];
+  let usadas = 0;
+  for (const linha of fontes) {
+    const resto = fontes.length - usadas - 1;
+    const aviso = resto ? [`• e mais ${resto} fonte(s) na descrição de cada short`] : [];
+    if ([...corpo, linha, ...aviso, ...fim].join("\n").length > LIMITE) break;
+    corpo.push(linha);
+    usadas++;
+  }
+  if (usadas < fontes.length) corpo.push(`• e mais ${fontes.length - usadas} fonte(s) na descrição de cada short`);
+  const descricao = [...corpo, ...fim].join("\n");
+  // tags: até 500 caracteres no total
+  const tags = [];
+  for (const t of [tema, "scout", "futebol brasileiro", "mercado da bola", "cabe no seu time", ...ordem.map((f) => f.jogador.nome), ...new Set(ordem.map((f) => f.jogador.clube))]) {
+    if ([...tags, t].join(",").length > 480) break;
+    tags.push(t);
+  }
+  return { titulo: limpar(titulo, 100), descricao: limpar(descricao, 4950), tags };
+}
+
 /**
  * Upload resumable. O vídeo sobe como privado com `publishAt`, e o próprio YouTube publica no horário.
  * Retorna o id do vídeo.
  */
-export async function enviar(arquivo, f, publishAt) {
-  const m = metadados(f);
-  if (config.dryRun) {
-    log(`[youtube:dry] "${m.titulo}" agendado para ${publishAt}`);
-    return `dry-${f.id}`;
-  }
+export async function subir(arquivo, m, publishAt) {
   const token = await accessToken();
   const tamanho = fs.statSync(arquivo).size;
   const ini = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
@@ -126,16 +179,35 @@ export async function enviar(arquivo, f, publishAt) {
   });
   const j = await up.json();
   if (!up.ok) throw new Error(`YouTube upload ${up.status}: ${JSON.stringify(j)}`);
+  return j.id;
+}
 
+/** Short: sobe e entra na playlist da semana. */
+export async function enviar(arquivo, f, publishAt) {
+  const m = metadados(f);
+  if (config.dryRun) {
+    log(`[youtube:dry] "${m.titulo}" agendado para ${publishAt}`);
+    return `dry-${f.id}`;
+  }
+  const id = await subir(arquivo, m, publishAt);
   if (config.playlistSemanal) {
     try {
       const pl = await playlistDaSemana(f);
       await api("POST", "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet", {
-        snippet: { playlistId: pl, resourceId: { kind: "youtube#video", videoId: j.id }, position: 10 - f.posicao },
+        snippet: { playlistId: pl, resourceId: { kind: "youtube#video", videoId: id }, position: 10 - f.posicao },
       });
     } catch (e) {
       log(`[${f.id}] aviso: não entrou na playlist: ${e.message}`);
     }
   }
-  return j.id;
+  return id;
+}
+
+/** Vídeo longo da semana: sobe agendado, fora da playlist dos shorts. */
+export async function enviarLongo(arquivo, m, semana, publishAt) {
+  if (config.dryRun) {
+    log(`[youtube:dry] longo "${m.titulo}" agendado para ${publishAt}`);
+    return `dry-${semana}-longo`;
+  }
+  return subir(arquivo, m, publishAt);
 }
