@@ -20,7 +20,7 @@
       "rotulo": "GOLS NA SÉRIE B",
       "sub": "ARTILHEIRO DO JUVENTUDE",
       "alerta": "O GRÊMIO TENTOU E ESBARROU",
-      "narracao": "Dez gols na Série B… o artilheiro do Juventude. O Grêmio tentou levar de graça e esbarrou numa cláusula. Esse é o Raí, vinte e quatro anos. Cabe no seu time?"
+      "narracao": "Dez gols na Série B… artilheiro do Juventude. O Grêmio tentou levar de graça e esbarrou numa cláusula. Esse é o Raí, vinte e quatro anos. Cabe no seu time?"
     },
     {
       "tipo": "linhaDoTempo",
@@ -50,7 +50,7 @@
       "valor": 10,
       "rotulo": "GOLS NA SÉRIE B",
       "sub": "o maior do clube desde 2020",
-      "narracao": "Dez gols, o maior goleador do Juventude num Brasileirão desde dois mil e vinte. E foi dele o gol do acesso, contra o Botafogo de Ribeirão."
+      "narracao": "Dez gols, o maior goleador do Juventude num Brasileirão desde dois mil e vinte. E fez o gol do acesso, contra o Botafogo de Ribeirão."
     },
     {
       "tipo": "destaque",
@@ -58,7 +58,7 @@
       "grande": "19 de 38",
       "linha": "PONTOS COM RAÍ OU SAFIRA",
       "nota": "até a 21ª rodada",
-      "narracao": "Detalhe: na metade do campeonato, ele e o Alisson Safira tinham participado de dezenove dos trinta e oito pontos do time. Metade da campanha passou pelos pés deles."
+      "narracao": "Detalhe: na metade do campeonato, ele e o Alisson Safira tinham participado de dezenove dos trinta e oito pontos. Metade da campanha."
     },
     {
       "tipo": "pontoFraco",
@@ -75,7 +75,7 @@
       "preco": "DEZ/2027",
       "tag": "Só sai pela multa",
       "pergunta": "CABE NO SEU TIME?",
-      "narracao": "Com o acesso, o contrato renovou sozinho até dois mil e vinte e sete. Agora, só sai pagando a multa. Grêmio e outros grandes de olho. Cabe no seu time?",
+      "narracao": "Com o acesso, o contrato renovou sozinho até dois mil e vinte e sete. Agora, só sai pela multa. Grêmio e outros grandes de olho. Cabe no seu time?",
       "conversao": "renovação automática"
     }
   ],

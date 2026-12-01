@@ -20,7 +20,7 @@
       "rotulo": "GOLS EM 2026",
       "sub": "RECORDE DA CARREIRA",
       "alerta": "AOS 35 ANOS",
-      "narracao": "Vinte e cinco gols na temporada… o recorde da carreira. Aos trinta e cinco anos. Esse é o Robson, capitão do Novorizontino. Cabe no seu time?"
+      "narracao": "Vinte e cinco gols na temporada… recorde da carreira, aos trinta e cinco anos. Esse é o Robson, capitão do Novorizontino. Cabe no seu time?"
     },
     {
       "tipo": "linhaDoTempo",
@@ -43,14 +43,14 @@
           "destaque": true
         }
       ],
-      "narracao": "Passou pelo Fortaleza, onde ganhou a Copa do Nordeste. Fez quarenta e oito gols pelo Coritiba. E em dois mil e vinte e seis abriu o ano com três gols nos quatro a zero sobre o Palmeiras."
+      "narracao": "Ganhou a Copa do Nordeste pelo Fortaleza e fez quarenta e oito gols pelo Coritiba. Neste ano, abriu com três gols nos quatro a zero sobre o Palmeiras."
     },
     {
       "tipo": "numero",
       "valor": 17,
       "rotulo": "GOLS NA SÉRIE B",
       "sub": "vice-artilheiro do campeonato",
-      "narracao": "Na Série B foram dezessete gols. Vice-artilheiro, um atrás do Mikael… e capitão do primeiro acesso da história do Novorizontino à Série A."
+      "narracao": "Na Série B, dezessete gols, um atrás do Mikael… e capitão do primeiro acesso da história do Novorizontino à Série A."
     },
     {
       "tipo": "barras",
@@ -76,7 +76,7 @@
           "valor": 15
         }
       ],
-      "narracao": "Na artilharia, só o Mikael fez mais. Ficou à frente de Perotti e Gustavo Coutinho, com quinze cada."
+      "narracao": "Ficou à frente de Perotti e Gustavo Coutinho, com quinze cada."
     },
     {
       "tipo": "destaque",
@@ -94,7 +94,7 @@
         "Cerca de 100 dias fora",
         "por lesões em 2025"
       ],
-      "narracao": "O ponto fraco: trinta e cinco anos. E em dois mil e vinte e cinco foram cerca de cem dias perdidos com lesões musculares."
+      "narracao": "O ponto fraco: trinta e cinco anos. E em dois mil e vinte e cinco, perdeu cerca de cem dias com lesões musculares."
     },
     {
       "tipo": "veredito",
@@ -102,7 +102,7 @@
       "preco": "RENOVAR",
       "tag": "Série A em 2027",
       "pergunta": "CABE NO SEU TIME?",
-      "narracao": "O Novorizontino quer segurar o capitão para a Série A. Mas um centroavante assim, no fim da carreira e no auge… cabe no seu time?"
+      "narracao": "O Novorizontino quer segurar o capitão para a Série A. Mas um centroavante no auge, no fim da carreira… cabe no seu time?"
     }
   ],
   "fontes": [

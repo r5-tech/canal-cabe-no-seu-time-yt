@@ -43,7 +43,7 @@
           "destaque": true
         }
       ],
-      "narracao": "Revelado pelo Palmeiras, brilhou na Chapecoense e foi contratado pelo São Paulo em dois mil e vinte e cinco. Emprestado ao Fortaleza, foi eleito o craque do Cearense."
+      "narracao": "Revelado pelo Palmeiras, brilhou na Chapecoense e foi contratado pelo São Paulo em dois mil e vinte e cinco. No Fortaleza, foi eleito o craque do Cearense."
     },
     {
       "tipo": "numero",
@@ -76,7 +76,7 @@
           "valor": 14
         }
       ],
-      "narracao": "Entre todos os laterais do Brasil, ninguém tinha tantas participações em gol na temporada. Vinte, contra dezesseis do Luciano Juba e do Puma Rodríguez."
+      "narracao": "Entre os laterais do Brasil, ninguém tinha tantas participações em gol na temporada. Vinte, contra dezesseis de Luciano Juba e Puma Rodríguez."
     },
     {
       "tipo": "destaque",
@@ -84,7 +84,7 @@
       "grande": "43 mil",
       "linha": "VIRAM O GOLAÇO DO MANDO",
       "nota": "falta no ângulo na última rodada",
-      "narracao": "Detalhe: na última rodada, com mais de quarenta e três mil no estádio, foi dele o golaço que deu ao Fortaleza o mando no playoff."
+      "narracao": "Detalhe: na última rodada, diante de mais de quarenta e três mil, foi dele o golaço que garantiu o mando no playoff."
     },
     {
       "tipo": "pontoFraco",

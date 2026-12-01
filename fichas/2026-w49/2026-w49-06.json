@@ -20,7 +20,7 @@
       "rotulo": "MILHÕES DE EUROS A MAIS",
       "sub": "MAIOR VALORIZAÇÃO DA SÉRIE B",
       "alerta": "FLAMENGO E VASCO NA DISPUTA",
-      "narracao": "Três vírgula trinta e cinco milhões de euros a mais no valor de mercado… a maior valorização da Série B. Esse é o Lucas Rodrigues, dezenove anos, volante do Goiás. Cabe no seu time?"
+      "narracao": "Três vírgula trinta e cinco milhões de euros a mais no valor de mercado… a maior valorização da Série B. Esse é o Lucas Rodrigues, dezenove anos, do Goiás. Cabe no seu time?"
     },
     {
       "tipo": "linhaDoTempo",
@@ -43,14 +43,14 @@
           "destaque": true
         }
       ],
-      "narracao": "Estreou no profissional em dois mil e vinte e cinco. Em dois mil e vinte e seis, foi peça-chave no primeiro título goiano do Goiás em sete anos… e virou titular da seleção sub-vinte."
+      "narracao": "Estreou no profissional em dois mil e vinte e cinco. Neste ano, foi peça-chave no primeiro título goiano do Goiás em sete anos… e virou titular da seleção sub-vinte."
     },
     {
       "tipo": "numero",
       "valor": 6,
       "rotulo": "GOLS NA SÉRIE B",
       "sub": "como volante titular",
-      "narracao": "Volante com seis gols na Série B. E o valor dele saltou de cento e cinquenta mil para três milhões e meio de euros."
+      "narracao": "Volante com seis gols na Série B. E o valor saltou de cento e cinquenta mil para três milhões e meio de euros."
     },
     {
       "tipo": "destaque",
@@ -58,7 +58,7 @@
       "grande": "R$ 300 mi",
       "linha": "MULTA PARA O EXTERIOR",
       "nota": "Premier League e Barça sondaram",
-      "narracao": "Detalhe: a multa para o exterior é de trezentos milhões de reais. Clubes da Premier League e o Barcelona já sondaram."
+      "narracao": "Detalhe: a multa para o exterior é de trezentos milhões de reais. Premier League e Barcelona já sondaram."
     },
     {
       "tipo": "pontoFraco",
@@ -68,7 +68,7 @@
         "Perdeu 8 jogos da Série B",
         "Só 19 anos"
       ],
-      "narracao": "O ponto fraco: uma lesão no joelho em junho tirou ele de oito jogos da Série B. E é um garoto de dezenove anos."
+      "narracao": "O ponto fraco: uma lesão no joelho em junho tirou ele de oito jogos. E ainda é um garoto."
     },
     {
       "tipo": "veredito",
@@ -76,7 +76,7 @@
       "preco": "€ 6,5 MI",
       "tag": "Vasco também na briga",
       "pergunta": "CABE NO SEU TIME?",
-      "narracao": "O Flamengo ofereceu seis milhões e meio de euros por setenta por cento. O Vasco já tinha acordo com o jogador. É o preço de uma aposta… cabe no seu time?",
+      "narracao": "O Flamengo ofereceu seis milhões e meio de euros por setenta por cento. O Vasco já tinha acordo com ele. Preço de aposta… cabe no seu time?",
       "conversao": "≈ R$ 42 mi por 70%"
     }
   ],

@@ -48,7 +48,7 @@
           "destaque": true
         }
       ],
-      "narracao": "Cria do Sport, passou por Salernitana e Inter… e chegou ao CRB em dois mil e vinte e cinco acima do peso, voltando de cirurgia. Em dois mil e vinte e seis, já são vinte e oito gols."
+      "narracao": "Cria do Sport, passou por Salernitana e Inter… e chegou ao CRB acima do peso, voltando de cirurgia. Em dois mil e vinte e seis, já são vinte e oito gols."
     },
     {
       "tipo": "barras",
@@ -78,7 +78,7 @@
           "valor": 14
         }
       ],
-      "narracao": "Na artilharia, ele terminou na frente do Robson, de Gustavo Coutinho, de Perotti e de Barletta."
+      "narracao": "Na artilharia, terminou na frente de Robson, Gustavo Coutinho, Perotti e Barletta."
     },
     {
       "tipo": "destaque",
@@ -86,7 +86,7 @@
       "grande": "0,63",
       "linha": "GOL POR JOGO EM MARÇO",
       "nota": "melhor média das Séries A e B",
-      "narracao": "Detalhe: no fim de março ele tinha a melhor média de gols das Séries A e B somadas, à frente de Calleri e Carlos Vinícius."
+      "narracao": "Detalhe: no fim de março, tinha a melhor média de gols das Séries A e B, à frente de Calleri e Carlos Vinícius."
     },
     {
       "tipo": "pontoFraco",
@@ -104,7 +104,7 @@
       "preco": "€ 2 MI",
       "tag": "São Paulo já foi recusado",
       "pergunta": "CABE NO SEU TIME?",
-      "narracao": "O CRB já recusou o São Paulo, e a multa é de dois milhões de euros. Ele avisa: só sai se o CRB ganhar também. Barato para o artilheiro da Série B? Cabe no seu time?",
+      "narracao": "O CRB já recusou o São Paulo, e a multa é de dois milhões de euros. Ele só sai se o CRB ganhar também. Barato para o artilheiro da Série B? Cabe no seu time?",
       "conversao": "contrato até 2027"
     }
   ],
