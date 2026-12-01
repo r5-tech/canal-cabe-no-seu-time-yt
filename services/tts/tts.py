@@ -69,13 +69,36 @@ def _peso(palavra: str) -> float:
     return silabas + 0.3
 
 
+# Como a voz deve falar (grafia "fonética" para o espeak). Só afeta o áudio; a legenda mantém a grafia real.
+# A maioria é sílaba tônica: o espeak joga a força no fim de nome estrangeiro ("Perottí", "Interr").
+# Para conferir um nome: python -c "from kokoro_onnx import Kokoro; ..." tokenizer.phonemize(nome, "pt-br").
+# Mudar este arquivo muda a VERSAO do TTS, então os áudios em cache são gerados de novo.
+PRONUNCIA: dict[str, str] = {
+    # jogadores
+    "Crystopher": "Cristófer",
+    "Chrystian": "Crístian",
+    "Perotti": "Perótti",
+    "Calleri": "Caléri",
+    "Boschilia": "Boskília",
+    "Mailton": "Máilton",
+    "Kaique": "Kaíque",
+    "Helo": "Helô",
+    # clubes e competições
+    "Corinthians": "Corínthians",
+    "Inter": "Ínter",
+    "Paysandu": "Paissandu",
+    "Monaco": "Mônaco",
+    "Standard": "Stândard",
+    "Premier League": "Prêmier Lígue",
+    "Joinville": "Joinvíli",
+}
+_RE_PRONUNCIA = re.compile(r"\b(" + "|".join(map(re.escape, sorted(PRONUNCIA, key=len, reverse=True))) + r")\b")
+
+
 def _pronuncia(trecho: str) -> str:
     """Ajustes de pronúncia (o espeak lê algumas coisas errado). Só afeta o áudio, não a legenda."""
-    t = trecho
-    t = re.sub(r"\bpro\b", "pru", t, flags=re.IGNORECASE)
-    t = t.replace("Kaique", "Kaíque")
-    t = re.sub(r"\bHelo\b", "Helô", t)
-    return t
+    t = re.sub(r"\bpro\b", "pru", trecho, flags=re.IGNORECASE)
+    return _RE_PRONUNCIA.sub(lambda m: PRONUNCIA[m.group(1)], t)
 
 
 def sintetizar(texto: str, saida: Path, voz: str = "pm_santa", velocidade: float = 1.08) -> dict:

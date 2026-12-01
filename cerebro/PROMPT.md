@@ -44,6 +44,7 @@ Regras da narração (vira voz sintética Kokoro em pt-BR):
 - Frases curtas, tom de comentarista empolgado mas sério. Reticências (…) criam pausa dramática.
 - Total de **150 a 170 palavras** por ficha: é o que dá 60 a 65 s de vídeo com a voz em 1.15 (o exemplo tem 163 palavras e 63,9 s). O validador confere.
 - Nada de opinião sobre a vida pessoal do jogador. Só futebol, números e mercado.
+- **Pronúncia:** na narração, escreva nomes com a grafia real (ela vira a legenda). Se um nome de jogador, clube ou liga for estrangeiro ou tiver tônica pouco óbvia (Perotti, Calleri, Monaco, Inter…), confira o dicionário `PRONUNCIA` em `services/tts/tts.py` e acrescente o nome lá com a grafia de como se fala ("Perotti": "Perótti"). Siglas de clube que se soletram (CRB, CSA) não precisam.
 - Limites de tamanho dos textos de tela estão no schema; o validador acusa.
 
 Campos fixos: `voz: "pm_alex"`, `velocidade: 1.15`, `musica: "scout-01"`. O `tema` é o título da série (até 40 caracteres) e é igual nas dez fichas.
