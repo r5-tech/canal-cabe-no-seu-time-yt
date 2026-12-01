@@ -71,7 +71,7 @@ No Studio, a composição `LongoScout` abre com o top 10 da Série B (2026-w49),
 | `pontoFraco` (obrigatória) | o lado ruim | `itens[]` |
 | `veredito` (última, obrigatória) | preço e a pergunta | `topo`, `preco`, `conversao`, `tag`, `pergunta` |
 
-Toda cena tem `narracao` (números por extenso; 150 a 170 palavras no total, o que dá 60–65 s). O `preparar.mjs` calcula a duração real depois da voz, e o Telegram avisa com ⚠️ se o short sair da meta (`DURACAO_MIN`/`DURACAO_MAX`). `fontes` é obrigatório: todo número do vídeo precisa de uma. `youtube.titulo/descricao/tags` são opcionais; sem eles o worker monta título, descrição com as fontes e hashtags.
+Toda cena tem `narracao` (números por extenso; 140 a 150 palavras no total, o que dá 60–65 s com a voz do canal). O `preparar.mjs` calcula a duração real depois da voz, e o Telegram avisa com ⚠️ se o short sair da meta (`DURACAO_MIN`/`DURACAO_MAX`). `fontes` é obrigatório: todo número do vídeo precisa de uma. `youtube.titulo/descricao/tags` são opcionais; sem eles o worker monta título, descrição com as fontes e hashtags.
 
 ## Voz
 

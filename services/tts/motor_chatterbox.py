@@ -33,7 +33,7 @@ VOZ_PADRAO = os.environ.get("VOZ_PADRAO", "narrador")
 TENTATIVAS = int(os.environ.get("CB_TENTATIVAS", "3"))
 EXAGERO = float(os.environ.get("CB_EXAGERO", "0.55"))
 CFG = float(os.environ.get("CB_CFG", "0.5"))
-VELOCIDADE = float(os.environ.get("CB_VELOCIDADE", "1.1"))  # acelera sem mudar o tom; a `velocidade` da ficha é do Kokoro
+VELOCIDADE = float(os.environ.get("CB_VELOCIDADE", "1.15"))  # acelera sem mudar o tom; a `velocidade` da ficha é do Kokoro
 WHISPER_MODELO = os.environ.get("WHISPER_MODELO", "small")
 SUBIDA_MIN = 4.0  # semitons que uma pergunta precisa subir no fim
 ERRO_MAX = 0.15  # palavras a mais + faltando, sobre o total da frase
@@ -103,14 +103,15 @@ def _transcrever(audio: np.ndarray) -> list[tuple[str, float, float]]:
     import torchaudio
 
     x = torchaudio.functional.resample(torch.from_numpy(audio).unsqueeze(0), SR, 16000)[0].numpy()
-    segs, _ = _asr.transcribe(x, language="pt", beam_size=5, word_timestamps=True, condition_on_previous_text=False)
-    return [(w.word.strip(), w.start, w.end) for s in segs for w in (s.words or [])]
+    segs, _ = _asr.transcribe(x, language="pt", beam_size=1, word_timestamps=True, condition_on_previous_text=False)
+    # a palavra vem com o espaço da frente: "3" + ".657" junta de volta em "3.657"
+    return [(w.word, w.start, w.end) for s in segs for w in (s.words or [])]
 
 
 def _erro(frase: str, palavras_asr: list[tuple[str, float, float]]) -> float:
     """Palavras a mais ou faltando (alucinação/corte). Grafia diferente de nome não conta."""
     ref = _norm(frase)
-    hyp = [t for w, _, _ in palavras_asr for t in _norm(w)]
+    hyp = _norm("".join(w for w, _, _ in palavras_asr))
     if not ref:
         return 0.0
     ops = difflib.SequenceMatcher(None, ref, hyp, autojunk=False).get_opcodes()
