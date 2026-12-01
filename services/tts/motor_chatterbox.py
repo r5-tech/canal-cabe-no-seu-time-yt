@@ -33,7 +33,7 @@ VOZ_PADRAO = os.environ.get("VOZ_PADRAO", "narrador")
 TENTATIVAS = int(os.environ.get("CB_TENTATIVAS", "3"))
 EXAGERO = float(os.environ.get("CB_EXAGERO", "0.55"))
 CFG = float(os.environ.get("CB_CFG", "0.5"))
-VELOCIDADE = float(os.environ.get("CB_VELOCIDADE", "1.0"))  # a `velocidade` da ficha é do Kokoro
+VELOCIDADE = float(os.environ.get("CB_VELOCIDADE", "1.1"))  # acelera sem mudar o tom; a `velocidade` da ficha é do Kokoro
 WHISPER_MODELO = os.environ.get("WHISPER_MODELO", "small")
 SUBIDA_MIN = 4.0  # semitons que uma pergunta precisa subir no fim
 ERRO_MAX = 0.15  # palavras a mais + faltando, sobre o total da frase
@@ -94,8 +94,8 @@ def _preparar_voz(voz: str):
 
 # ------------------------------------------------------------------ conferência
 def _norm(s: str) -> list[str]:
-    s = re.sub(r"\d+", lambda m: " " + pronuncia.num2words(int(m.group()), lang="pt_BR") + " ", s.lower())
-    return re.sub(r"[^\w\s]|_", " ", s).split()
+    """Mesma conversão do áudio (números, %, R$, siglas) nos dois lados: "R$ 3.657" do Whisper == "três mil… reais"."""
+    return re.sub(r"[^\w\s]|_", " ", pronuncia.para_chatterbox(s).lower()).split()
 
 
 def _transcrever(audio: np.ndarray) -> list[tuple[str, float, float]]:
@@ -219,8 +219,8 @@ def _frase(frase: str) -> tuple[np.ndarray, list[Palavra], str | None]:
         asr = _transcrever(audio)
         erro = _erro(frase, asr)
         cands.append({"audio": audio, "asr": asr, "erro": erro, "subida": _subida(audio) if pergunta else 0.0})
-        if not pergunta and erro <= ERRO_MAX:
-            break
+        if erro <= ERRO_MAX and (not pergunta or cands[-1]["subida"] >= SUBIDA_MIN):
+            break  # boa de primeira: não gasta CPU com outras versões
     bons = [c for c in cands if c["erro"] <= ERRO_MAX]
     aviso = None
     if not bons:
