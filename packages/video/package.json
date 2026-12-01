@@ -7,11 +7,13 @@
     "render": "node scripts/render.mjs",
     "preparar": "node scripts/preparar.mjs",
     "typecheck": "tsc",
-    "identidade": "node scripts/identidade.mjs"
+    "identidade": "node scripts/identidade.mjs",
+    "thumb": "node scripts/thumb.mjs"
   },
   "dependencies": {
-    "@fontsource/anton": "^5.2.0",
-    "@fontsource/inter": "^5.2.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
     "@remotion/bundler": "^4.0.545",
     "@remotion/cli": "^4.0.545",
     "@remotion/renderer": "^4.0.545",

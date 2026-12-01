@@ -1,7 +1,14 @@
 import { z } from "zod";
 
-export const VOZES = ["pm_alex", "pm_santa", "pf_dora"] as const;
+/** "narrador" = voz clonada (Chatterbox); as outras são do Kokoro, o motor reserva. */
+export const VOZES = ["narrador", "pm_alex", "pm_santa", "pf_dora"] as const;
 export const MUSICAS = ["scout-01", "nenhuma"] as const;
+/** Cor de cada série nos shorts (valores em visual.tsx → SERIES). O vídeo longo usa sempre a cor do canal. */
+export const CORES_SERIE = ["verde", "laranja", "roxo", "rosa", "azul", "dourado"] as const;
+export type CorSerieNome = (typeof CORES_SERIE)[number];
+
+/** Sem `cor` na ficha, a série ganha uma cor pela semana: semanas seguidas nunca repetem. */
+export const corDaSemana = (semana: string): CorSerieNome => CORES_SERIE[Number(semana.slice(-2)) % CORES_SERIE.length];
 
 export const palavraSchema = z.object({ palavra: z.string(), inicio: z.number(), fim: z.number() });
 
@@ -10,7 +17,7 @@ const base = {
   narracao: z.string().min(1),
   /** duração forçada em segundos (opcional; senão vem do áudio ou da estimativa) */
   duracao: z.number().optional(),
-  /** preenchidos pelo preparar.mjs (voz Kokoro) */
+  /** preenchidos pelo preparar.mjs (serviço de voz) */
   audio: z.string().optional(),
   duracaoAudio: z.number().optional(),
   palavras: z.array(palavraSchema).optional(),
@@ -111,13 +118,15 @@ export const fichaSchema = z
     posicao: z.number().int().min(1).max(10),
     /** título da série da semana, ex.: "Barganhas de fim de contrato" */
     tema: z.string().max(40),
+    /** cor da série nos shorts e nas capas deles; a mesma nas dez fichas da semana */
+    cor: z.enum(CORES_SERIE).optional(),
     jogador: z.object({
       nome: z.string(),
       clube: z.string(),
       posicao: z.string(),
       idade: z.number().int().optional(),
     }),
-    voz: z.enum(VOZES).default("pm_alex"),
+    voz: z.enum(VOZES).default("narrador"),
     velocidade: z.number().default(1.15),
     musica: z.enum(MUSICAS).default("scout-01"),
     cenas: z.array(cenaSchema).min(3).max(8),
@@ -126,6 +135,11 @@ export const fichaSchema = z
     youtube: z
       .object({ titulo: z.string().optional(), descricao: z.string().optional(), tags: z.array(z.string()).optional() })
       .optional(),
+    /**
+     * Thumbnail (capa) do short no YouTube. Opcional: sem ela, a capa usa o número e o rótulo do gancho.
+     * `grande` é o número/palavra em destaque; `linha` vai logo abaixo.
+     */
+    capa: z.object({ grande: z.string().max(10).optional(), linha: z.string().max(28).optional() }).optional(),
   })
   .superRefine((f, ctx) => {
     if (!f.id.startsWith(f.semana)) ctx.addIssue({ code: "custom", message: "id precisa começar pela semana" });

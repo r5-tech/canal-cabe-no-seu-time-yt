@@ -3,11 +3,11 @@ import path from "node:path";
 import { dentroDaJanela, formatarLocal, horarioDoShort, proximoHorario } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
 import { kv, sh } from "./db.mjs";
-import { caminhoPronto, caminhoVideo, hashArquivo, lerFicha, limparArquivos, preparar, renderizar } from "./etapas.mjs";
+import { caminhoPronto, caminhoVideo, garantirThumb, gerarThumb, hashArquivo, lerFicha, limparArquivos, preparar, renderizar } from "./etapas.mjs";
 import * as tg from "./telegram.mjs";
 import * as ig from "./instagram.mjs";
 import * as yt from "./youtube.mjs";
-import { aprovarLongo, longoTexto, retentarLongo } from "./longo.mjs";
+import { aprovarLongo, longoTexto, retentarLongo, thumbLongo } from "./longo.mjs";
 
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const escAttr = (s) => esc(s).replace(/"/g, "&quot;");
@@ -91,6 +91,14 @@ async function talvezResumoDaSemana(semana) {
   const emRevisao = todos.filter((s) => s.status === "in_review");
   if (!emRevisao.length || kv.get(`resumo:${semana}`) === String(emRevisao.length)) return;
   const f = lerFicha(emRevisao[0].arquivo);
+  // as capas da semana num álbum, do #10 ao #1, para conferir lado a lado
+  try {
+    const thumbs = [];
+    for (const s of todos) thumbs.push(await garantirThumb(fs.existsSync(caminhoPronto(s.id)) ? caminhoPronto(s.id) : s.arquivo, s.id));
+    await tg.enviarAlbum(thumbs, `🖼 <b>Capas da semana</b> (${semana}), do #${todos[0].posicao} ao #${todos.at(-1).posicao}`);
+  } catch (err) {
+    log(`[${semana}] aviso: álbum de capas não saiu: ${err.message}`);
+  }
   const linhas = todos.map((s) => {
     const fi = lerFicha(s.arquivo);
     return `#${s.posicao} ${esc(fi.jogador.nome)} (${esc(fi.jogador.clube)}) · ${s.status === "in_review" ? "👀" : s.status}`;
@@ -118,8 +126,10 @@ export async function processarProximo({ forcar = false } = {}) {
     }
     if (["draft", "audio_ok"].includes(e.status) || !fs.existsSync(caminhoVideo(e.id))) {
       const video = await renderizar(e);
+      await gerarThumb(caminhoPronto(e.id), e.id);
       sh.atualizar(e.id, { status: "rendered", video });
     }
+    await garantirThumb(caminhoPronto(e.id), e.id);
     const atual = sh.get(e.id);
     const f = lerFicha(atual.arquivo);
     const m = yt.metadados(f);
@@ -190,8 +200,9 @@ export async function publicarAprovados() {
       }
       const id = await yt.enviar(e.video, lerFicha(e.arquivo), publishAt);
       sh.atualizar(e.id, { status: "scheduled", youtube_id: id, publish_at: publishAt, erro: null });
+      const capa = await aplicarThumb(e, id);
       await tg.enviarMensagem(
-        `📅 <b>#${e.posicao}</b> ${esc(e.id)} no YouTube, publica em ${formatarLocal(publishAt)}\nhttps://youtu.be/${id}${config.instagram ? "\n📸 Instagram sai no mesmo horário" : ""}`,
+        `📅 <b>#${e.posicao}</b> ${esc(e.id)} no YouTube, publica em ${formatarLocal(publishAt)}\nhttps://youtu.be/${id}\n${capa}${config.instagram ? "\n📸 Instagram sai no mesmo horário" : ""}`,
       );
     } catch (err) {
       sh.atualizar(e.id, { erro: err.message.slice(0, 2000) });
@@ -200,6 +211,46 @@ export async function publicarAprovados() {
       break; // provavelmente credencial/cota: não insiste nos outros agora
     }
   }
+}
+
+/**
+ * Põe a thumb no vídeo já enviado. Falha aqui não derruba o upload: o vídeo fica agendado
+ * e a capa pode ser reaplicada com /thumb. Devolve a linha para o Telegram.
+ */
+async function aplicarThumb(e, youtubeId) {
+  try {
+    const thumb = await garantirThumb(fs.existsSync(caminhoPronto(e.id)) ? caminhoPronto(e.id) : e.arquivo, e.id);
+    await yt.definirThumb(youtubeId, thumb);
+    return "🖼 capa aplicada";
+  } catch (err) {
+    log(`[${e.id}] aviso: thumb não aplicada: ${err.message}`);
+    return `⚠️ capa não aplicada: ${esc(err.message.slice(0, 300))}\nDepois de resolver, use /thumb ${esc(e.id)}`;
+  }
+}
+
+/** Gera a capa de novo e, se o vídeo já subiu, reaplica no YouTube. */
+async function reaplicarThumbShort(e) {
+  await gerarThumb(fs.existsSync(caminhoPronto(e.id)) ? caminhoPronto(e.id) : e.arquivo, e.id);
+  if (!e.youtube_id) return `#${e.posicao} ${esc(e.id)}: 🖼 capa gerada; vai junto no upload`;
+  return `#${e.posicao} ${esc(e.id)}: ${await aplicarThumb(e, e.youtube_id)}`;
+}
+
+/**
+ * /thumb 2026-w49-07: um short. /thumb 2026-w49: os shorts da semana e o vídeo longo
+ * (serve para pôr capa no que já subiu antes de a thumb existir).
+ */
+async function reaplicarThumb(arg) {
+  if (!arg) return "uso: /thumb 2026-w49-07 (um short) ou /thumb 2026-w49 (a semana toda, com o longo)";
+  if (/^\d{4}-w\d{2}$/.test(arg)) {
+    const shorts = sh.daSemana(arg);
+    if (!shorts.length) return `nenhum short da semana ${esc(arg)}`;
+    const linhas = [];
+    for (const e of shorts) linhas.push(await reaplicarThumbShort(e));
+    if (config.longo) linhas.push(await thumbLongo(arg));
+    return `<b>Capas de ${esc(arg)}</b>\n${linhas.join("\n")}`;
+  }
+  const e = sh.get(arg);
+  return e ? reaplicarThumbShort(e) : `não achei o short ${esc(arg)}`;
 }
 
 /** Publica no Instagram os Reels cujo horário chegou (o YouTube publica sozinho; o Instagram, não). */
@@ -351,6 +402,8 @@ export async function comando(texto) {
       sh.atualizar(e.id, { ig_status: "pendente", ig_tentativas: 0, ig_erro: null });
       return `${e.id} volta para a fila do Instagram`;
     }
+    case "/thumb":
+      return reaplicarThumb(arg);
     case "/longo":
       return longoTexto(arg);
     case "/aprovar_longo":
@@ -363,6 +416,6 @@ export async function comando(texto) {
       return txt ? `<code>${esc(txt.slice(0, 3500))}</code>` : "sem erro registrado";
     }
     default:
-      return "Comandos: /pauta sua ideia · /agenda · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
+      return "Comandos: /pauta sua ideia · /agenda · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
   }
 }

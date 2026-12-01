@@ -1,39 +1,40 @@
-import "@fontsource/anton";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import "@fontsource/inter/700.css";
 import React from "react";
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { CenaConteudo } from "./Cenas";
 import type { Cena, Ficha, Palavra } from "./schema";
 import { duracaoCenaFrames, FINAL_SEG, FPS, tempoDasPalavras } from "./timing";
-import { COR, Entra, Linha, TEXTO, TITULO } from "./visual";
+import { corDaSemana } from "./schema";
+import { ComPaleta, COR, Entra, Etiqueta, Grade, Linha, MONO, Nome, paletaDaSerie, Radar, TEXTO, TITULO, usePaleta } from "./visual";
 
 export type ShortScoutProps = Ficha;
 
 const VOLUME_MUSICA = 0.12;
 
-/** Fundo fixo do canal: faixa diagonal sutil. */
-const Fundo: React.FC = () => (
+/** Fundo fixo do canal: grade de painel de dados. */
+const Fundo: React.FC = () => {
+  const COR = usePaleta();
+  return (
   <AbsoluteFill style={{ background: COR.fundo }}>
-    <svg width={1080} height={1920} style={{ position: "absolute" }}>
-      <polygon points="0,1250 1080,1050 1080,1110 0,1310" fill={COR.fundo2} />
-    </svg>
+    <Grade w={1080} h={1920} />
   </AbsoluteFill>
-);
+  );
+};
 
 /** Marca, posição no top 10, tema da semana e barra de progresso. */
 const Cabecalho: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
+  const COR = usePaleta();
   const f = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const prog = Math.min(1, f / durationInFrames);
   return (
     <>
-      <div style={{ position: "absolute", top: 110, left: 60, display: "flex", alignItems: "center", gap: 22 }}>
-        <div style={{ background: COR.acento, borderRadius: 12, padding: "4px 22px", fontFamily: TITULO, fontSize: 46, color: COR.fundo }}>
-          CABE NO SEU TIME
-        </div>
-        <div style={{ fontFamily: TITULO, fontSize: 46, color: COR.branco }}>TOP 10 · #{ficha.posicao}</div>
+      <div style={{ position: "absolute", top: 104, left: 60, right: 60, display: "flex", alignItems: "center", gap: 18 }}>
+        <svg width={74} height={74}>
+          <Radar cx={37} cy={39} r={35} detalhe={false} corGrade={COR.branco} />
+        </svg>
+        <Nome tamanho={56} />
+        <div style={{ flex: 1 }} />
+        <Etiqueta tamanho={34}>TOP 10 · #{ficha.posicao}</Etiqueta>
       </div>
       <div
         style={{
@@ -41,18 +42,19 @@ const Cabecalho: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
           top: 190,
           left: 60,
           right: 60,
-          fontFamily: TEXTO,
-          fontWeight: 600,
-          fontSize: 30,
+          fontFamily: MONO,
+          fontWeight: 500,
+          fontSize: 28,
+          letterSpacing: 2,
           color: COR.cinza,
           whiteSpace: "nowrap",
           overflow: "hidden",
           textOverflow: "ellipsis",
         }}
       >
-        {ficha.tema.toUpperCase()}
+        {"// " + ficha.tema.toUpperCase()}
       </div>
-      <div style={{ position: "absolute", top: 240, left: 60, right: 60, height: 6, background: COR.fundo2 }}>
+      <div style={{ position: "absolute", top: 240, left: 60, right: 60, height: 6, background: COR.linha }}>
         <div style={{ width: `${prog * 100}%`, height: "100%", background: COR.acento }} />
       </div>
     </>
@@ -70,6 +72,7 @@ export const Legenda: React.FC<{ texto: string; palavras?: Palavra[]; duracao: n
   style,
   tamanho = 66,
 }) => {
+  const COR = usePaleta();
   const frame = useCurrentFrame();
   const tempos = tempoDasPalavras({ narracao: texto, palavras }, duracao);
   if (!tempos.length || frame < tempos[0].inicio - 3) return null;
@@ -91,7 +94,7 @@ export const Legenda: React.FC<{ texto: string; palavras?: Palavra[]; duracao: n
         justifyContent: "center",
         gap: "0 18px",
         transform: `scale(${pop})`,
-        fontFamily: TITULO,
+        fontFamily: TITULO, fontWeight: 800,
         fontSize: tamanho,
         lineHeight: 1.15,
         ...style,
@@ -124,12 +127,14 @@ const CenaView: React.FC<{ cena: Cena; duracao: number; ficha: Ficha }> = ({ cen
 );
 
 /** Cartela final: chama para a playlist da semana. */
-const Final: React.FC<{ ficha: Ficha }> = ({ ficha }) => (
+const Final: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
+  const COR = usePaleta();
+  return (
   <>
-    <Linha y={520} style={{ fontFamily: TITULO, fontSize: 200, color: COR.acento }}>
+    <Linha y={520} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 200, color: COR.acento }}>
       <Entra>#{ficha.posicao}</Entra>
     </Linha>
-    <Linha y={800} style={{ fontFamily: TITULO, fontSize: 90, color: COR.branco }}>
+    <Linha y={800} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 90, color: COR.branco }}>
       <Entra atraso={5}>{ficha.posicao === 1 ? "FECHOU O TOP 10" : "TOP 10 COMPLETO"}</Entra>
     </Linha>
     <Linha y={920} style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 52, color: COR.cinza }}>
@@ -139,7 +144,8 @@ const Final: React.FC<{ ficha: Ficha }> = ({ ficha }) => (
       <Entra atraso={16}>Segue o canal · toda segunda tem top 10</Entra>
     </Linha>
   </>
-);
+  );
+};
 
 export const ShortScout: React.FC<ShortScoutProps> = (ficha) => {
   let inicio = 0;
@@ -157,6 +163,7 @@ export const ShortScout: React.FC<ShortScoutProps> = (ficha) => {
   const total = inicio + finalDur;
 
   return (
+    <ComPaleta paleta={paletaDaSerie(ficha.cor ?? corDaSemana(ficha.semana))}>
     <AbsoluteFill>
       <Fundo />
       {seqs}
@@ -178,5 +185,6 @@ export const ShortScout: React.FC<ShortScoutProps> = (ficha) => {
         />
       ) : null}
     </AbsoluteFill>
+    </ComPaleta>
   );
 };

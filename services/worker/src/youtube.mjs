@@ -182,6 +182,29 @@ export async function subir(arquivo, m, publishAt) {
   return j.id;
 }
 
+/**
+ * Thumbnail personalizada (JPEG até 2 MB). Exige canal verificado por telefone: sem isso o YouTube responde 403.
+ * No short, ela aparece na busca, na aba Shorts do canal e nas sugestões no lugar do primeiro frame.
+ */
+export async function definirThumb(videoId, arquivo) {
+  if (config.dryRun || videoId.startsWith("dry-")) {
+    log(`[youtube:dry] thumb ${arquivo} → ${videoId}`);
+    return;
+  }
+  const token = await accessToken();
+  const r = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "image/jpeg", "content-length": String(fs.statSync(arquivo).size) },
+    body: await fs.openAsBlob(arquivo),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const motivo = j.error?.errors?.[0]?.reason ?? j.error?.message ?? r.status;
+    const dica = r.status === 403 ? " (o canal precisa estar verificado por telefone para usar thumbnail: youtube.com/verify)" : "";
+    throw new Error(`YouTube thumbnail ${r.status}: ${motivo}${dica}`);
+  }
+}
+
 /** Short: sobe e entra na playlist da semana. */
 export async function enviar(arquivo, f, publishAt) {
   const m = metadados(f);

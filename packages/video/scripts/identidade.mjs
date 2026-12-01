@@ -18,7 +18,7 @@ const ARQUIVOS = {
 };
 
 const serveUrl = await bundle({ entryPoint: path.resolve(__dirname, "../src/index.ts") });
-const comps = (await getCompositions(serveUrl, { browserExecutable })).filter((c) => c.id !== "ShortScout");
+const comps = (await getCompositions(serveUrl, { browserExecutable })).filter((c) => !["ShortScout", "LongoScout", "ThumbShort", "ThumbLongo"].includes(c.id));
 for (const composition of comps) {
   const nome = ARQUIVOS[composition.id] ?? `destaque-${composition.id.replace("Destaque-", "")}.png`;
   const output = path.join(saida, nome);

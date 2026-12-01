@@ -81,6 +81,8 @@ export async function publicarReel(arquivo, f) {
     upload_type: "resumable",
     caption: legenda(f),
     share_to_feed: true,
+    // capa do Reel: um frame com o gancho já completo, não o primeiro (o número ainda contando do zero)
+    thumb_offset: config.igCapaMs,
   });
 
   // 2. bytes do vídeo

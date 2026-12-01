@@ -9,9 +9,12 @@ import { kv, lg, sh } from "./db.mjs";
 import {
   caminhoCapitulos,
   caminhoPronto,
+  caminhoProntoLongo,
   caminhoVideoLongo,
   duracaoSegundos,
+  garantirThumb,
   gerarPrevia,
+  gerarThumb,
   lerFicha,
   limparArquivosLongo,
   prepararLongo,
@@ -96,8 +99,10 @@ export async function processarLongo({ forcar = false } = {}) {
     if (e.status === "draft" || !fs.existsSync(caminhoVideoLongo(semana))) {
       await prepararLongo(semana, shorts.length);
       const video = await renderizarLongo(semana);
+      await gerarThumb(caminhoProntoLongo(semana), `${semana}-longo`);
       lg.atualizar(semana, { status: "rendered", video });
     }
+    const thumb = await garantirThumb(caminhoProntoLongo(semana), `${semana}-longo`);
     const fichas = shorts.map((s) => lerFicha(fs.existsSync(caminhoPronto(s.id)) ? caminhoPronto(s.id) : s.arquivo));
     const capitulos = fs.existsSync(caminhoCapitulos(semana)) ? JSON.parse(fs.readFileSync(caminhoCapitulos(semana), "utf8")) : [];
     const publishAt = horarioDoLongo(semana);
@@ -115,6 +120,7 @@ export async function processarLongo({ forcar = false } = {}) {
               reply_markup: tg.botoesLongo(semana),
             });
     }
+    await tg.enviarFoto(thumb, `🖼 Capa do vídeo longo de <b>${semana}</b>`).catch((err) => log(`[${semana}-longo] aviso: capa não foi pro Telegram: ${err.message}`));
     lg.atualizar(semana, { status: "in_review", telegram_msg_id: msg?.message_id ?? null, tentativas: 0, erro: null });
     log(`[${semana}-longo] enviado para revisão`);
   } catch (err) {
@@ -153,6 +159,28 @@ export async function rejeitarLongo(semana, messageId) {
   return `🔁 longo de ${semana} marcado para refazer`;
 }
 
+/** Põe a thumb no longo já enviado; falha aqui não derruba o upload (reaplique com /thumb <semana>). */
+async function aplicarThumbLongo(semana, youtubeId) {
+  try {
+    const thumb = await garantirThumb(caminhoProntoLongo(semana), `${semana}-longo`);
+    await yt.definirThumb(youtubeId, thumb);
+    return "🖼 capa aplicada";
+  } catch (err) {
+    log(`[${semana}-longo] aviso: thumb não aplicada: ${err.message}`);
+    return `⚠️ capa não aplicada: ${esc(err.message.slice(0, 300))}\nDepois de resolver, use /thumb ${semana}`;
+  }
+}
+
+/** /thumb <semana>: gera a capa do longo de novo e, se ele já subiu, reaplica no YouTube. */
+export async function thumbLongo(semana) {
+  const e = lg.get(semana);
+  if (!e) return `longo: ainda não existe para ${semana}`;
+  if (!fs.existsSync(caminhoProntoLongo(semana))) return `longo: ainda não foi montado (falta data/prontos/${semana}-longo.json)`;
+  await gerarThumb(caminhoProntoLongo(semana), `${semana}-longo`);
+  if (!e.youtube_id) return `🖼 capa do longo de ${semana} gerada; vai junto no upload`;
+  return `Longo de ${semana}: ${await aplicarThumbLongo(semana, e.youtube_id)}`;
+}
+
 /** Sobe para o YouTube os longos aprovados (privado + publishAt). */
 export async function publicarLongos() {
   for (const e of lg.porStatus("approved")) {
@@ -165,7 +193,8 @@ export async function publicarLongos() {
       const m = yt.metadadosLongo(fichas, capitulos, shorts);
       const id = await yt.enviarLongo(e.video, m, e.semana, publishAt);
       lg.atualizar(e.semana, { status: "scheduled", youtube_id: id, publish_at: publishAt, erro: null });
-      await tg.enviarMensagem(`📅 Vídeo longo de <b>${e.semana}</b> no YouTube, publica em ${formatarLocal(publishAt)}\nhttps://youtu.be/${id}`);
+      const capa = await aplicarThumbLongo(e.semana, id);
+      await tg.enviarMensagem(`📅 Vídeo longo de <b>${e.semana}</b> no YouTube, publica em ${formatarLocal(publishAt)}\nhttps://youtu.be/${id}\n${capa}`);
     } catch (err) {
       lg.atualizar(e.semana, { erro: err.message.slice(0, 2000) });
       log(`[${e.semana}-longo] erro no upload:`, err.message);

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import path from "node:path";
 import { config, log } from "./config.mjs";
 import { kv } from "./db.mjs";
 
@@ -6,7 +7,7 @@ const API = () => `https://api.telegram.org/bot${config.telegramToken}`;
 
 async function chamar(metodo, corpo) {
   if (config.dryRun) {
-    log(`[telegram:dry] ${metodo}`, corpo instanceof FormData ? Object.fromEntries([...corpo].filter(([k]) => k !== "video")) : corpo);
+    log(`[telegram:dry] ${metodo}`, corpo instanceof FormData ? Object.fromEntries([...corpo].filter(([, v]) => !(v instanceof Blob))) : corpo);
     return { message_id: Math.floor(Math.random() * 1e6) };
   }
   const r = await fetch(`${API()}/${metodo}`, {
@@ -58,6 +59,29 @@ export async function enviarVideo(arquivo, legenda, replyMarkup, { largura = 108
   if (replyMarkup) form.set("reply_markup", JSON.stringify(replyMarkup));
   form.set("video", await fs.openAsBlob(arquivo, { type: "video/mp4" }), nome);
   return chamar("sendVideo", form);
+}
+
+export async function enviarFoto(arquivo, legenda) {
+  const form = new FormData();
+  form.set("chat_id", config.telegramChatId);
+  form.set("caption", legenda);
+  form.set("parse_mode", "HTML");
+  form.set("photo", await fs.openAsBlob(arquivo, { type: "image/jpeg" }), path.basename(arquivo));
+  return chamar("sendPhoto", form);
+}
+
+/** Álbum de até 10 fotos (as thumbs da semana); a legenda vai na primeira. */
+export async function enviarAlbum(arquivos, legenda) {
+  const form = new FormData();
+  form.set("chat_id", config.telegramChatId);
+  const media = arquivos.slice(0, 10).map((a, i) => ({
+    type: "photo",
+    media: `attach://f${i}`,
+    ...(i === 0 && legenda ? { caption: legenda, parse_mode: "HTML" } : {}),
+  }));
+  form.set("media", JSON.stringify(media));
+  for (const [i, a] of arquivos.slice(0, 10).entries()) form.set(`f${i}`, await fs.openAsBlob(a, { type: "image/jpeg" }), path.basename(a));
+  return chamar("sendMediaGroup", form);
 }
 
 export async function editarLegenda(messageId, legenda) {

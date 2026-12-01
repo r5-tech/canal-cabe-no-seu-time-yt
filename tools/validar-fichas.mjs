@@ -3,7 +3,7 @@
 // (precisa de `npm install` em packages/video, de onde vem o zod)
 import fs from "node:fs";
 import path from "node:path";
-import { fichaSchema } from "../packages/video/src/schema.ts";
+import { CORES_SERIE, corDaSemana, fichaSchema } from "../packages/video/src/schema.ts";
 
 const dir = process.argv[2];
 if (!dir) throw new Error("uso: node tools/validar-fichas.mjs fichas/2026-w49");
@@ -13,6 +13,7 @@ const semana = path.basename(path.resolve(dir));
 let erros = 0;
 const posicoes = new Map();
 const nomes = new Map();
+const cores = new Set();
 
 for (const nome of arquivos) {
   const arq = path.join(dir, nome);
@@ -37,10 +38,12 @@ for (const nome of arquivos) {
   if (`${f.id}.json` !== nome) problemas.push(`nome do arquivo deveria ser ${f.id}.json`);
   if (f.id !== `${f.semana}-${String(f.posicao).padStart(2, "0")}`) problemas.push("id precisa terminar com a posição (ex.: -07)");
   const palavras = f.cenas.reduce((a, c) => a + c.narracao.split(/\s+/).length, 0);
-  if (palavras < 150 || palavras > 170)
-    problemas.push(`narração com ${palavras} palavras; use de 150 a 170 para o short ficar entre 60 e 65 s`);
+  if (palavras < 140 || palavras > 150)
+    problemas.push(`narração com ${palavras} palavras; use de 140 a 150 para o short ficar entre 60 e 65 s`);
   if (posicoes.has(f.posicao)) problemas.push(`posição #${f.posicao} repetida (${posicoes.get(f.posicao)})`);
   if (nomes.has(f.jogador.nome)) problemas.push(`jogador repetido (${nomes.get(f.jogador.nome)})`);
+  if (!f.cor) problemas.push(`falta a cor da série ("cor": um de ${CORES_SERIE.join(", ")})`);
+  else cores.add(f.cor);
   posicoes.set(f.posicao, nome);
   nomes.set(f.jogador.nome, nome);
   if (problemas.length) {
@@ -48,6 +51,25 @@ for (const nome of arquivos) {
     console.log(`✗ ${nome}\n   ${problemas.join("\n   ")}`);
   } else {
     console.log(`✓ ${nome}  #${f.posicao} ${f.jogador.nome} · ${palavras} palavras`);
+  }
+}
+
+// a cor é da série: a mesma nas dez, e diferente da semana anterior para o público ver que mudou
+if (cores.size > 1) {
+  console.log(`✗ cores diferentes na mesma série: ${[...cores].join(", ")} (use uma só nas dez fichas)`);
+  erros++;
+}
+const anterior = fs
+  .readdirSync(path.dirname(path.resolve(dir)))
+  .filter((n) => /^\d{4}-w\d{2}$/.test(n) && n < semana)
+  .sort()
+  .at(-1);
+if (anterior && cores.size === 1) {
+  const arqs = fs.readdirSync(path.join(path.dirname(path.resolve(dir)), anterior)).filter((n) => n.endsWith(".json"));
+  const corAnterior = arqs.length ? (JSON.parse(fs.readFileSync(path.join(path.dirname(path.resolve(dir)), anterior, arqs[0]), "utf8")).cor ?? corDaSemana(anterior)) : null;
+  if (corAnterior && cores.has(corAnterior)) {
+    console.log(`✗ a cor "${corAnterior}" é a mesma da série anterior (${anterior}); escolha outra`);
+    erros++;
   }
 }
 

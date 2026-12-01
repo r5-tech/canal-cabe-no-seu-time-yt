@@ -1,13 +1,15 @@
 # Identidade digital — Cabe No Seu Time
 
-Tudo aqui sai do código (`packages/video/src/Identidade.tsx`), com a mesma paleta e as mesmas fontes dos shorts (`visual.tsx`). Mudou cor ou fonte lá, regenere:
+Tudo aqui sai do código (`packages/video/src/Identidade.tsx`), com a mesma paleta, as mesmas fontes e a mesma marca dos vídeos (`visual.tsx`). Mudou cor ou fonte lá, regenere:
 
 ```bash
 cd packages/video && npm run identidade      # PNGs em identidade/png/ (CHROME_PATH=/usr/bin/google-chrome se precisar)
 ```
 
 ## A marca
-Uma escalação 4-3-3 vista de cima com **uma vaga aberta no meio**. A peça verde tracejada é o jogador que cabe ali: é a pergunta do canal em forma de desenho. Funciona sem texto, então aguenta o avatar pequeno do Shorts e a marca d'água.
+**Um radar de scout.** O contorno tracejado é o que o seu time precisa; o perfil ciano é o jogador. O tracejado fica inteiro dentro do perfil: ele cabe. É a pergunta do canal em forma de dado. Sem texto, aguenta o avatar pequeno do Shorts e a marca d'água (em tamanho pequeno, só o perfil ciano e a grade).
+
+A cara geral é de **painel de dados**: fundo azul-noite com grade fina e marcas de mira, rótulos em fonte mono (`// TOP 10 DA SÉRIE B`), etiquetas com contorno (`TOP 10 · #1`) e números grandes no acento.
 
 | Arquivo | Onde usar | Tamanho |
 |---|---|---|
@@ -17,20 +19,31 @@ Uma escalação 4-3-3 vista de cima com **uma vaga aberta no meio**. A peça ver
 | `png/destaque-*.png` | Capas dos destaques do Instagram: top10, sub20, contratos, europa, veredito | 1080×1920, ícone no círculo central |
 | `png/folha-da-marca.png` | Referência rápida de cores e fontes | 1600×1000 |
 
-### Paleta e tipografia
+Nos shorts, o acento e o fundo trocam a cada série (`cor` da ficha; veja "Cor de cada série" no README da raiz). A paleta abaixo é a do canal: avatar, banner, vídeo longo e capa do longo.
+
+### Paleta
 | Nome | Hex | Uso |
 |---|---|---|
-| fundo | `#0B0F14` | fundo de tudo |
-| fundo2 | `#141B24` | faixas, cartões, círculos |
-| acento | `#C6FF3D` | a peça que cabe, destaques, palavra ativa da legenda; usar pouco |
-| branco | `#F5F7FA` | títulos e textos |
-| cinza | `#8C96A5` | apoio, rótulos, os outros 10 da escalação |
-| vermelho | `#FF5454` | ponto fraco, alerta |
-| amarelo | `#FFC400` | contrato, prazo |
+| fundo | `#070B18` | fundo de tudo (azul-noite) |
+| fundo2 | `#10172C` | cartões, círculos, painéis |
+| linha | `#1E2A4A` | grade do fundo, bordas, trilho da barra de progresso |
+| acento | `#2DE2E6` | o perfil do radar, o dado que importa, palavra ativa da legenda; usar pouco |
+| acento2 | `#8B7CFF` | segunda série de dados, quando um gráfico comparar dois jogadores |
+| branco | `#EEF2FA` | títulos e textos |
+| cinza | `#8590B0` | apoio, rótulos, o resto da liga nas barras |
+| vermelho | `#FF4F6D` | ponto fraco, alerta |
+| amarelo | `#FFB23F` | contrato, prazo, aviso |
 
-**Anton** em caixa alta para títulos e números; **Inter** 500/600/700 para texto e legenda.
+### Tipografia
+- **Barlow Condensed 800**, caixa alta: títulos, nomes e números grandes.
+- **IBM Plex Sans** 500/600/700: texto corrido e legenda.
+- **IBM Plex Mono** 500/600: rótulos de dado, eixos, etiquetas, tema da semana (`// ...`).
 
-Regras: o verde é só para o que importa (no máximo um destaque por tela); nada de escudo, foto ou logo de clube na marca; o "?" do nome fica sempre no acento.
+### Regras
+- O ciano é só para o dado que importa: no máximo um destaque por tela.
+- O "?" do nome fica sempre no acento; o resto do nome em branco.
+- Número sempre com fonte (vai na descrição do vídeo); nada de gráfico decorativo com dado inventado.
+- Nada de escudo, foto ou logo de clube na marca.
 
 ## Textos do canal
 

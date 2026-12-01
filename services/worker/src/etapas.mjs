@@ -33,6 +33,23 @@ export async function preparar(e) {
   await rodar("scripts/preparar.mjs", [e.arquivo]);
 }
 
+/** Thumbnail do YouTube: data/out/<id>.thumb.jpg (o longo usa o id <semana>-longo). */
+export const caminhoThumb = (id) => path.join(config.dataDir, "out", `${id}.thumb.jpg`);
+
+/** Gera a thumb a partir da ficha (pronta ou crua) ou do JSON do longo. */
+export async function gerarThumb(json, id) {
+  const out = caminhoThumb(id);
+  await rodar("scripts/thumb.mjs", [json, out]);
+  log(`[${id}] thumb gerada`);
+  return out;
+}
+
+/** Thumb que já existe ou é gerada agora (ex.: short renderizado antes da thumb existir). */
+export async function garantirThumb(json, id) {
+  const out = caminhoThumb(id);
+  return fs.existsSync(out) ? out : gerarThumb(json, id);
+}
+
 export async function renderizar(e) {
   log(`[${e.id}] renderizando`);
   const out = caminhoVideo(e.id);
@@ -97,10 +114,11 @@ export async function gerarPrevia(semana, maxMb) {
 export function limparArquivos(e) {
   fs.rmSync(path.join(config.dataDir, "public", "audio", e.id), { recursive: true, force: true });
   if (e.video) fs.rmSync(e.video, { force: true });
+  fs.rmSync(caminhoThumb(e.id), { force: true });
 }
 
 /** Apaga o vídeo longo, a prévia, os capítulos e a voz da abertura e do ranking. */
 export function limparArquivosLongo(semana) {
   fs.rmSync(path.join(config.dataDir, "public", "audio", `${semana}-longo`), { recursive: true, force: true });
-  for (const a of [caminhoVideoLongo(semana), caminhoPrevia(semana), caminhoCapitulos(semana)]) fs.rmSync(a, { force: true });
+  for (const a of [caminhoVideoLongo(semana), caminhoPrevia(semana), caminhoCapitulos(semana), caminhoThumb(`${semana}-longo`)]) fs.rmSync(a, { force: true });
 }
