@@ -6,5 +6,5 @@ faster-whisper==1.2.1
 praat-parselmouth==0.4.7
 num2words==0.5.14
 soundfile==0.14.0
-fastapi==0.165.0
-uvicorn==0.54.0
+fastapi==0.163.2      # 0.164+ pede starlette 1.x; o gradio (dependência do chatterbox) exige starlette <1.0
+uvicorn==0.55.0
