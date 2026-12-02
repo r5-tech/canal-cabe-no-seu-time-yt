@@ -1,0 +1,18 @@
+# Bloco para ACRESCENTAR no fim do /opt/deslogar/Caddyfile (o do Deslogar), sem mexer no resto.
+# Troque painel.seudominio.com.br pelo subdomínio do painel (registro A apontando para o IP da VPS).
+# Depois: no /opt/deslogar, `docker compose -f compose.prod.yml restart caddy` (o admin do Caddy de lá está off,
+# então não dá reload a quente). O Deslogar continua no PUBLIC_HOST dele; nada muda para ele.
+painel.seudominio.com.br {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# a API do painel é só para o worker (rede interna do canal); de fora, nem chega
+	@api path /api/*
+	respond @api 404
+
+	reverse_proxy cabe-painel:8080
+}

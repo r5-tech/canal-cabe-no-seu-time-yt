@@ -39,7 +39,8 @@ services:
 
   # Cérebro: o painel de gestão (Hoje, Agenda, Pautas, Produção, Views, Telegram) com pautas em SQLite (data/cerebro.db).
   # Exporta cerebro/agenda.json; o deploy/sincronizar-repo.sh faz commit e push.
-  # Na internet, o acesso é pelo Caddy (HTTPS) abaixo; a porta 8080 fica só em 127.0.0.1 (ou no IP do Tailscale, CEREBRO_BIND).
+  # Na internet: pelo Caddy do Deslogar (deploy/compose.deslogar.yml), pelo Cloudflare Tunnel (perfil "tunel")
+  # ou pelo Caddy próprio (perfil "publico", só se as portas 80/443 estiverem livres). Veja docs/plataforma.md.
   cerebro:
     build:
       context: .
@@ -52,15 +53,16 @@ services:
       - ./cerebro:/repo/cerebro    # agenda.json e programacao-inicial.json
       - ./data:/data               # cerebro.db; lê o worker.db (só leitura) para saber o que foi publicado
     ports:
-      - "${CEREBRO_BIND:-127.0.0.1}:${CEREBRO_PORTA:-8080}:8080"
+      # 8090 no host: o Keycloak do Deslogar já ocupa 127.0.0.1:8080 na mesma VPS
+      - "${CEREBRO_BIND:-127.0.0.1}:${CEREBRO_PORTA:-8090}:8080"
     deploy:
       resources:
         limits:
           cpus: "0.5"
           memory: 256m
 
-  # HTTPS público do painel: docker compose --profile publico up -d
-  # Precisa de PAINEL_DOMINIO no .env da raiz e do DNS apontando para a VPS (portas 80 e 443 livres).
+  # Opção C: Caddy próprio com HTTPS. Só numa VPS com as portas 80 e 443 livres (não é o caso com o Deslogar).
+  # docker compose --profile publico up -d ; precisa de PAINEL_DOMINIO no .env da raiz.
   caddy:
     image: caddy:2-alpine
     profiles: [publico]
@@ -79,4 +81,21 @@ services:
       resources:
         limits:
           cpus: "0.5"
+          memory: 128m
+
+  # Opção B: Cloudflare Tunnel. Não abre porta nenhuma na VPS e não mexe no Deslogar; o HTTPS é da Cloudflare.
+  # docker compose --profile tunel up -d ; precisa de CLOUDFLARE_TUNNEL_TOKEN no .env da raiz
+  # e, no painel da Cloudflare, do hostname público apontando para http://cerebro:8080.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunel]
+    restart: unless-stopped
+    depends_on: [cerebro]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
           memory: 128m

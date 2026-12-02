@@ -341,9 +341,17 @@ export function statusTexto() {
 
 /** Cérebro (services/cerebro): fila de pautas e agenda das próximas semanas. */
 async function cerebro(caminho, corpo) {
+  // token da API interna: o painel cria data/painel-api.token na primeira subida (o ./data é compartilhado)
+  let token = "";
+  try {
+    token = fs.readFileSync(path.join(config.dataDir, "painel-api.token"), "utf8").trim();
+  } catch {
+    /* painel ainda não subiu: ele responde 401 e o comando avisa */
+  }
   const r = await fetch(`${config.cerebroUrl}${caminho}`, {
     method: corpo ? "POST" : "GET",
-    ...(corpo ? { headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) } : {}),
+    headers: { "x-painel-token": token, ...(corpo ? { "content-type": "application/json" } : {}) },
+    ...(corpo ? { body: JSON.stringify(corpo) } : {}),
     signal: AbortSignal.timeout(10_000),
   });
   const j = await r.json();

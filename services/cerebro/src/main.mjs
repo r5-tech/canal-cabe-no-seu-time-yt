@@ -144,8 +144,8 @@ async function rotear(req, res) {
   }
 
   // ── daqui para baixo, só com sessão ──
-  // a API interna (o worker chama cerebro:8080 direto) não passa pelo proxy público; o Caddy ainda bloqueia /api/*
-  const apiInterna = url.pathname.startsWith("/api/") && !auth.externo(req);
+  // a API interna (o worker) entra com o token de data/painel-api.token; o navegador, com a sessão
+  const apiInterna = url.pathname.startsWith("/api/") && auth.tokenApiValido(req);
   if (auth.authLigada() && !apiInterna && !auth.sessaoValida(req)) {
     if (url.pathname.startsWith("/api/")) return json(res, 401, { erro: "não autenticado" });
     return voltar(res, "/entrar");

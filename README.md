@@ -210,14 +210,12 @@ No primeiro start com o banco vazio, o cérebro carrega `cerebro/programacao-ini
 
 ### Configurar na VPS (uma vez)
 1. **Deploy key:** rode de novo `bash deploy/setup-vps.sh` (é idempotente). Ele troca o cron de `git pull` pelo `sincronizar-repo.sh` e gera `/root/.ssh/cabe_deploy`. Cadastre a chave pública que ele imprime em GitHub → *Settings → Deploy keys → Add deploy key*, marcando **Allow write access**.
-2. **Domínio:** crie um subdomínio (ex.: `painel.seudominio.com.br`) com um registro **A** apontando para o IP da VPS. As portas 80 e 443 da VPS precisam estar livres (o Caddy pega o certificado HTTPS sozinho, pelo Let's Encrypt).
-3. **`.env` da raiz do repositório:** `PAINEL_DOMINIO=painel.seudominio.com.br`.
-4. **`services/worker/.env`:** `PAINEL_URL=https://painel.seudominio.com.br` (links nas mensagens) e, se quiser senha além do código do Telegram, `PAINEL_SENHA=...`.
-5. **Subir:** `docker compose --profile publico up -d --build cerebro worker caddy`.
+2. **Endereço público:** a VPS é a mesma do Deslogar, que já usa as portas 80 e 443. O painel entra atrás do Caddy do Deslogar ou por um Cloudflare Tunnel; os dois caminhos, passo a passo, estão em [`docs/plataforma.md`](docs/plataforma.md#acesso-pela-internet).
+3. **`services/worker/.env`:** `PAINEL_URL=https://painel.seudominio.com.br` (links nas mensagens) e, se quiser senha além do código do Telegram, `PAINEL_SENHA=...`.
 
-Para entrar, abra o endereço, (digite a senha, se houver) e peça o código: ele chega no chat do bot. Cada login novo avisa no Telegram, e a aba Telegram do painel lista os aparelhos conectados, com "sair de todos". A porta 8080 continua só em `127.0.0.1`: de fora, o único caminho é o HTTPS do Caddy, que também bloqueia a `/api/` (usada só pelo worker, pela rede interna do Docker).
+Para entrar, abra o endereço, (digite a senha, se houver) e peça o código: ele chega no chat do bot. Cada login novo avisa no Telegram, e a aba Telegram do painel lista os aparelhos conectados, com "sair de todos". A `/api/` do painel só responde ao worker, com o token de `data/painel-api.token` (criado sozinho).
 
-Sem domínio, dá para manter o modo antigo pelo Tailscale: `CEREBRO_BIND=100.x.y.z` no `.env` da raiz e `http://100.x.y.z:8080` (o login continua valendo). Para conferir o export: `cat cerebro/agenda.json` e `git log -3 -- cerebro/agenda.json`.
+Na VPS, a porta do painel fica em `127.0.0.1:8090` (a 8080 é do Keycloak do Deslogar); pelo Tailscale, `CEREBRO_BIND=100.x.y.z` no `.env` da raiz e `http://100.x.y.z:8090`. Para conferir o export: `cat cerebro/agenda.json` e `git log -3 -- cerebro/agenda.json`.
 
 ## Fontes de dados
 Sem scraping de Sofascore/Transfermarkt/FotMob (termos de uso). O cérebro usa matérias, sites de ligas e clubes, e cita tudo em `fontes`, que vai para a descrição do vídeo.

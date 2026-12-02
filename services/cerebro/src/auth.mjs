@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { config, log } from "./config.mjs";
 import { db, kv } from "./db.mjs";
 import * as tg from "./telegram.mjs";
@@ -34,11 +36,31 @@ export const authLigada = () => (process.env.PAINEL_AUTH ?? "1") !== "0";
 export const senhaConfigurada = () => Boolean(process.env.PAINEL_SENHA);
 export const loginPossivel = () => tg.telegramConfigurado() || senhaConfigurada();
 
-/** IP do cliente: o Caddy põe o real no X-Forwarded-For. */
-export const ipDe = (req) => String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").split(",")[0].trim();
-/** Chegou pelo proxy público? (o worker fala direto com cerebro:8080, sem esse cabeçalho) */
-export const externo = (req) => Boolean(req.headers["x-forwarded-for"]);
-const https = (req) => req.headers["x-forwarded-proto"] === "https";
+/** IP do cliente: Cloudflare Tunnel manda CF-Connecting-IP; Caddy/nginx, o X-Forwarded-For (o último é o que o proxy viu). */
+export const ipDe = (req) =>
+  String(req.headers["cf-connecting-ip"] ?? String(req.headers["x-forwarded-for"] ?? "").split(",").at(-1) ?? "").trim() ||
+  String(req.socket.remoteAddress ?? "");
+const https = (req) => req.headers["x-forwarded-proto"] === "https" || config.painelUrl.startsWith("https://");
+
+/**
+ * Token da API interna (o worker chama /api/* para /pauta, /agenda, /hoje, /views).
+ * Gerado na primeira subida em data/painel-api.token; o worker lê o mesmo arquivo (o ./data é compartilhado).
+ * Assim a /api/ fica fechada mesmo que o proxy da frente esqueça de bloqueá-la.
+ */
+const arquivoToken = path.join(config.dataDir, "painel-api.token");
+function tokenApi() {
+  if (!fs.existsSync(arquivoToken)) {
+    fs.mkdirSync(config.dataDir, { recursive: true });
+    fs.writeFileSync(arquivoToken, crypto.randomBytes(32).toString("hex") + "\n", { mode: 0o600 });
+    log("token da API interna criado em", arquivoToken);
+  }
+  return fs.readFileSync(arquivoToken, "utf8").trim();
+}
+tokenApi();
+export const tokenApiValido = (req) => {
+  const t = req.headers["x-painel-token"];
+  return typeof t === "string" && t.length > 0 && iguais(t, tokenApi());
+};
 
 function lerCookie(req) {
   for (const parte of String(req.headers.cookie ?? "").split(";")) {

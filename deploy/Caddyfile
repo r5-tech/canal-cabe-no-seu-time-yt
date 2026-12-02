@@ -1,4 +1,5 @@
-# Painel na internet com HTTPS automático (Let's Encrypt).
+# Opção C: Caddy próprio, só numa VPS com as portas 80 e 443 livres (com o Deslogar na mesma VPS, use
+# deploy/Caddyfile.deslogar ou o Cloudflare Tunnel; veja docs/plataforma.md).
 # PAINEL_DOMINIO vem do .env da raiz; o DNS do domínio precisa apontar (registro A) para o IP da VPS.
 {$PAINEL_DOMINIO} {
 	encode zstd gzip

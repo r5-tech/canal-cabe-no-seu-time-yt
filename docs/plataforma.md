@@ -11,15 +11,30 @@ Hoje o canal anda sozinho, mas o estado dele está espalhado: pautas no SQLite d
 - **Telegram para o que é urgente, painel para o que é consulta.** Aprovar vídeo, erro e resumo do dia chegam no Telegram; a visão da semana, do mês e dos números fica no painel.
 - **Sem dependências novas.** Node 22 puro (`node:sqlite`, `http`), HTML gerado no servidor, sem build. Roda no mesmo container do cérebro (256 MB).
 
-## Acesso
+## Acesso pela internet
+
+A VPS é a mesma do **Deslogar**, cujo Caddy (em Docker, projeto `deslogar`, rede `edge`) é o dono das portas 80 e 443. Por isso o painel não abre porta própria. Há três caminhos:
+
+| | Como | Mexe no Deslogar? | Precisa de |
+|---|---|---|---|
+| **A. Atrás do Caddy do Deslogar** | o cérebro entra na rede `deslogar_edge` (`deploy/compose.deslogar.yml`) e o Caddyfile de lá ganha um bloco de site (`deploy/Caddyfile.deslogar`) | sim: um bloco a mais no Caddyfile e um restart do Caddy | subdomínio com registro A para a VPS; autorização do mantenedor do Deslogar |
+| **B. Cloudflare Tunnel** | o container `cloudflared` (perfil `tunel`) abre um túnel de saída até a Cloudflare, que entrega o HTTPS | não | domínio com DNS na Cloudflare (plano grátis) e o token do túnel |
+| **C. Caddy próprio** | perfil `publico`, com HTTPS próprio | — | VPS com 80/443 livres (não é o caso hoje) |
 
 ```
-internet ──HTTPS──> Caddy (80/443, perfil "publico") ──> cerebro:8080 (rede interna do Docker)
-                                                          ^
-worker ─────────── /api/* (sem passar pelo Caddy) ────────┘
+A:  internet ─HTTPS─> Caddy do Deslogar ─(rede deslogar_edge)─> cabe-painel:8080
+B:  internet ─HTTPS─> Cloudflare ─(túnel de saída)─> cloudflared ─> cerebro:8080
+    worker ─(rede interna do canal, com token)─> cerebro:8080/api/*
 ```
 
-Login: senha (se `PAINEL_SENHA` existir) → código de 6 dígitos no Telegram, válido por 10 min, no máximo 5 tentativas e 5 pedidos a cada 15 min → sessão de 30 dias. Todo login novo avisa no Telegram; a aba Telegram lista as sessões e tem "sair de todos os aparelhos". Sem Telegram configurado, a senha sozinha entra.
+A porta do painel no host mudou de 8080 para **8090** (`127.0.0.1:8090`), porque o Keycloak do Deslogar já usa `127.0.0.1:8080`.
+
+### Segurança (vale para qualquer caminho)
+
+- Login: senha (se `PAINEL_SENHA` existir) → código de 6 dígitos no Telegram, válido por 10 min, no máximo 5 tentativas e 5 pedidos a cada 15 min → sessão de 30 dias em cookie `HttpOnly`/`Secure`/`SameSite=Lax`. Sem Telegram configurado, a senha sozinha entra.
+- Todo login novo avisa no Telegram; a aba Telegram lista as sessões e tem "sair de todos os aparelhos".
+- A `/api/` (usada pelo worker) exige o token de `data/painel-api.token`, criado sozinho na primeira subida e lido pelo worker no mesmo `./data`. Não depende do proxy bloquear nada (os proxies ainda bloqueiam, por garantia).
+- POST de outra origem é recusado; CSP sem script, sem iframe, `noindex`.
 
 ## O que tem (v1)
 
@@ -58,9 +73,10 @@ Tudo no `services/worker/.env`, que o compose agora passa também para o cérebr
 | `STATS_HORAS` | `3` | intervalo da coleta de views |
 | `ALERTA_SEMANAS_SEM_PAUTA` | `3` | quantas semanas à frente o resumo confere |
 
-No `.env` da raiz: `PAINEL_DOMINIO=painel.seudominio.com.br` (DNS com registro A para a VPS).
+Subir, conforme o caminho escolhido:
 
-Subir: `docker compose --profile publico up -d --build cerebro worker caddy`.
+- **A (Caddy do Deslogar):** `docker compose -f docker-compose.yml -f deploy/compose.deslogar.yml up -d --build cerebro worker`; depois, no `/opt/deslogar`, acrescentar o bloco de `deploy/Caddyfile.deslogar` ao `Caddyfile` e `docker compose -f compose.prod.yml restart caddy`.
+- **B (Cloudflare Tunnel):** na Cloudflare, *Zero Trust → Networks → Tunnels → Create tunnel* (Cloudflared), copiar o token para `CLOUDFLARE_TUNNEL_TOKEN` no `.env` da raiz e, em *Public hostname*, apontar o subdomínio para `http://cerebro:8080`. Depois: `docker compose --profile tunel up -d --build cerebro worker cloudflared`.
 
 ## Próximos passos (ideias, em ordem de valor)
 
