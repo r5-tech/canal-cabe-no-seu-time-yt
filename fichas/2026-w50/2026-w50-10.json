@@ -1,0 +1,93 @@
+{
+  "id": "2026-w50-10",
+  "semana": "2026-w50",
+  "posicao": 10,
+  "publicarEm": "2026-12-02",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Nenê",
+    "clube": "Botafogo-PB",
+    "posicao": "Meia-atacante",
+    "idade": 45
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "45",
+      "rotulo": "ANOS DE IDADE",
+      "sub": "NA SELEÇÃO DA SÉRIE C",
+      "alerta": "E QUER JOGAR EM 2027",
+      "narracao": "Quarenta e cinco anos… e na seleção da Série C. Esse é o Nenê, camisa dez do Botafogo da Paraíba. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        { "ano": "2001", "linha1": "Campeão da Série C", "linha2": "pelo Paulista de Jundiaí" },
+        { "ano": "2025", "linha1": "Série A aos 44 anos", "linha2": "1º jogador de linha a isso" },
+        { "ano": "2026", "linha1": "Campeão paraibano", "linha2": "pelo Botafogo-PB", "destaque": true }
+      ],
+      "narracao": "Foi campeão da Série C em dois mil e um, pelo Paulista. Em dois mil e vinte e cinco, virou o primeiro jogador de linha a entrar em campo na Série A aos quarenta e quatro anos. Neste ano, foi campeão paraibano."
+    },
+    {
+      "tipo": "numero",
+      "valor": 12,
+      "rotulo": "PARTICIPAÇÕES EM GOL",
+      "sub": "7 gols e 5 assistências na C",
+      "narracao": "Na Série C, doze participações em gol: sete gols e cinco assistências. Foi o artilheiro do time."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "TIME IDEAL DA SÉRIE C",
+      "grande": "SELEÇÃO",
+      "linha": "PELAS NOTAS DO SOFASCORE",
+      "nota": "no ataque, ao lado de Bianconi",
+      "narracao": "E entrou na seleção do campeonato, montada pelas notas do Sofascore, no ataque ao lado do artilheiro Bianconi."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": ["45 anos", "Caiu no quadrangular", "Sem acesso em 2026"],
+      "narracao": "O ponto fraco: quarenta e cinco anos… e o Botafogo caiu no quadrangular, sem o acesso."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "FUTURO EM ABERTO",
+      "preco": "2027?",
+      "tag": "Negocia comprar a SAF",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Ele diz que quer seguir jogando em dois mil e vinte e sete. E lidera um grupo que negocia comprar a SAF do clube. Jogador ou dono… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "A Tarde — seleção da Série C 2026 (notas do Sofascore)",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    },
+    {
+      "titulo": "Imirante — Nenê lidera grupo que negocia compra da SAF do Botafogo-PB (7 gols e 5 assistências)",
+      "url": "https://m.imirante.com/esporte/brasil/2026/10/01/nene-lidera-grupo-que-negocia-compra-da-saf-do-botafogo-pb"
+    },
+    {
+      "titulo": "Flashscore — Nenê, título paraibano e 7 gols e 5 assistências na Série C",
+      "url": "https://www.flashscore.com.br/noticias/futebol-serie-c-nene-lidera-grupo-interessado-na-compra-da-saf-do-botafogo-pb/pnyFBkbM/"
+    },
+    {
+      "titulo": "Flashscore — aos 45 anos, Nenê descarta aposentadoria e planeja jogar em 2027",
+      "url": "https://www.flashscore.com.br/noticias/futebol-serie-c-aos-45-anos-nene-descarta-aposentadoria-e-planeja-seguir-jogando-em-2027/GOzPs8wB/"
+    },
+    {
+      "titulo": "A União — Nenê volta à Série C 25 anos depois do título de 2001 pelo Paulista",
+      "url": "https://auniao.pb.gov.br/noticias/caderno_esporte/projeto-chama-atencao-de-nene"
+    },
+    {
+      "titulo": "Jornal da Paraíba — Botafogo-PB eliminado no quadrangular da Série C",
+      "url": "https://jornaldaparaiba.com.br/_/221624"
+    }
+  ],
+  "capa": { "grande": "45 ANOS", "linha": "NA SELEÇÃO DA SÉRIE C" }
+}
