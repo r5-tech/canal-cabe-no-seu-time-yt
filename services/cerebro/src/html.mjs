@@ -15,12 +15,25 @@ const CSS = `
 :root{--bg:#0e1210;--card:#1c221f;--card2:#171c1a;--linha:#2a302d;--txt:#f5f5f2;--sec:#b9b9b2;--verde:#1d9e75;--menta:#9fe1cb;--ambar:#fac775;--erro:#f09595;--azul:#9cc7f5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{position:sticky;top:0;z-index:5;background:rgba(14,18,16,.96);border-bottom:1px solid var(--linha);backdrop-filter:blur(6px)}
-header .in{max-width:1080px;margin:0 auto;padding:10px 16px 0}
-.marca{font-weight:700;color:var(--menta);letter-spacing:.04em;font-size:15px}
+header .in{padding:10px 16px 0}
+.marca{font-weight:700;color:var(--menta);letter-spacing:.04em;font-size:15px}.marca small{display:block;color:var(--sec);font-weight:400;letter-spacing:0;font-size:12px}
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:6px}nav::-webkit-scrollbar{display:none}
 nav a{color:var(--sec);text-decoration:none;padding:8px 12px;border-bottom:2px solid transparent;white-space:nowrap;font-size:15px}
 nav a.on{color:var(--txt);border-color:var(--verde)}
-main{max-width:1080px;margin:0 auto;padding:16px 16px 56px}
+header .in{position:relative}.conta{position:absolute;top:8px;right:16px}.conta button{min-height:32px;padding:4px 10px;font-size:13px}
+main{max-width:1280px;margin:0 auto;padding:16px 16px 56px}
+@media (min-width:960px){
+  body.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+  header{position:sticky;top:0;height:100vh;border-bottom:0;border-right:1px solid var(--linha);display:flex;flex-direction:column}
+  header .in{padding:22px 14px;display:flex;flex-direction:column;height:100%}
+  .marca{padding:0 10px 18px}
+  nav{flex-direction:column;gap:2px;margin:0}
+  nav a{border-bottom:0;border-left:3px solid transparent;border-radius:0 8px 8px 0;padding:9px 12px}
+  nav a:hover{background:var(--card2);color:var(--txt)}
+  nav a.on{background:var(--card);border-left-color:var(--verde)}
+  .conta{position:static;margin-top:auto;padding:0 10px}.conta button{min-height:40px;font-size:15px}
+  main{padding:28px 36px 64px;width:100%}
+}
 h1{font-size:22px;margin:6px 0 2px}h2{font-size:17px;margin:28px 0 10px}h3{font-size:15px;margin:0 0 6px}
 .sub{color:var(--sec);font-size:14px;margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;margin:0 0 10px}
@@ -77,12 +90,33 @@ const NAV = [
   ["/telegram", "Telegram"],
 ];
 
-export const pagina = (titulo, corpo, ativo = "/") => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e1210">
-<title>${esc(titulo)} · Cabe No Seu Time</title><style>${CSS}</style></head>
-<body><header><div class="in"><div class="marca">CABE NO SEU TIME · PAINEL</div>
-<nav>${NAV.map(([h, t]) => `<a href="${h}"${h === ativo ? ' class="on"' : ""}>${t}</a>`).join("")}</nav></div></header>
+const cabeca = (titulo) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e1210"><meta name="robots" content="noindex,nofollow">
+<title>${esc(titulo)} · Cabe No Seu Time</title><style>${CSS}</style></head>`;
+
+export const pagina = (titulo, corpo, ativo = "/") => `${cabeca(titulo)}
+<body class="app"><header><div class="in"><div class="marca">CABE NO SEU TIME<small>painel do canal</small></div>
+<nav>${NAV.map(([h, t]) => `<a href="${h}"${h === ativo ? ' class="on"' : ""}>${t}</a>`).join("")}</nav>
+<div class="conta"><form method="post" action="/sair"><button class="sec" style="width:100%">Sair</button></form></div></div></header>
 <main>${corpo}</main></body></html>`;
+
+/** Tela de login: senha (se houver) → código no Telegram. */
+export function paginaEntrar({ etapa, erro, senha, telegram }) {
+  const form =
+    etapa === "codigo"
+      ? `<p class="desc">Mandei um código de 6 dígitos no Telegram. Ele vale 10 minutos.</p>
+        <form method="post" action="/entrar/codigo"><label for="codigo">Código</label>
+        <input type="text" id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus style="width:100%;font-size:24px;letter-spacing:.3em;text-align:center">
+        <div class="acoes"><button style="width:100%">Entrar</button></div></form>
+        <p class="desc" style="margin-top:12px"><a href="/entrar">Pedir outro código</a></p>`
+      : `<form method="post" action="/entrar">
+        ${senha ? `<label for="senha">Senha</label><input type="password" id="senha" name="senha" autocomplete="current-password" required autofocus style="width:100%">` : ""}
+        <div class="acoes"><button style="width:100%">${telegram ? "Mandar código no Telegram" : "Entrar"}</button></div></form>
+        ${telegram ? `<p class="desc" style="margin-top:12px">O código chega no chat do bot do canal.</p>` : ""}`;
+  return `${cabeca("Entrar")}<body style="display:grid;place-items:center;min-height:100vh"><main style="max-width:380px;width:100%">
+    <div class="marca" style="text-align:center;margin-bottom:16px">CABE NO SEU TIME<small>painel do canal</small></div>
+    <div class="card" style="padding:22px">${erro ? `<div class="msg erro">${esc(erro)}</div>` : ""}${form}</div></main></body></html>`;
+}
 
 export const opcoesTema = (atual) =>
   Object.entries(TEMAS)

@@ -1,0 +1,16 @@
+# Painel na internet com HTTPS automático (Let's Encrypt).
+# PAINEL_DOMINIO vem do .env da raiz; o DNS do domínio precisa apontar (registro A) para o IP da VPS.
+{$PAINEL_DOMINIO} {
+	encode zstd gzip
+
+	# a API é só para o worker, que fala direto com cerebro:8080 pela rede interna do Docker
+	@api path /api/*
+	respond @api 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	reverse_proxy cerebro:8080
+}

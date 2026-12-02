@@ -6,10 +6,20 @@ Hoje o canal anda sozinho, mas o estado dele está espalhado: pautas no SQLite d
 
 - **Uma fonte de verdade para cada coisa.** O painel não copia dados: lê as fichas do repositório, o banco do worker (só leitura) e o YouTube. Só as pautas e o histórico de views moram no banco do painel.
 - **O repositório continua sendo a interface com o cérebro de scout.** A tarefa semanal do Claude só enxerga o Git, então o painel segue exportando `cerebro/agenda.json`.
-- **Celular primeiro.** Tudo funciona numa tela de 390 px; o calendário vira lista no celular.
+- **Aplicação web de verdade, aberta na internet.** Menu lateral e calendário completo no computador; no celular, as mesmas telas com o menu no topo e o calendário em lista.
+- **Segura por padrão.** HTTPS automático (Caddy + Let's Encrypt), login com código de uso único no Telegram (e senha opcional antes), sessão em cookie `HttpOnly`/`Secure`/`SameSite`, bloqueio de POST de outra origem, limite de pedidos de código e de tentativas, cabeçalhos de segurança (CSP sem script, sem iframe, `noindex`) e a API interna fechada para fora.
 - **Telegram para o que é urgente, painel para o que é consulta.** Aprovar vídeo, erro e resumo do dia chegam no Telegram; a visão da semana, do mês e dos números fica no painel.
 - **Sem dependências novas.** Node 22 puro (`node:sqlite`, `http`), HTML gerado no servidor, sem build. Roda no mesmo container do cérebro (256 MB).
-- **Fechado.** A porta só abre no IP do Tailscale (`CEREBRO_BIND`), como já era.
+
+## Acesso
+
+```
+internet ──HTTPS──> Caddy (80/443, perfil "publico") ──> cerebro:8080 (rede interna do Docker)
+                                                          ^
+worker ─────────── /api/* (sem passar pelo Caddy) ────────┘
+```
+
+Login: senha (se `PAINEL_SENHA` existir) → código de 6 dígitos no Telegram, válido por 10 min, no máximo 5 tentativas e 5 pedidos a cada 15 min → sessão de 30 dias. Todo login novo avisa no Telegram; a aba Telegram lista as sessões e tem "sair de todos os aparelhos". Sem Telegram configurado, a senha sozinha entra.
 
 ## O que tem (v1)
 
@@ -40,12 +50,17 @@ Tudo no `services/worker/.env`, que o compose agora passa também para o cérebr
 
 | Variável | Padrão | O que faz |
 |---|---|---|
-| `PAINEL_URL` | vazio | endereço do painel no Tailscale (`http://100.x.y.z:8080`), para os links do Telegram |
+| `PAINEL_URL` | vazio | endereço público do painel (`https://painel.seudominio.com.br`), para os links do Telegram |
+| `PAINEL_SENHA` | vazio | senha pedida antes do código do Telegram |
+| `PAINEL_SESSAO_DIAS` | `30` | quanto dura um login |
+| `PAINEL_AUTH` | `1` | `0` desliga o login (só com o painel fechado no Tailscale) |
 | `RESUMO_HORA` | `9` | hora do resumo diário; `off` desliga |
 | `STATS_HORAS` | `3` | intervalo da coleta de views |
 | `ALERTA_SEMANAS_SEM_PAUTA` | `3` | quantas semanas à frente o resumo confere |
 
-Subir: `docker compose up -d --build cerebro worker`.
+No `.env` da raiz: `PAINEL_DOMINIO=painel.seudominio.com.br` (DNS com registro A para a VPS).
+
+Subir: `docker compose --profile publico up -d --build cerebro worker caddy`.
 
 ## Próximos passos (ideias, em ordem de valor)
 
@@ -56,4 +71,4 @@ Subir: `docker compose up -d --build cerebro worker`.
 5. **Alertas de desempenho no Telegram.** "O #7 passou de 10 mil views", "o short de hoje está 50% abaixo da média de 24 h".
 6. **Banco de ideias e jogadores.** Lista de nomes já usados (para não repetir em 8 semanas), observações de scout e links, que o cérebro de sábado também lê pelo agenda.json.
 7. **Rankings da API-Football no painel.** As tabelas de `dados/stats/` navegáveis, com botão "virar pauta".
-8. **Login.** Se um dia o painel sair do Tailscale (ou outra pessoa precisar entrar), senha simples ou login pelo Telegram.
+8. **Mais de um usuário.** Hoje o login é do dono do chat do bot. Para um editor ou sócio entrar, cadastro de usuários com o próprio chat do Telegram de cada um e permissões (só ver, sugerir pauta, aprovar).

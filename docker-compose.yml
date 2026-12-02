@@ -39,7 +39,7 @@ services:
 
   # Cérebro: o painel de gestão (Hoje, Agenda, Pautas, Produção, Views, Telegram) com pautas em SQLite (data/cerebro.db).
   # Exporta cerebro/agenda.json; o deploy/sincronizar-repo.sh faz commit e push.
-  # A porta só abre no IP do Tailscale: CEREBRO_BIND=100.x.y.z no .env da raiz.
+  # Na internet, o acesso é pelo Caddy (HTTPS) abaixo; a porta 8080 fica só em 127.0.0.1 (ou no IP do Tailscale, CEREBRO_BIND).
   cerebro:
     build:
       context: .
@@ -58,3 +58,25 @@ services:
         limits:
           cpus: "0.5"
           memory: 256m
+
+  # HTTPS público do painel: docker compose --profile publico up -d
+  # Precisa de PAINEL_DOMINIO no .env da raiz e do DNS apontando para a VPS (portas 80 e 443 livres).
+  caddy:
+    image: caddy:2-alpine
+    profiles: [publico]
+    restart: unless-stopped
+    depends_on: [cerebro]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PAINEL_DOMINIO: ${PAINEL_DOMINIO:-}   # obrigatório com o perfil publico
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy:/data   # certificados
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128m

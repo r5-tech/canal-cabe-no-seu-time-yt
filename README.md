@@ -39,7 +39,7 @@ canal-cabe-no-seu-time-yt/
 ├─ identidade/                        # avatar, banner, marca d'água, destaques e textos do canal
 ├─ services/tts/                      # voz: Chatterbox (voz clonada) + Whisper; Kokoro de reserva
 ├─ services/worker/                   # fila, Telegram, YouTube
-├─ services/cerebro/                  # painel de gestão: agenda, pautas, produção, views, resumo no Telegram (porta 8080, só no Tailscale)
+├─ services/cerebro/                  # painel web: agenda, pautas, produção, views, resumo no Telegram (HTTPS pelo Caddy, login no Telegram)
 └─ tools/
    ├─ validar-fichas.mjs              # valida as 10 fichas da semana antes do commit
    └─ gerar_sons.py                   # trilha scout-01 e efeitos (procedurais, sem direitos de terceiros)
@@ -200,7 +200,7 @@ Comandos no bot: `/hoje` (resumo do dia), `/views`, `/painel`, `/pauta sua ideia
 
 ## Painel e cérebro (pautas)
 
-O `services/cerebro` é o **painel de gestão** do canal, feito para o celular, com seis abas: **Hoje** (o que sai, o que espera aprovação, erros, semanas sem pauta), **Agenda** (calendário do mês com cada short e o longo), **Pautas**, **Produção** (as fichas de cada semana, o roteiro e o estado de cada short, sem abrir JSON), **Views** (YouTube) e **Telegram**. Ele também manda o resumo do dia no Telegram e responde, via worker, a `/hoje`, `/views` e `/painel`. Visão, configuração e próximos passos em [`docs/plataforma.md`](docs/plataforma.md).
+O `services/cerebro` é o **painel de gestão** do canal: uma aplicação web aberta na internet (HTTPS e login com código no Telegram), que funciona no computador e no celular, com seis abas: **Hoje** (o que sai, o que espera aprovação, erros, semanas sem pauta), **Agenda** (calendário do mês com cada short e o longo), **Pautas**, **Produção** (as fichas de cada semana, o roteiro e o estado de cada short, sem abrir JSON), **Views** (YouTube) e **Telegram**. Ele também manda o resumo do dia no Telegram e responde, via worker, a `/hoje`, `/views` e `/painel`. Visão, configuração e próximos passos em [`docs/plataforma.md`](docs/plataforma.md).
 
 As pautas ficam num SQLite (`data/cerebro.db`): as próximas 10 semanas (com a pauta de cada uma ou o tema da rotação), o formulário para sugerir, a fila de sugestões e o histórico. Uma pauta anda sozinha: **sugerida → agendada → em produção** (quando as fichas da semana chegam no repositório) **→ publicada** (quando o worker publica os shorts da semana).
 
@@ -210,11 +210,14 @@ No primeiro start com o banco vazio, o cérebro carrega `cerebro/programacao-ini
 
 ### Configurar na VPS (uma vez)
 1. **Deploy key:** rode de novo `bash deploy/setup-vps.sh` (é idempotente). Ele troca o cron de `git pull` pelo `sincronizar-repo.sh` e gera `/root/.ssh/cabe_deploy`. Cadastre a chave pública que ele imprime em GitHub → *Settings → Deploy keys → Add deploy key*, marcando **Allow write access**.
-2. **Tailscale na VPS:** `curl -fsSL https://tailscale.com/install.sh | sh && tailscale up`, e pegue o IP com `tailscale ip -4` (algo como `100.x.y.z`).
-3. **Porta só no Tailscale:** crie (ou edite) o `.env` da raiz do repositório com `CEREBRO_BIND=100.x.y.z` e suba: `docker compose up -d --build cerebro worker`.
-4. **Celular:** instale o app do Tailscale com a mesma conta e abra `http://100.x.y.z:8080`. Dica: adicione à tela inicial.
+2. **Domínio:** crie um subdomínio (ex.: `painel.seudominio.com.br`) com um registro **A** apontando para o IP da VPS. As portas 80 e 443 da VPS precisam estar livres (o Caddy pega o certificado HTTPS sozinho, pelo Let's Encrypt).
+3. **`.env` da raiz do repositório:** `PAINEL_DOMINIO=painel.seudominio.com.br`.
+4. **`services/worker/.env`:** `PAINEL_URL=https://painel.seudominio.com.br` (links nas mensagens) e, se quiser senha além do código do Telegram, `PAINEL_SENHA=...`.
+5. **Subir:** `docker compose --profile publico up -d --build cerebro worker caddy`.
 
-Sem `CEREBRO_BIND`, a porta abre só em `127.0.0.1` (nada exposto). Para conferir o export: `cat cerebro/agenda.json` e `git log -3 -- cerebro/agenda.json`.
+Para entrar, abra o endereço, (digite a senha, se houver) e peça o código: ele chega no chat do bot. Cada login novo avisa no Telegram, e a aba Telegram do painel lista os aparelhos conectados, com "sair de todos". A porta 8080 continua só em `127.0.0.1`: de fora, o único caminho é o HTTPS do Caddy, que também bloqueia a `/api/` (usada só pelo worker, pela rede interna do Docker).
+
+Sem domínio, dá para manter o modo antigo pelo Tailscale: `CEREBRO_BIND=100.x.y.z` no `.env` da raiz e `http://100.x.y.z:8080` (o login continua valendo). Para conferir o export: `cat cerebro/agenda.json` e `git log -3 -- cerebro/agenda.json`.
 
 ## Fontes de dados
 Sem scraping de Sofascore/Transfermarkt/FotMob (termos de uso). O cérebro usa matérias, sites de ligas e clubes, e cita tudo em `fontes`, que vai para a descrição do vídeo.

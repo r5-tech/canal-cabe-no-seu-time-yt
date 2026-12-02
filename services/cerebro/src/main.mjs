@@ -2,9 +2,10 @@ import fs from "node:fs";
 import http from "node:http";
 import { exportar, montarAgenda, sincronizarStatus } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
+import * as auth from "./auth.mjs";
 import { importarProgramacaoInicial, pautas } from "./db.mjs";
 import { ficha } from "./fichas.mjs";
-import { esc, paginaEditar, paginaPautas } from "./html.mjs";
+import { esc, paginaEditar, paginaEntrar, paginaPautas } from "./html.mjs";
 import { paginaAgenda, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
 import { num, situacao, talvezResumoDiario, textoResumo } from "./resumo.mjs";
 import * as tg from "./telegram.mjs";
@@ -85,8 +86,16 @@ async function corpo(req) {
   return Object.fromEntries(new URLSearchParams(dados));
 }
 
+/** Cabeçalhos de segurança: o painel pode estar aberto na internet. Nada de script; CSS inline. */
+const SEGURANCA = {
+  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "same-origin",
+  "x-robots-tag": "noindex, nofollow",
+};
 const enviar = (res, status, tipo, conteudo) => {
-  res.writeHead(status, { "content-type": `${tipo}; charset=utf-8`, "cache-control": "no-store" });
+  res.writeHead(status, { "content-type": `${tipo}; charset=utf-8`, "cache-control": "no-store", ...SEGURANCA });
   res.end(conteudo);
 };
 const json = (res, status, obj) => enviar(res, status, "application/json", JSON.stringify(obj, null, 2));
@@ -111,6 +120,42 @@ async function rotear(req, res) {
   const m = (re) => url.pathname.match(re);
   let rota;
 
+  if (url.pathname === "/saude") return json(res, 200, { ok: true });
+  if (req.method === "POST" && auth.origemEstranha(req)) return enviar(res, 403, "text/plain", "origem não permitida");
+
+  // ── login ──
+  if (url.pathname === "/entrar" || url.pathname === "/entrar/codigo") {
+    const tela = (extra) =>
+      enviar(res, 200, "text/html", paginaEntrar({ senha: auth.senhaConfigurada(), telegram: tg.telegramConfigurado(), ...extra }));
+    if (!auth.loginPossivel()) return tela({ erro: "Login indisponível: configure o Telegram (TELEGRAM_TOKEN e TELEGRAM_CHAT_ID) ou PAINEL_SENHA." });
+    if (req.method === "GET") return tela({ etapa: url.pathname === "/entrar/codigo" ? "codigo" : "inicio" });
+    const dados = await corpo(req);
+    if (url.pathname === "/entrar") {
+      const r = await auth.pedirCodigo(req, res, dados.senha);
+      if (r.erro) return tela({ erro: r.erro });
+      return voltar(res, r.entrou ? "/" : "/entrar/codigo");
+    }
+    const r = await auth.conferirCodigo(req, res, dados.codigo);
+    return r.erro ? tela({ etapa: "codigo", erro: r.erro }) : voltar(res, "/");
+  }
+  if (req.method === "POST" && url.pathname === "/sair") {
+    auth.sair(req, res);
+    return voltar(res, "/entrar");
+  }
+
+  // ── daqui para baixo, só com sessão ──
+  // a API interna (o worker chama cerebro:8080 direto) não passa pelo proxy público; o Caddy ainda bloqueia /api/*
+  const apiInterna = url.pathname.startsWith("/api/") && !auth.externo(req);
+  if (auth.authLigada() && !apiInterna && !auth.sessaoValida(req)) {
+    if (url.pathname.startsWith("/api/")) return json(res, 401, { erro: "não autenticado" });
+    return voltar(res, "/entrar");
+  }
+  if (req.method === "POST" && url.pathname === "/sair-de-todos") {
+    auth.sairDeTodas();
+    auth.sair(req, res);
+    return voltar(res, "/entrar");
+  }
+
   if (req.method === "GET") {
     const html = (h) => enviar(res, 200, "text/html", h);
     if (url.pathname === "/") return html(paginaHoje(situacao(), montarAgenda(), flash));
@@ -118,7 +163,7 @@ async function rotear(req, res) {
     if (url.pathname === "/pautas") return html(paginaPautas({ ...montarAgenda(), atualizadoEm: ultimaExportacao() }, pautas.historico(), flash));
     if (url.pathname === "/producao") return html(paginaProducao(lerWorker(), pautas));
     if (url.pathname === "/views") return html(paginaViews(resumoViews(), flash));
-    if (url.pathname === "/telegram") return html(paginaTelegram(flash));
+    if (url.pathname === "/telegram") return html(paginaTelegram(flash, auth.sessoesAtivas()));
     if ((rota = m(/^\/semana\/(\d{4}-w\d{2})$/))) return html(paginaSemana(rota[1], lerWorker(), pautas.daSemana(rota[1]), statsPorRef()));
     if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2})(\.json)?$/))) {
       const f = ficha(rota[1]);
@@ -137,7 +182,6 @@ async function rotear(req, res) {
   if (req.method === "GET" && url.pathname === "/api/hoje") return json(res, 200, { texto: textoResumo() });
   if (req.method === "GET" && url.pathname === "/api/views") return json(res, 200, { texto: textoViews() });
   if (req.method === "GET" && url.pathname === "/api/painel") return json(res, 200, { url: config.painelUrl || null });
-  if (req.method === "GET" && url.pathname === "/saude") return json(res, 200, { ok: true });
 
   if (req.method !== "POST") return enviar(res, 404, "text/plain", "não encontrado");
   const dados = await corpo(req);

@@ -271,7 +271,7 @@ export function paginaViews(v, flash) {
 }
 
 // ───────────────────────── Telegram ─────────────────────────
-export function paginaTelegram(flash) {
+export function paginaTelegram(flash, sessoes = []) {
   const ok = telegramConfigurado();
   const comandos = [
     ["/hoje", "o resumo do dia (o mesmo das 9h)"],
@@ -300,7 +300,12 @@ export function paginaTelegram(flash) {
       <p class="desc">${ok ? `Chat ${esc(config.telegramChatId)}.${config.painelUrl ? ` Links apontam para ${esc(config.painelUrl)}.` : " Defina PAINEL_URL para as mensagens trazerem o link do painel."}` : "O painel lê TELEGRAM_TOKEN e TELEGRAM_CHAT_ID de services/worker/.env (o mesmo bot do worker)."}</p>
       <div class="acoes"><form class="inline" method="post" action="/telegram/resumo"><button${ok ? "" : " disabled"}>Mandar o resumo agora</button></form></div></div>
     <h2>Avisos automáticos</h2><div class="card"><ul class="lista">${avisos_.map(([a, b]) => `<li><b>${a}</b><span class="data">${b}</span></li>`).join("")}</ul></div>
-    <h2>Comandos do bot</h2><div class="card"><ul class="lista">${comandos.map(([a, b]) => `<li><code>${esc(a)}</code><span class="data">${b}</span></li>`).join("")}</ul></div>`,
+    <h2>Comandos do bot</h2><div class="card"><ul class="lista">${comandos.map(([a, b]) => `<li><code>${esc(a)}</code><span class="data">${b}</span></li>`).join("")}</ul></div>
+    <h2>Acesso ao painel</h2><div class="card"><p class="desc">Login com código no Telegram${process.env.PAINEL_SENHA ? " depois da senha" : ""}. Cada novo login avisa no Telegram.</p>
+      <div class="rolar"><table><thead><tr><th>Entrou em</th><th>Expira</th><th>IP</th><th>Navegador</th></tr></thead><tbody>
+      ${sessoes.map((x) => `<tr><td>${quando(`${x.criado_em.replace(" ", "T")}Z`)}</td><td>${quando(`${x.expira_em.replace(" ", "T")}Z`)}</td><td>${esc(x.ip)}</td><td class="data">${esc((x.agente ?? "").slice(0, 80))}</td></tr>`).join("") || `<tr><td colspan="4" class="vazio">Login desligado (PAINEL_AUTH=0).</td></tr>`}
+      </tbody></table></div>
+      <div class="acoes"><form class="inline" method="post" action="/sair-de-todos"><button class="perigo">Sair de todos os aparelhos</button></form></div></div>`,
     "/telegram",
   );
 }
