@@ -1,12 +1,12 @@
 {
-  "atualizadoEm": "2026-12-02T01:45:11.603Z",
+  "atualizadoEm": "2026-12-02T12:20:14.078Z",
   "comoUsar": "Gerado pelo cérebro na VPS. Para a semana que você vai produzir: se 'pauta' existir, ela é o tema da semana. Se for null, escolha pelo momento, priorizando a 'fila' (sugestões do Erick) e o 'temaDaRotacao'.",
   "semanas": [
     {
       "semana": "2026-w50",
       "segunda": "2026-12-07",
       "videoLongo": "2026-12-11",
-      "fichasNoRepositorio": false,
+      "fichasNoRepositorio": true,
       "pauta": {
         "id": 2,
         "titulo": "Top 10 da Série C 2026: o garimpo da Terceirona",
@@ -14,7 +14,7 @@
         "temaNome": "Garimpo das séries",
         "descricao": "Pauta pronta no projeto (semana 2). Nenê é curiosidade, não scout de contratação: usar como fora da curva ou trocar por Denilson.",
         "sugeridaPor": "Erick",
-        "status": "agendada"
+        "status": "em_producao"
       },
       "temaDaRotacao": "sub23",
       "temaDaRotacaoNome": "Sub-23 com potencial"
