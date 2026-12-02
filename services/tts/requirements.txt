@@ -1,4 +1,4 @@
-# torch/torchaudio (CPU) são instalados antes, no Dockerfile, pelo índice de CPU do PyTorch
+# torch/torchaudio (CPU) entram no mesmo pip install, no Dockerfile, pelo índice de CPU do PyTorch
 chatterbox-tts==0.1.7
 resemble-perth==1.0.1
 setuptools<81          # a marca d'água (perth) ainda usa pkg_resources
