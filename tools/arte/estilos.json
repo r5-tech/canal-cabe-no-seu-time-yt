@@ -1,0 +1,14 @@
+{
+  "poster-facetado": {
+    "descricao": "Retrato pôster vetorial em facetas, luz lateral forte, fundo de estilhaços nas cores do clube",
+    "prompt": "Transform this photo into a bold flat vector poster illustration. Faceted low-poly shading with 5 to 6 flat tones per area, strong side light from the left, crisp polygon edges, no gradients, no photographic texture. Keep the same person: same face shape, hairstyle, beard and skin tone. Upper body, facing the viewer. Plain football jersey in {cores_camisa} with no logos, no crest, no sponsor, no text. Dramatic background of diagonal shards and speed streaks in {cores_fundo}. No text, no watermark."
+  },
+  "ilustracao-flat": {
+    "descricao": "Ilustração editorial chapada, traço limpo, estilo figurinha",
+    "prompt": "Redraw this photo as a clean flat editorial illustration, sticker style: thick clean outlines, 3 to 4 flat tones, simplified shapes. Keep the same person: same face shape, hairstyle, beard and skin tone, with a lively expression. Upper body. Plain football jersey in {cores_camisa} with no logos, no crest, no sponsor, no text. Solid background in {cores_fundo} with a few bold diagonal shapes. No text, no watermark."
+  },
+  "pixel-art": {
+    "descricao": "Pixel art 16-bit de corpo inteiro, cabeça grande",
+    "prompt": "Turn this photo into 16-bit pixel art, full body, chibi proportions with a big head, visible square pixels, limited palette, dark outline. Keep the same person: same hairstyle, beard and skin tone. Plain football jersey in {cores_camisa} with no logos, no crest, no sponsor, no text. Plain solid {cores_fundo} background. No text, no watermark."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "slug": "nene",
+  "nome": "Nenê (Botafogo-PB)",
+  "pele": "#d9a07a",
+  "pele_sombra": "#b27752",
+  "pele_luz": "#ebb995",
+  "cabelo": "#24170f",
+  "cabelo_estilo": "ondulado",
+  "entradas": false,
+  "barba_estilo": "cheia",
+  "barba_cor": "#1f140d",
+  "uniforme": {
+    "listra1": "#f2f2f2",
+    "listra2": "#2b2b2b",
+    "calcao": "#2b2b2b",
+    "meiao": "#f2f2f2",
+    "chuteira": "#d32f2f",
+    "escudo": "#9e9e9e"
+  },
+  "nome_curto": "Nenê",
+  "clube": "Botafogo-PB",
+  "fundo": [
+    "#141414",
+    "#f2f2f2",
+    "#c62828"
+  ],
+  "rosto": "fino",
+  "sobrancelha": "grossa",
+  "grisalho_vet": []
+}
