@@ -433,6 +433,16 @@ export async function receberAudio(fileId, legenda, mime) {
   }
 }
 
+/** Textos prontos do painel (services/cerebro): /hoje, /views e /painel. */
+async function doPainel(caminho) {
+  try {
+    const j = await cerebro(caminho);
+    return j.texto ?? (j.url ? `🖥 Painel: ${j.url}` : "🖥 O painel roda na porta 8080 da VPS (pelo Tailscale). Defina PAINEL_URL no services/worker/.env para o link aparecer aqui.");
+  } catch (e) {
+    return `⚠️ Não consegui falar com o painel: ${esc(e.message)}`;
+  }
+}
+
 export async function comando(texto) {
   const [cmd, arg] = texto.split(/\s+/);
   switch (cmd) {
@@ -440,6 +450,12 @@ export async function comando(texto) {
       return sugerirPauta(texto.slice(cmd.length).trim());
     case "/agenda":
       return agendaTexto();
+    case "/hoje":
+      return doPainel("/api/hoje");
+    case "/views":
+      return doPainel("/api/views");
+    case "/painel":
+      return doPainel("/api/painel");
     case "/voz":
       return pedirVoz();
     case "/status":
@@ -490,6 +506,6 @@ export async function comando(texto) {
       return txt ? `<code>${esc(txt.slice(0, 3500))}</code>` : "sem erro registrado";
     }
     default:
-      return "Comandos: /pauta sua ideia · /agenda · /voz (trocar a voz do canal) · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
+      return "Comandos: /hoje · /views · /painel · /pauta sua ideia · /agenda · /voz (trocar a voz do canal) · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
   }
 }

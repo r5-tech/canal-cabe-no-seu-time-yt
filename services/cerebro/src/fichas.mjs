@@ -1,0 +1,52 @@
+import fs from "node:fs";
+import path from "node:path";
+import { config } from "./config.mjs";
+
+const RE_SEMANA = /^\d{4}-w\d{2}$/;
+
+/** Semanas com pasta em fichas/ (a "exemplo" fica de fora), da mais nova para a mais antiga. */
+export function semanasComFichas() {
+  if (!fs.existsSync(config.fichasDir)) return [];
+  return fs
+    .readdirSync(config.fichasDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && RE_SEMANA.test(d.name))
+    .map((d) => d.name)
+    .sort()
+    .reverse();
+}
+
+const palavras = (s) => String(s ?? "").trim().split(/\s+/).filter(Boolean).length;
+
+/** Lê uma ficha e devolve o JSON mais um resumo pronto para o painel. Erro de JSON vira { erro }. */
+export function lerFicha(arquivo) {
+  try {
+    const f = JSON.parse(fs.readFileSync(arquivo, "utf8"));
+    const narracao = (f.cenas ?? []).map((c) => c.narracao ?? "").join(" ");
+    return { ...f, arquivo, palavras: palavras(narracao) };
+  } catch (e) {
+    return { id: path.basename(arquivo, ".json"), arquivo, erro: e.message };
+  }
+}
+
+/** As fichas de uma semana, do #10 ao #1 (a ordem de publicação). */
+export function fichasDaSemana(semana) {
+  if (!RE_SEMANA.test(semana ?? "")) return [];
+  const dir = path.join(config.fichasDir, semana);
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((n) => n.endsWith(".json"))
+    .map((n) => lerFicha(path.join(dir, n)))
+    .sort((a, b) => (b.posicao ?? 0) - (a.posicao ?? 0));
+}
+
+/** Uma ficha pelo id ("2026-w50-07"). */
+export function ficha(id) {
+  const m = String(id ?? "").match(/^(\d{4}-w\d{2})-\d{2}$/);
+  if (!m) return null;
+  const arquivo = path.join(config.fichasDir, m[1], `${id}.json`);
+  return fs.existsSync(arquivo) ? lerFicha(arquivo) : null;
+}
+
+/** Faixa de palavras da narração que dá 60–65 s com a voz do canal. */
+export const META_PALAVRAS = [140, 150];

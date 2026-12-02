@@ -31,6 +31,30 @@ db.exec(`
   CREATE UNIQUE INDEX IF NOT EXISTS pautas_semana_ativa
     ON pautas(semana) WHERE semana IS NOT NULL AND status IN ('agendada','em_producao','publicada');
   CREATE TABLE IF NOT EXISTS kv (chave TEXT PRIMARY KEY, valor TEXT);
+
+  -- Views: uma linha por vídeo a cada coleta (STATS_HORAS), para ver o crescimento ao longo do tempo
+  CREATE TABLE IF NOT EXISTS videos (
+    video_id TEXT PRIMARY KEY,
+    tipo TEXT NOT NULL,            -- short | longo
+    ref TEXT NOT NULL,             -- id da ficha (2026-w50-07) ou semana do longo (2026-w50)
+    semana TEXT NOT NULL,
+    titulo TEXT,
+    publicado_em TEXT
+  );
+  CREATE TABLE IF NOT EXISTS stats_videos (
+    video_id TEXT NOT NULL,
+    coletado_em TEXT NOT NULL,
+    views INTEGER NOT NULL DEFAULT 0,
+    likes INTEGER NOT NULL DEFAULT 0,
+    comentarios INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (video_id, coletado_em)
+  );
+  CREATE TABLE IF NOT EXISTS stats_canal (
+    coletado_em TEXT PRIMARY KEY,
+    inscritos INTEGER,
+    views INTEGER,
+    videos INTEGER
+  );
 `);
 
 const limpar = (s, max) => String(s ?? "").trim().replace(/\s+/g, " ").slice(0, max);

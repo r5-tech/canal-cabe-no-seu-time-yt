@@ -37,7 +37,7 @@ services:
           cpus: "2"
           memory: 4g
 
-  # Cérebro: pautas em SQLite (data/cerebro.db) + front mínimo.
+  # Cérebro: o painel de gestão (Hoje, Agenda, Pautas, Produção, Views, Telegram) com pautas em SQLite (data/cerebro.db).
   # Exporta cerebro/agenda.json; o deploy/sincronizar-repo.sh faz commit e push.
   # A porta só abre no IP do Tailscale: CEREBRO_BIND=100.x.y.z no .env da raiz.
   cerebro:
@@ -45,6 +45,8 @@ services:
       context: .
       dockerfile: services/cerebro/Dockerfile
     restart: unless-stopped
+    # mesmo .env do worker: Telegram (avisos e resumo do dia), YouTube (views) e o calendário de publicação
+    env_file: services/worker/.env
     volumes:
       - ./fichas:/repo/fichas:ro   # fichas da semana commitadas = pauta em produção
       - ./cerebro:/repo/cerebro    # agenda.json e programacao-inicial.json

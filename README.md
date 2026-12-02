@@ -39,7 +39,7 @@ canal-cabe-no-seu-time-yt/
 ├─ identidade/                        # avatar, banner, marca d'água, destaques e textos do canal
 ├─ services/tts/                      # voz: Chatterbox (voz clonada) + Whisper; Kokoro de reserva
 ├─ services/worker/                   # fila, Telegram, YouTube
-├─ services/cerebro/                  # pautas em SQLite + front mínimo (porta 8080, só no Tailscale)
+├─ services/cerebro/                  # painel de gestão: agenda, pautas, produção, views, resumo no Telegram (porta 8080, só no Tailscale)
 └─ tools/
    ├─ validar-fichas.mjs              # valida as 10 fichas da semana antes do commit
    └─ gerar_sons.py                   # trilha scout-01 e efeitos (procedurais, sem direitos de terceiros)
@@ -196,11 +196,13 @@ O worker renova o token sozinho toda semana. Se a renovação falhar, ele avisa 
 Se o upload direto der erro no login do Instagram, a alternativa documentada pela Meta é o login do Facebook: conta do Instagram ligada a uma Página, token de Página e `IG_HOST=graph.facebook.com`.
 Limite da Meta: 100 posts via API por 24 h (o top 10 usa 10).
 
-Comandos no bot: `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/voz` (troca a voz do canal), `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/thumb 2026-w49-07` (ou a semana), `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
+Comandos no bot: `/hoje` (resumo do dia), `/views`, `/painel`, `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/voz` (troca a voz do canal), `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/thumb 2026-w49-07` (ou a semana), `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
 
-## Cérebro (pautas)
+## Painel e cérebro (pautas)
 
-O `services/cerebro` guarda as pautas num SQLite (`data/cerebro.db`) e mostra um front mínimo, feito para o celular: as próximas 10 semanas (com a pauta de cada uma ou o tema da rotação), o formulário para sugerir, a fila de sugestões e o histórico. Uma pauta anda sozinha: **sugerida → agendada → em produção** (quando as fichas da semana chegam no repositório) **→ publicada** (quando o worker publica os shorts da semana).
+O `services/cerebro` é o **painel de gestão** do canal, feito para o celular, com seis abas: **Hoje** (o que sai, o que espera aprovação, erros, semanas sem pauta), **Agenda** (calendário do mês com cada short e o longo), **Pautas**, **Produção** (as fichas de cada semana, o roteiro e o estado de cada short, sem abrir JSON), **Views** (YouTube) e **Telegram**. Ele também manda o resumo do dia no Telegram e responde, via worker, a `/hoje`, `/views` e `/painel`. Visão, configuração e próximos passos em [`docs/plataforma.md`](docs/plataforma.md).
+
+As pautas ficam num SQLite (`data/cerebro.db`): as próximas 10 semanas (com a pauta de cada uma ou o tema da rotação), o formulário para sugerir, a fila de sugestões e o histórico. Uma pauta anda sozinha: **sugerida → agendada → em produção** (quando as fichas da semana chegam no repositório) **→ publicada** (quando o worker publica os shorts da semana).
 
 A tarefa semanal do Claude roda na nuvem e só enxerga o repositório, então o cérebro exporta `cerebro/agenda.json` a cada mudança, e o `deploy/sincronizar-repo.sh` (cron de 10 em 10 min) faz commit e push dele. O pull continua pelo https público; o push vai por SSH com uma deploy key.
 
