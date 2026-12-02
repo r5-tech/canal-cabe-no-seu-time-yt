@@ -26,7 +26,7 @@ import * as yt from "./youtube.mjs";
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 
 /** Shorts aprovados (ou já agendados/publicados): a partir daí o longo pode ser montado. */
-const LIBERADOS = ["approved", "scheduled", "published"];
+const LIBERADOS = ["approved", "scheduled", "published", "so_longo"];
 /** Enquanto o longo está nesses estados, mudar uma ficha refaz o longo. */
 const REFAZIVEIS = ["draft", "rendered", "in_review", "rejected", "erro"];
 const PENDENTES_SHORT = ["draft", "audio_ok", "rendered"];

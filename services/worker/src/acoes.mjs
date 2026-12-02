@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { dentroDaJanela, formatarLocal, horarioDoShort, proximoHorario } from "./agenda.mjs";
+import { dentroDaJanela, diaDoShort, formatarLocal, horarioDoShort, proximoHorario } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
 import { kv, sh } from "./db.mjs";
-import { caminhoPronto, caminhoVideo, garantirThumb, gerarThumb, hashArquivo, lerFicha, limparArquivos, preparar, renderizar } from "./etapas.mjs";
+import { caminhoPronto, caminhoVideo, duracaoSegundos, executar, garantirThumb, gerarThumb, hashArquivo, lerFicha, limparArquivos, preparar, renderizar } from "./etapas.mjs";
 import * as tg from "./telegram.mjs";
 import * as ig from "./instagram.mjs";
 import * as yt from "./youtube.mjs";
@@ -101,10 +101,16 @@ async function talvezResumoDaSemana(semana) {
   }
   const linhas = todos.map((s) => {
     const fi = lerFicha(s.arquivo);
-    return `#${s.posicao} ${esc(fi.jogador.nome)} (${esc(fi.jogador.clube)}) · ${s.status === "in_review" ? "👀" : s.status}`;
+    const dia = diaDoShort({ ...s, publicarEm: fi.publicarEm });
+    const quando = dia ? `sai ${dia.slice(8, 10)}/${dia.slice(5, 7)}` : "só no longo";
+    return `#${s.posicao} ${esc(fi.jogador.nome)} (${esc(fi.jogador.clube)}) · ${quando} · ${s.status === "in_review" ? "👀" : s.status}`;
   });
+  const regra =
+    config.publicacao === "diaria"
+      ? "Aprovar agenda um short por dia, nas datas acima; quem está \"só no longo\" aparece só no vídeo de sexta."
+      : "Aprovar agenda todos na segunda, do #10 ao #1.";
   await tg.enviarMensagem(
-    `<b>Top 10 · ${esc(f.tema)}</b> (${semana})\n\n${linhas.join("\n")}\n\nAprovar agenda todos na segunda, do #10 ao #1.`,
+    `<b>Top 10 · ${esc(f.tema)}</b> (${semana})\n\n${linhas.join("\n")}\n\n${regra}`,
     { reply_markup: tg.botoesLote(semana, emRevisao.length) },
   );
   kv.set(`resumo:${semana}`, emRevisao.length);
@@ -159,7 +165,15 @@ export async function processarProximo({ forcar = false } = {}) {
 export async function aprovar(id, messageId) {
   const e = sh.get(id);
   if (!e || e.status !== "in_review") return `${id} não está em revisão (${e?.status ?? "inexistente"})`;
-  const publishAt = horarioDoShort(e, sh.publishAtsOcupados());
+  const { publicarEm } = lerFicha(e.arquivo);
+  const publishAt = horarioDoShort({ ...e, publicarEm }, sh.publishAtsOcupados());
+  if (!publishAt) {
+    // modo diário: #5, #4 e #3 não viram short publicado, aparecem só no vídeo longo
+    sh.atualizar(id, { status: "so_longo", publish_at: null, ig_status: null });
+    if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>#${e.posicao}</b> ${esc(id)} aprovado · só no vídeo longo`);
+    log(`[${id}] aprovado (só no longo)`);
+    return `✅ #${e.posicao} ${id} · só no longo`;
+  }
   sh.atualizar(id, { status: "approved", publish_at: publishAt, ...(config.instagram ? { ig_status: "pendente", ig_tentativas: 0, ig_erro: null } : {}) });
   const quando = formatarLocal(publishAt);
   if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>#${e.posicao}</b> ${esc(id)} aprovado · publica em ${quando}`);
@@ -315,7 +329,7 @@ export function statusTexto() {
     `<b>Fila</b>${pausado() ? " (⏸ pausada)" : ""}`,
     `📝 na fila: ${PENDENTES.reduce((a, s) => a + n(s), 0)}`,
     `👀 em revisão: ${n("in_review")}`,
-    `✅ aprovados: ${n("approved")} · 📅 agendados: ${n("scheduled")} · 📺 publicados: ${n("published")}`,
+    `✅ aprovados: ${n("approved")} · 📅 agendados: ${n("scheduled")} · 📺 publicados: ${n("published")} · 🎞 só no longo: ${n("so_longo")}`,
     `🔁 para refazer: ${n("rejected")} · ⚠️ erro: ${n("erro")}`,
     config.instagram
       ? `📸 Instagram: ${sh.todos().filter((e) => e.ig_status === "pendente").length} na fila · ${sh.todos().filter((e) => e.ig_status === "publicado").length} publicados · ${sh.todos().filter((e) => e.ig_status === "erro").length} com erro`
@@ -361,6 +375,64 @@ async function agendaTexto() {
   }
 }
 
+/**
+ * Voz do canal: /voz deixa o bot esperando um áudio por 15 min (ou mande o áudio com a legenda /voz).
+ * O áudio vira data/vozes/narrador.wav, que o serviço de voz lê a cada síntese: não precisa reiniciar.
+ * A gravação anterior fica como narrador.wav.bak (fora do *.wav, para não entrar na assinatura da voz).
+ */
+const ESPERA_VOZ_MS = 15 * 60_000;
+const VOZ_MIN_S = 10;
+const VOZ_MAX_S = 60;
+
+function pedirVoz() {
+  kv.set("esperando_voz", Date.now());
+  return [
+    "🎙 <b>Mande agora a gravação da voz do canal</b> (mensagem de voz ou arquivo), nos próximos 15 min.",
+    "",
+    "• 15 a 30 s falando no ritmo do canal, com variação de tom e pelo menos uma pergunta (\"…cabe no seu time?\")",
+    "• lugar silencioso, sem música e sem eco, celular a ~20 cm da boca",
+    "• vale a mensagem de voz do próprio Telegram (segure o microfone)",
+  ].join("\n");
+}
+
+export async function receberAudio(fileId, legenda, mime) {
+  const esperando = Date.now() - Number(kv.get("esperando_voz", 0)) < ESPERA_VOZ_MS;
+  if (!esperando && !legenda.startsWith("/voz")) return null; // áudio solto: ignora
+  if (mime && !/^(audio|video)\//.test(mime) && !/ogg|wav|mpeg|mp4|m4a|aac|opus|flac|webm/.test(mime))
+    return `⚠️ Esse arquivo não parece áudio (${esc(mime)}). Mande uma mensagem de voz ou um .wav/.m4a/.mp3.`;
+  kv.set("esperando_voz", 0);
+  const dir = path.join(config.dataDir, "vozes");
+  const bruto = path.join(config.dataDir, "tmp", `voz-${Date.now()}`);
+  const novo = path.join(dir, "narrador.novo.tmp");
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    await tg.baixarArquivo(fileId, bruto);
+    // mono, 24 kHz, PCM: o formato que o serviço de voz espera; a limpeza de ruído e volume é feita lá
+    await executar("ffmpeg", ["-loglevel", "error", "-y", "-i", bruto, "-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le", "-f", "wav", novo]);
+    const dur = await duracaoSegundos(novo);
+    if (!(dur >= VOZ_MIN_S && dur <= VOZ_MAX_S)) {
+      fs.rmSync(novo, { force: true });
+      return `⚠️ A gravação tem ${dur.toFixed(1)} s; precisa ter de ${VOZ_MIN_S} a ${VOZ_MAX_S} s (o ideal é 15 a 30). Mande /voz e grave de novo.`;
+    }
+    const atual = path.join(dir, "narrador.wav");
+    if (fs.existsSync(atual)) fs.copyFileSync(atual, path.join(dir, "narrador.wav.bak"));
+    fs.renameSync(novo, atual);
+    log(`voz do canal trocada (${dur.toFixed(1)} s)`);
+    return [
+      `✅ <b>Voz do canal atualizada</b> (${dur.toFixed(1)} s).`,
+      "Os próximos shorts já saem com ela; os áudios em cache são refeitos no próximo preparo.",
+      "A anterior ficou guardada como narrador.wav.bak.",
+      "",
+      "Se o .env da raiz na VPS tiver <code>TTS_MOTOR=kokoro</code>, tire essa linha e rode <code>docker compose up -d tts</code> para a voz clonada (Chatterbox) entrar.",
+    ].join("\n");
+  } catch (e) {
+    fs.rmSync(novo, { force: true });
+    return `⚠️ Não consegui salvar a voz: <code>${esc(e.message.slice(0, 500))}</code>`;
+  } finally {
+    fs.rmSync(bruto, { force: true });
+  }
+}
+
 export async function comando(texto) {
   const [cmd, arg] = texto.split(/\s+/);
   switch (cmd) {
@@ -368,6 +440,8 @@ export async function comando(texto) {
       return sugerirPauta(texto.slice(cmd.length).trim());
     case "/agenda":
       return agendaTexto();
+    case "/voz":
+      return pedirVoz();
     case "/status":
     case "/start":
       return statusTexto();
@@ -375,7 +449,7 @@ export async function comando(texto) {
       return (
         sh
           .todos()
-          .filter((e) => e.status !== "published")
+          .filter((e) => !["published", "so_longo"].includes(e.status))
           .map((e) => `#${e.posicao} ${e.id}: ${e.status}${e.erro ? " ⚠️" : ""}`)
           .join("\n") || "fila vazia"
       );
@@ -416,6 +490,6 @@ export async function comando(texto) {
       return txt ? `<code>${esc(txt.slice(0, 3500))}</code>` : "sem erro registrado";
     }
     default:
-      return "Comandos: /pauta sua ideia · /agenda · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
+      return "Comandos: /pauta sua ideia · /agenda · /voz (trocar a voz do canal) · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
   }
 }

@@ -1,6 +1,6 @@
 import { config, log } from "./config.mjs";
 import { kv } from "./db.mjs";
-import { aprovar, aprovarSemana, comando, marcarPublicados, processarProximo, publicarAprovados, publicarInstagram, rejeitar, sincronizar } from "./acoes.mjs";
+import { aprovar, aprovarSemana, comando, marcarPublicados, processarProximo, publicarAprovados, publicarInstagram, receberAudio, rejeitar, sincronizar } from "./acoes.mjs";
 import { aprovarLongo, marcarLongosPublicados, processarLongo, publicarLongos, rejeitarLongo, sincronizarLongos } from "./longo.mjs";
 import * as tg from "./telegram.mjs";
 
@@ -35,7 +35,7 @@ async function ciclo() {
 }
 
 log(
-  `worker iniciado · horários ${config.horarios.join(", ")} · janela ${config.janelaRender}${config.instagram ? " · + Instagram" : ""}${config.longo ? ` · longo dia ${config.longoDia} às ${config.longoHorario}` : ""}${config.dryRun ? " · DRY_RUN" : ""}`,
+  `worker iniciado · ${config.publicacao === "diaria" ? `1 short por dia às ${config.horarioDiario}` : `horários ${config.horarios.join(", ")}`} · janela ${config.janelaRender}${config.instagram ? " · + Instagram" : ""}${config.longo ? ` · longo dia ${config.longoDia} às ${config.longoHorario}` : ""}${config.dryRun ? " · DRY_RUN" : ""}`,
 );
 
 tg.escutar({
@@ -43,6 +43,10 @@ tg.escutar({
     const r = await comando(texto);
     await tg.enviarMensagem(r);
     if (texto.startsWith("/render")) ciclo();
+  },
+  aoAudio: async (fileId, legenda, mime) => {
+    const r = await receberAudio(fileId, legenda, mime);
+    if (r) await tg.enviarMensagem(r);
   },
   aoBotao: async (acao, id, messageId) => {
     if (acao === "lok" || acao === "lno") {

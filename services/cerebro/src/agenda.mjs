@@ -17,7 +17,7 @@ function semanaPublicada(semana) {
   try {
     wdb = new DatabaseSync(config.workerDbPath, { readOnly: true });
     const r = wdb
-      .prepare("SELECT COUNT(*) AS total, SUM(status = 'published') AS pub FROM shorts WHERE semana = ?")
+      .prepare("SELECT COUNT(*) AS total, SUM(status IN ('published', 'so_longo')) AS pub FROM shorts WHERE semana = ?")
       .get(semana);
     return r.total > 0 && r.pub === r.total;
   } catch (e) {

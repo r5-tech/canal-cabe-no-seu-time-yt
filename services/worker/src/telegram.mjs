@@ -104,11 +104,22 @@ export async function editarMensagem(messageId, html) {
   }
 }
 
+/** Baixa um arquivo mandado ao bot (áudio, documento) para `destino`. Limite da API de bots: 20 MB. */
+export async function baixarArquivo(fileId, destino) {
+  const f = await chamar("getFile", { file_id: fileId });
+  const r = await fetch(`https://api.telegram.org/file/bot${config.telegramToken}/${f.file_path}`);
+  if (!r.ok) throw new Error(`download do Telegram falhou (${r.status})`);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.writeFileSync(destino, Buffer.from(await r.arrayBuffer()));
+  return destino;
+}
+
 /**
- * Long polling. Chama `aoComando(texto)` e `aoBotao(acao, id)` apenas para mensagens do chat autorizado.
+ * Long polling. Chama `aoComando(texto)`, `aoBotao(acao, id)` e `aoAudio(fileId, legenda, mime)`
+ * apenas para mensagens do chat autorizado.
  * Fica em loop para sempre.
  */
-export async function escutar({ aoComando, aoBotao }) {
+export async function escutar({ aoComando, aoBotao, aoAudio }) {
   if (config.dryRun || !config.telegramToken) {
     log("[telegram] polling desligado (DRY_RUN ou sem token)");
     return;
@@ -137,6 +148,11 @@ export async function escutar({ aoComando, aoBotao }) {
           await aoBotao(acao, id, u.callback_query.message.message_id);
         } else if (u.message?.text) {
           await aoComando(u.message.text.trim());
+        } else if (aoAudio && (u.message?.voice || u.message?.audio || u.message?.document)) {
+          // mensagem de voz, arquivo de áudio ou documento (ex.: .wav mandado como arquivo)
+          const m = u.message;
+          const arq = m.voice ?? m.audio ?? m.document;
+          await aoAudio(arq.file_id, (m.caption ?? "").trim(), arq.mime_type ?? "");
         }
       }
     } catch (e) {

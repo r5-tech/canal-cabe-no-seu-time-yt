@@ -77,7 +77,7 @@ export async function renderizarLongo(semana) {
   return out;
 }
 
-const executar = (cmd, args) =>
+export const executar = (cmd, args) =>
   new Promise((resolve, reject) => {
     const p = spawn(cmd, args, { stdio: ["ignore", "pipe", "pipe"] });
     let saida = "";

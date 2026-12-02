@@ -2,6 +2,12 @@ import { config } from "./config.mjs";
 
 const doisDig = (n) => String(n).padStart(2, "0");
 
+const somarDias = (ymd, n) => {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
 /** Data local (YYYY-MM-DD) no fuso configurado. */
 const dataLocal = (d) => {
   const [sinal, hh, mm] = config.fusoOffset.match(/([+-])(\d\d):(\d\d)/).slice(1);
@@ -32,17 +38,22 @@ export function semanaIso(d = new Date()) {
   return `${ano}-w${doisDig(sem)}`;
 }
 
+/** Horários em que cabe short: um por dia no modo diário, os da segunda no modo antigo. */
+const horariosDoDia = () => (config.publicacao === "diaria" ? [config.horarioDiario] : config.horarios);
+
 /**
  * Próximo horário livre (ISO UTC) a partir de agora + antecedência mínima,
- * em qualquer dia, nos horários configurados. Usado quando a segunda já passou.
+ * em qualquer dia, nos horários configurados. Usado quando o dia previsto já passou.
  */
-export function proximoHorario(ocupados, agora = new Date()) {
+export function proximoHorario(ocupados, agora = new Date(), aPartirDe = null) {
   const ocupadosMs = new Set(ocupados.map((s) => new Date(s).getTime()));
   const minimo = agora.getTime() + config.antecedenciaMinHoras * 3_600_000;
-  const dia = new Date(`${dataLocal(agora)}T12:00:00${config.fusoOffset}`);
+  // aPartirDe (YYYY-MM-DD): não adianta o short para antes do dia previsto dele
+  const inicio = aPartirDe && aPartirDe > dataLocal(agora) ? aPartirDe : dataLocal(agora);
+  const dia = new Date(`${inicio}T12:00:00${config.fusoOffset}`);
   for (let i = 0; i < 400; i++) {
     const d = dataLocal(new Date(dia.getTime() + i * 86_400_000));
-    for (const h of config.horarios) {
+    for (const h of horariosDoDia()) {
       const t = new Date(`${d}T${h}:00${config.fusoOffset}`).getTime();
       if (t >= minimo && !ocupadosMs.has(t)) return new Date(t).toISOString();
     }
@@ -51,16 +62,40 @@ export function proximoHorario(ocupados, agora = new Date()) {
 }
 
 /**
- * Horário do short na segunda-feira de lançamento: o #10 no primeiro horário, o #1 no último.
- * Se esse horário já passou (aprovação atrasada) ou está ocupado, cai no próximo horário livre.
+ * Modo diário: dia de cada posição, contado a partir da segunda (0 = segunda … 6 = domingo).
+ * Seg #10, Ter #9, Qua #8, Qui #7, Sex #6 (dia do longo), Sáb #1, Dom #2.
+ * #5, #4 e #3 não estão aqui: saem só no vídeo longo.
  */
-export function horarioDoShort({ semana, posicao }, ocupados, agora = new Date()) {
-  const n = config.horarios.length;
-  const idx = Math.max(0, Math.min(n - 1, n - posicao));
-  const t = new Date(`${segundaDaSemana(semana)}T${config.horarios[idx]}:00${config.fusoOffset}`);
+export const DIA_DA_POSICAO = { 10: 0, 9: 1, 8: 2, 7: 3, 6: 4, 1: 5, 2: 6 };
+
+/** Data (YYYY-MM-DD) prevista para o short, ou null se ele sai só no longo. */
+export function diaDoShort({ semana, posicao, publicarEm }) {
+  if (publicarEm) return publicarEm;
+  if (config.publicacao !== "diaria") return segundaDaSemana(semana);
+  const off = DIA_DA_POSICAO[posicao];
+  return off === undefined ? null : somarDias(segundaDaSemana(semana), off);
+}
+
+/**
+ * Horário (ISO UTC) do short, ou null se ele sai só no longo.
+ * - `publicarEm` na ficha (YYYY-MM-DD) manda: serve para semanas fora do padrão.
+ * - Modo diário (padrão): um short por dia no HORARIO_DIARIO, no dia de DIA_DA_POSICAO.
+ * - Modo "segunda": os 10 na segunda, o #10 no primeiro horário e o #1 no último.
+ * Se o horário já passou (aprovação atrasada) ou está ocupado, cai no próximo horário livre.
+ */
+export function horarioDoShort({ semana, posicao, publicarEm }, ocupados, agora = new Date()) {
+  const dia = diaDoShort({ semana, posicao, publicarEm });
+  if (!dia) return null;
+  let hora;
+  if (publicarEm || config.publicacao === "diaria") hora = config.horarioDiario;
+  else {
+    const n = config.horarios.length;
+    hora = config.horarios[Math.max(0, Math.min(n - 1, n - posicao))];
+  }
+  const t = new Date(`${dia}T${hora}:00${config.fusoOffset}`);
   const livre = !ocupados.some((o) => new Date(o).getTime() === t.getTime());
   if (livre && t.getTime() >= agora.getTime() + config.antecedenciaMinHoras * 3_600_000) return t.toISOString();
-  return proximoHorario(ocupados, agora);
+  return proximoHorario(ocupados, agora, dia);
 }
 
 export const formatarLocal = (iso) =>
@@ -74,11 +109,6 @@ export function dentroDaJanela(agora = new Date()) {
   return ini <= fim ? hora >= ini && hora < fim : hora >= ini || hora < fim;
 }
 
-const somarDias = (ymd, n) => {
-  const d = new Date(`${ymd}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
 const feriado = (ymd) => config.feriados.includes(ymd.slice(5));
 
 /** Dia (YYYY-MM-DD) do vídeo longo da semana: o dia configurado ou, se for feriado, a véspera. */

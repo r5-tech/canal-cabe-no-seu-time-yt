@@ -1,6 +1,12 @@
 # Cabe No Seu Time — pipeline de shorts de scout
 
-Toda segunda, um **top 10**: dez shorts de 60–65 s, do #10 ao #1, cada um analisando um jogador com números e fechando com "cabe no seu time?". Na sexta, o **vídeo longo** da semana: os mesmos dez num compilado horizontal de ~10 min, sem pesquisa nem dado extra. Mesmo esqueleto da Novelinha (`r5-tech/daniel-gamer-yt`): voz clonada (Chatterbox, open source), Remotion, worker com aprovação no Telegram e agendamento no YouTube.
+Um **short por dia** (60–65 s, um jogador com números, fechando com "cabe no seu time?") e, toda sexta, o **vídeo longo** com o top 10 completo: os dez num compilado horizontal de ~10 min, sem pesquisa nem dado extra.
+
+| Seg | Ter | Qua | Qui | Sex | Sáb | Dom |
+|---|---|---|---|---|---|---|
+| #10 | #9 | #8 | #7 | #6 + **longo** (18:00) | #1 | #2 |
+
+O #5, o #4 e o #3 não saem como short: aparecem só no longo. Shorts às 19:00 (`HORARIO_DIARIO`). Mesmo esqueleto da Novelinha (`r5-tech/daniel-gamer-yt`): voz clonada (Chatterbox, open source), Remotion, worker com aprovação no Telegram e agendamento no YouTube.
 
 ```
 sempre    você sugere e agenda pautas no cérebro (front no celular, ou /pauta no Telegram); a VPS publica cerebro/agenda.json
@@ -9,8 +15,8 @@ sábado    cérebro de scout (tarefa agendada no Claude) lê a agenda, pesquisa 
 madrugada worker gera voz + vídeo dos 10, um por vez, e manda cada um pro Telegram
 domingo   você aprova (um a um ou "✅ Aprovar os 10 da semana")
           aprovados os 10, o worker monta o vídeo longo e manda a prévia; você aprova
-segunda   o YouTube publica sozinho: #10 às 08:00 … #1 às 21:30, todos na playlist da semana
-          com INSTAGRAM=1, o worker publica cada um também como Reel, no mesmo horário
+seg→dom   o YouTube publica um short por dia às 19:00 (#10 na segunda … #6 na sexta, #1 no sábado, #2 no domingo)
+          #5, #4 e #3 ficam só no longo; com INSTAGRAM=1, cada short sai também como Reel, no mesmo horário
 sexta     o YouTube publica o vídeo longo às 18:00, com capítulos e o link de cada short
 ```
 
@@ -116,6 +122,10 @@ Siglas (CRB → "cê érre bê"), algarismos e os nomes de `services/tts/pronunc
 
 ### Gravação de referência (uma vez)
 A voz sai de uma gravação sua em `data/vozes/narrador.wav` na VPS. **Nunca coloque essa gravação no repositório** (ele é público: qualquer um clonaria a voz).
+
+**Pelo Telegram (mais fácil):** mande `/voz` para o bot e, em até 15 min, grave uma mensagem de voz (ou mande um arquivo de áudio). O worker converte e salva em `data/vozes/narrador.wav`; a anterior fica em `narrador.wav.bak`. O serviço de voz lê a gravação a cada síntese, então não precisa reiniciar. Se o `.env` da raiz estiver com `TTS_MOTOR=kokoro`, tire a linha e rode `docker compose up -d tts`.
+
+**Pelo terminal:** `scp gravacao.m4a root@VPS:/tmp/` e, na VPS, `ffmpeg -i /tmp/gravacao.m4a -ac 1 -ar 24000 /opt/canal-cabe-no-seu-time-yt/data/vozes/narrador.wav`.
 - 15 a 30 s falando no ritmo do canal, com variação de tom, ênfase e pelo menos uma pergunta ("…cabe no seu time?").
 - Sem música e sem eco; celular a ~20 cm da boca. O serviço limpa ruído e ajusta o volume sozinho.
 - WAV (ou converta: `ffmpeg -i gravacao.m4a data/vozes/narrador.wav`). Trocou o arquivo? `docker compose restart tts`: os áudios em cache são refeitos no próximo preparo.
@@ -144,7 +154,9 @@ Telegram e YouTube se configuram igual à Novelinha (veja o README de lá). Dife
 
 | Variável (`services/worker/.env`) | Padrão | O que faz |
 |---|---|---|
-| `HORARIOS_PUBLICACAO` | `08:00,09:30,…,21:30` | Os 10 horários da segunda: o #10 no primeiro, o #1 no último |
+| `PUBLICACAO` | `diaria` | `diaria`: um short por dia (tabela do topo). `segunda`: o modo antigo, os 10 na segunda |
+| `HORARIO_DIARIO` | `19:00` | Horário do short do dia (e de fichas com `publicarEm`) |
+| `HORARIOS_PUBLICACAO` | `08:00,09:30,…,21:30` | Só no modo `segunda`: os 10 horários, o #10 no primeiro, o #1 no último |
 | `JANELA_RENDER` | `01-07` | Horas em que o worker pode renderizar (`sempre` desliga) |
 | `MAX_EM_REVISAO` | `12` | Pausa o render se houver esse tanto esperando aprovação |
 | `PLAYLIST_SEMANAL` | `1` | Cria a playlist pública da semana e põe os 10 nela |
@@ -154,7 +166,7 @@ Telegram e YouTube se configuram igual à Novelinha (veja o README de lá). Dife
 | `FERIADOS` | `12-25,01-01` | Datas (MM-DD) em que o longo não sai: vai para a véspera |
 | `DRY_RUN` | `0` | `1` simula Telegram, YouTube e Instagram |
 
-Se a aprovação atrasar e a segunda já tiver passado, cada short cai no próximo horário livre da lista.
+Se a aprovação atrasar e o dia do short já tiver passado, ele cai no próximo dia livre (nunca antes do dia previsto). Uma ficha com `"publicarEm": "2026-12-02"` sai nesse dia, no `HORARIO_DIARIO`: serve para semanas fora do padrão, como a transição da Série C (2026-w50), que sai de 02 a 11/12.
 
 ### Vídeo longo
 
@@ -184,7 +196,7 @@ O worker renova o token sozinho toda semana. Se a renovação falhar, ele avisa 
 Se o upload direto der erro no login do Instagram, a alternativa documentada pela Meta é o login do Facebook: conta do Instagram ligada a uma Página, token de Página e `IG_HOST=graph.facebook.com`.
 Limite da Meta: 100 posts via API por 24 h (o top 10 usa 10).
 
-Comandos no bot: `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/thumb 2026-w49-07` (ou a semana), `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
+Comandos no bot: `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/voz` (troca a voz do canal), `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/thumb 2026-w49-07` (ou a semana), `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
 
 ## Cérebro (pautas)
 

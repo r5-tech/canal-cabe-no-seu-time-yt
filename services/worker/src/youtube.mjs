@@ -42,7 +42,7 @@ export function metadados(f) {
       "Fontes dos números:",
       ...f.fontes.map((x) => `• ${x.titulo}: ${x.url}`),
       "",
-      `${config.canalNome}: scout de futebol fora do óbvio. Todo segunda tem top 10 novo.`,
+      `${config.canalNome}: scout de futebol fora do óbvio. Short novo todo dia e o top 10 completo toda sexta.`,
       "",
       ["#shorts", "#scout", "#futebol", "#mercadodabola", hashtag(j.nome)].join(" "),
     ].join("\n");
@@ -114,7 +114,7 @@ export function metadadosLongo(fichas, capitulos, shorts = []) {
     ...(capitulos?.length ? ["Capítulos", ...capitulos.map((c) => `${mmss(c.seg)} ${c.titulo}`), ""] : []),
     ...(links.length ? ["Os shorts da semana", ...links, ""] : []),
   ];
-  const fim = ["", `${config.canalNome}: scout de futebol fora do óbvio. Toda segunda tem top 10 novo nos Shorts.`, "", "#scout #futebol #mercadodabola #top10"];
+  const fim = ["", `${config.canalNome}: scout de futebol fora do óbvio. Short novo todo dia e o top 10 completo toda sexta.`, "", "#scout #futebol #mercadodabola #top10"];
   // as fontes entram inteiras enquanto couberem nos 5.000 caracteres da descrição
   const LIMITE = 4900;
   let corpo = [...inicio, "Fontes dos números"];

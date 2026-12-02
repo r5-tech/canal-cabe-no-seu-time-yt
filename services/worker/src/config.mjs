@@ -25,7 +25,14 @@ export const config = {
   ytClientSecret: env.YT_CLIENT_SECRET ?? "",
   ytRefreshToken: env.YT_REFRESH_TOKEN ?? "",
 
-  /** Horários da segunda-feira de lançamento, em ordem: o #10 usa o primeiro, o #1 o último. */
+  /**
+   * "diaria" (padrão): um short por dia (Seg #10 … Sex #6, Sáb #1, Dom #2; #5–#3 só no longo).
+   * "segunda": os 10 na segunda, nos HORARIOS_PUBLICACAO.
+   */
+  publicacao: env.PUBLICACAO === "segunda" ? "segunda" : "diaria",
+  /** horário (Brasília) do short do dia no modo diário */
+  horarioDiario: env.HORARIO_DIARIO ?? "19:00",
+  /** Modo "segunda": horários da segunda-feira, em ordem: o #10 usa o primeiro, o #1 o último. */
   horarios: (env.HORARIOS_PUBLICACAO ?? HORARIOS_PADRAO).split(",").map((s) => s.trim()).filter(Boolean).sort(),
   fusoOffset: env.FUSO_OFFSET ?? "-03:00", // Brasília (sem horário de verão desde 2019)
   janelaRender: env.JANELA_RENDER ?? "01-07",

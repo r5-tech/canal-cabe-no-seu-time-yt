@@ -118,6 +118,11 @@ export const fichaSchema = z
     posicao: z.number().int().min(1).max(10),
     /** título da série da semana, ex.: "Barganhas de fim de contrato" */
     tema: z.string().max(40),
+    /**
+     * Opcional: data (YYYY-MM-DD) em que o short sai, no HORARIO_DIARIO. Sem ela, o worker usa a regra
+     * da semana (Seg #10 … Sex #6, Sáb #1, Dom #2; #5–#3 só no longo). Serve para semanas fora do padrão.
+     */
+    publicarEm: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     /** cor da série nos shorts e nas capas deles; a mesma nas dez fichas da semana */
     cor: z.enum(CORES_SERIE).optional(),
     jogador: z.object({
