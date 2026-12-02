@@ -1,10 +1,11 @@
 FROM python:3.11-slim
 RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 ffmpeg curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-# PyTorch só de CPU (a VPS não tem GPU): ~10x menor que o pacote padrão
-RUN pip install --no-cache-dir torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# PyTorch só de CPU (a VPS não tem GPU), no mesmo passo das outras dependências:
+# instalado à parte, o pip trocava pela versão com CUDA (+4 GB) ao resolver o chatterbox-tts
+RUN pip install --no-cache-dir -r requirements.txt torch==2.6.0+cpu torchaudio==2.6.0+cpu \
+    --extra-index-url https://download.pytorch.org/whl/cpu
 # Kokoro (motor reserva): o pacote pede numpy 2, o Chatterbox fixa numpy 1.26, e o Kokoro funciona com ele
 RUN pip install --no-cache-dir --no-deps kokoro-onnx==0.6.1 && \
     pip install --no-cache-dir espeakng-loader==0.2.4 onnxruntime==1.32.0 phonemizer==3.6.0
