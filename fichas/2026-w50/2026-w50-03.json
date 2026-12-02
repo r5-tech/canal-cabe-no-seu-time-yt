@@ -1,0 +1,88 @@
+{
+  "id": "2026-w50-03",
+  "semana": "2026-w50",
+  "posicao": 3,
+  "publicarEm": "2026-12-09",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Marcinho",
+    "clube": "Paysandu",
+    "posicao": "Meia"
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "14",
+      "rotulo": "ASSISTÊNCIAS EM 2026",
+      "sub": "EM 43 JOGOS",
+      "alerta": "NOS DOIS TIMES IDEAIS DA C",
+      "narracao": "Quatorze assistências na temporada… e nos dois times ideais da Série C. Esse é o Marcinho, camisa dez e capitão do Paysandu. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 7,
+      "rotulo": "ASSISTÊNCIAS NA C",
+      "sub": "3 delas no quadrangular final",
+      "narracao": "Só na Série C, foram sete passes para gol, três deles no quadrangular do acesso, justamente quando o jogo apertou e o Paysandu ainda brigava pela vaga na Série B."
+    },
+    {
+      "tipo": "numero",
+      "valor": 2.9,
+      "decimais": 1,
+      "rotulo": "PASSES DECISIVOS/JOGO",
+      "sub": "e 79% de acerto nos passes",
+      "narracao": "E criou dois vírgula nove chances por jogo, com setenta e nove por cento de acerto nos passes."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "DUAS SELEÇÕES DA SÉRIE C",
+      "grande": "2X",
+      "linha": "SOFASCORE E SPORTYNET/CBF",
+      "nota": "melhor meia do campeonato",
+      "narracao": "Entrou na seleção pelas notas do Sofascore e também no prêmio da SportyNet com a CBF, que o apontou como o melhor meia do campeonato."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "1 gol na Série C",
+        "Paysandu sem acesso"
+      ],
+      "narracao": "O ponto fraco: fez um gol só na Série C. E, mesmo com ele em campo, o Paysandu ficou sem o acesso."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO ATÉ DEZ/2028",
+      "preco": "2028",
+      "tag": "Renovou em outubro",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Renovou até dezembro de dois mil e vinte e oito. Pra tirar do Paysandu, vai custar. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "A Tarde — seleção da Série C 2026 (notas do Sofascore)",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    },
+    {
+      "titulo": "DOL — seleção da Série C 2026 da SportyNet/CBF e Bianconi craque do campeonato",
+      "url": "https://dol.com.br/_/966573"
+    },
+    {
+      "titulo": "O Liberal — Marcinho na seleção da Série C: 43 jogos, 7 gols e 14 assistências",
+      "url": "https://www.oliberal.com/esportes/paysandu/jogador-do-paysandu-e-escolhido-para-a-selec-o-da-serie-c-de-2026-confira-1.1187139"
+    },
+    {
+      "titulo": "DOL — Marcinho: 2,9 passes decisivos por jogo e 79% de acerto",
+      "url": "https://dol.com.br/_/968581"
+    }
+  ],
+  "capa": {
+    "grande": "14 ASSIST.",
+    "linha": "MELHOR MEIA DA SÉRIE C"
+  }
+}

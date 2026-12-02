@@ -30,6 +30,9 @@ PRONUNCIA: dict[str, str] = {
     "Premier League": "Prêmier Lígue",
     "Joinville": "Joinvíli",
     "Sofascore": "Sófaskór",
+    "SportyNet": "Spórtinet",
+    "Bianconi": "Biancôni",
+    "Negueba": "Neguéba",
 }
 _RE_PRONUNCIA = re.compile(r"\b(" + "|".join(map(re.escape, sorted(PRONUNCIA, key=len, reverse=True))) + r")\b")
 

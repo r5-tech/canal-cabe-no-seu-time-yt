@@ -1,0 +1,104 @@
+{
+  "id": "2026-w50-05",
+  "semana": "2026-w50",
+  "posicao": 5,
+  "publicarEm": "2026-12-07",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Edison Negueba",
+    "clube": "Maringá",
+    "posicao": "Ponta",
+    "idade": 26
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "5",
+      "rotulo": "ASSISTÊNCIAS NA SÉRIE C",
+      "sub": "LÍDER DO TIME CAMPEÃO",
+      "alerta": "JÁ JOGOU A SÉRIE A",
+      "narracao": "Cinco assistências… o garçom do campeão da Série C. Esse é o Edison Negueba, ponta do Maringá. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2025",
+          "linha1": "Seleção do Paranaense"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Emprestado ao Juventude",
+          "linha2": "para jogar a Série A"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Campeão da Série C",
+          "linha2": "e acesso com o Maringá",
+          "destaque": true
+        }
+      ],
+      "narracao": "Em dois mil e vinte e cinco, entrou na seleção do Paranaense e foi emprestado ao Juventude para jogar a Série A. Voltou ao Maringá e, em dois mil e vinte e seis, foi campeão da Série C."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "PRÊMIO SPORTYNET / CBF",
+      "grande": "SELEÇÃO",
+      "linha": "ATACANTE DO TIME IDEAL",
+      "nota": "ao lado de Nenê e Bianconi",
+      "narracao": "No prêmio da SportyNet com a CBF, entrou no ataque da seleção do campeonato, ao lado de Nenê e de Bianconi."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NA FINAL, EM ARARAQUARA",
+      "grande": "ESCANTEIO",
+      "linha": "QUE VIROU O 1º GOL DO TÍTULO",
+      "nota": "aos 3 minutos",
+      "narracao": "E no jogo do título, aos três minutos, foi dele o escanteio que virou o primeiro gol do Maringá."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Poucos gols",
+        "Mais garçom que artilheiro"
+      ],
+      "narracao": "O ponto fraco: não aparece entre os artilheiros do time. Na campanha, foi muito mais garçom do que finalizador."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "MARINGÁ NA SÉRIE B",
+      "preco": "26 ANOS",
+      "tag": "Ponta com Série A",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Agora o Maringá vai disputar a Série B pela primeira vez. Ponta de vinte e seis anos, no auge da idade, com Série A no currículo… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "DOL — seleção da Série C 2026 da SportyNet/CBF e Bianconi craque do campeonato",
+      "url": "https://dol.com.br/_/966573"
+    },
+    {
+      "titulo": "Bem Paraná — Maringá vai em busca do título (Negueba lidera as assistências, com cinco)",
+      "url": "https://www.bemparana.com.br/esportes/clube-paranaense-vai-em-busca-de-titulo-brasileiro-neste-sabado/"
+    },
+    {
+      "titulo": "Bem Paraná — Maringá reformula elenco; Negueba, seleção do Paranaense 2025 e empréstimo ao Juventude",
+      "url": "https://www.bemparana.com.br/esportes/coritiba/maringa-reformula-elenco-e-traz-gringos-de-selecoes-de-base/"
+    },
+    {
+      "titulo": "Bem Paraná — Maringá campeão da Série C em Araraquara",
+      "url": "https://www.bemparana.com.br/esportes/maringa-e-campeao-da-serie-c-2026-apos-vitoria-e-confusao-em-araraquara/"
+    }
+  ],
+  "capa": {
+    "grande": "5 ASSIST.",
+    "linha": "GARÇOM DO CAMPEÃO"
+  }
+}

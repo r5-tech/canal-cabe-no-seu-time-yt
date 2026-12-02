@@ -1,0 +1,89 @@
+{
+  "id": "2026-w50-09",
+  "semana": "2026-w50",
+  "posicao": 9,
+  "publicarEm": "2026-12-03",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Ícaro",
+    "clube": "Confiança",
+    "posicao": "Zagueiro",
+    "idade": 33
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "1",
+      "rotulo": "ZAGUEIRO DO REBAIXADO",
+      "sub": "NO TIME IDEAL DA SÉRIE C",
+      "alerta": "O TIME CAIU. ELE NÃO.",
+      "narracao": "O Confiança caiu para a Série D… mas o zagueiro dele entrou no time ideal da Série C. Esse é o Ícaro. Cabe no seu time?"
+    },
+    {
+      "tipo": "destaque",
+      "topo": "SELEÇÃO DA SÉRIE C 2026",
+      "grande": "ÚNICO",
+      "linha": "REBAIXADO NO TIME IDEAL",
+      "nota": "montado pelas notas do Sofascore",
+      "narracao": "A seleção do campeonato foi montada pelas notas do Sofascore. E teve até jogador de clube rebaixado: ele, ao lado de Medina, da Ferroviária, e Léo Gobo, do Ypiranga."
+    },
+    {
+      "tipo": "numero",
+      "valor": 13,
+      "rotulo": "PONTOS DO CONFIANÇA",
+      "sub": "lanterna, a uma rodada do fim",
+      "narracao": "Pra dimensionar: o Confiança chegou à penúltima rodada na lanterna, com treze pontos, e caiu ali mesmo."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "QUANDO O TIME PRECISOU",
+      "grande": "DE CABEÇA",
+      "linha": "O GOL QUE TIROU DO Z-4",
+      "nota": "2 a 1 no Maranhão, em maio",
+      "narracao": "E quando o time precisou, foi ele que subiu: de cabeça, fez o gol da vitória sobre o Maranhão que quebrou um jejum de sete jogos e tirou o Confiança da zona de rebaixamento, em maio."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "33 anos",
+        "Defesa de time rebaixado"
+      ],
+      "narracao": "O ponto fraco: trinta e três anos, e jogou numa defesa que não segurou o time na Série C."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "ZAGUEIRO EXPERIENTE",
+      "preco": "SÉRIE C",
+      "tag": "Saindo de um rebaixado",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Mas zagueiro que joga bem num time que cai costuma sair barato. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "A Tarde — seleção da Série C 2026 (notas do Sofascore)",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    },
+    {
+      "titulo": "Band — Série C: Confiança rebaixado na lanterna, com 13 pontos",
+      "url": "https://www.band.com.br/esportes/resultados-da-serie-c-empates-de-brusque-e-inter-acirram-disputa-pelo-topo"
+    },
+    {
+      "titulo": "Portal de Prefeitura — Confiança quebra jejum de sete jogos e bate o Maranhão (gol de Ícaro)",
+      "url": "https://portaldeprefeitura.com.br/esportes/serie-c-confianca-quebra-jejum-de-sete-jogos-bate-o-maranhao-e/621887/"
+    },
+    {
+      "titulo": "ESPN — Ícaro (Confiança), nascido em 05/08/1993",
+      "url": "https://www.espn.com/soccer/player/_/id/219009/icaro"
+    },
+    {
+      "titulo": "O Povo — Série C 2026: quem sobe e quem desce",
+      "url": "https://www.opovo.com.br/esportes/futebol/2026/10/12/serie-c-2026-saiba-quem-sobe-e-quem-desce-na-temporada.html"
+    }
+  ]
+}

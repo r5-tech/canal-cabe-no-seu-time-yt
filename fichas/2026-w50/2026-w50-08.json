@@ -1,0 +1,105 @@
+{
+  "id": "2026-w50-08",
+  "semana": "2026-w50",
+  "posicao": 8,
+  "publicarEm": "2026-12-04",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Jean",
+    "clube": "Maranhão",
+    "posicao": "Goleiro",
+    "idade": 34
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "5",
+      "rotulo": "VEZES GOLEIRO DA RODADA",
+      "sub": "SÉRIE C 2026, NO SOFASCORE",
+      "alerta": "NA 1ª SÉRIE C DO CLUBE",
+      "narracao": "Cinco vezes eleito o goleiro da rodada da Série C… num clube que estreava na competição. Esse é o Jean, do Maranhão. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2024",
+          "linha1": "Chega ao Maranhão",
+          "linha2": "Atlético Clube"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Acesso da Série D",
+          "linha2": "para a Série C"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Time ideal da Série C",
+          "linha2": "na estreia do clube",
+          "destaque": true
+        }
+      ],
+      "narracao": "Chegou ao Maranhão em dois mil e vinte e quatro, ajudou no acesso da Série D para a Série C e, na estreia do clube na terceira divisão, terminou no time ideal do campeonato."
+    },
+    {
+      "tipo": "numero",
+      "valor": 33,
+      "rotulo": "JOGOS EM 2026",
+      "sub": "na temporada 2026",
+      "narracao": "Foram trinta e três jogos na temporada, somando todas as competições que o Maranhão jogou no ano."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "DEFESA DO MARANHÃO",
+      "grande": "4ª",
+      "linha": "MELHOR DEFESA DA SÉRIE C",
+      "nota": "na primeira fase",
+      "alerta": "num time que ficou em 12º",
+      "narracao": "E o Maranhão terminou com a quarta melhor defesa da primeira fase, atrás só de Caxias, Ferroviária e Santa Cruz… mesmo ficando em décimo segundo."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "34 anos",
+        "Time não passou de fase"
+      ],
+      "narracao": "O ponto fraco: trinta e quatro anos. E o time não passou da primeira fase."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "RENOVOU PARA 2027",
+      "preco": "MAC",
+      "tag": "Teve outras propostas",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Ele recebeu propostas, mas renovou com o Maranhão para dois mil e vinte e sete. Pra tirar agora, vai ter que negociar. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "A Tarde — seleção da Série C 2026 (notas do Sofascore)",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    },
+    {
+      "titulo": "Imirante — Maranhão renova com Jean para 2027 (33 jogos, 5x goleiro da rodada)",
+      "url": "https://m.imirante.com/esporte/sao-luis/2026/09/15/maranhao-atletico-renova-com-jean-e-mauricio-para-2027"
+    },
+    {
+      "titulo": "Imirante — Maranhão Atlético encerra Série C com a quarta melhor defesa",
+      "url": "https://m.imirante.com/esporte/sao-luis/2026/08/31/maranhao-atletico-encerra-serie-c-com-a-quarta-melhor-defesa"
+    },
+    {
+      "titulo": "Imirante — Jean destaca evolução do MAC na 1ª Série C (12º lugar)",
+      "url": "https://m.imirante.com/esporte/sao-luis/2026/08/31/jean-ve-evolucao-do-mac-e-celebra-permanencia-na-serie-c"
+    }
+  ],
+  "capa": {
+    "grande": "5X",
+    "linha": "GOLEIRO DA RODADA"
+  }
+}

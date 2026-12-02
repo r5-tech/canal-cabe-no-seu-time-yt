@@ -1,0 +1,116 @@
+{
+  "id": "2026-w50-01",
+  "semana": "2026-w50",
+  "posicao": 1,
+  "publicarEm": "2026-12-11",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Miguel Bianconi",
+    "clube": "Inter de Limeira",
+    "posicao": "Centroavante",
+    "idade": 34
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "10",
+      "rotulo": "GOLS: ARTILHEIRO DA C",
+      "sub": "E CRAQUE DO CAMPEONATO",
+      "alerta": "RODOU O MUNDO ANTES",
+      "narracao": "Dez gols, artilheiro e eleito o craque da Série C… depois de rodar o mundo. Esse é o Miguel Bianconi, da Inter de Limeira. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2014",
+          "linha1": "Série A pelo Palmeiras"
+        },
+        {
+          "ano": "2016+",
+          "linha1": "Japão, Romênia, Grécia",
+          "linha2": "Bolívia, Tailândia, Espanha"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Chega à Inter de Limeira",
+          "linha2": "na Série D"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Acesso à Série B",
+          "destaque": true
+        }
+      ],
+      "narracao": "Jogou a Série A pelo Palmeiras, depois rodou o mundo: Japão, Romênia, Grécia, Bolívia, Tailândia e Espanha. Chegou à Inter de Limeira em dois mil e vinte e cinco, ainda na Série D… e agora levou o time até a Série B."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "PRÊMIO SPORTYNET / CBF",
+      "grande": "CRAQUE",
+      "linha": "DA SÉRIE C 2026",
+      "nota": "e nos dois times ideais",
+      "narracao": "No prêmio da SportyNet com a CBF, foi eleito o craque do campeonato. E estava nos dois times ideais."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NO QUADRANGULAR",
+      "grande": "TITULAR",
+      "linha": "ABSOLUTO DA INTER",
+      "nota": "gol no empate em Belém",
+      "narracao": "No quadrangular, titular absoluto: marcou no empate com o Paysandu em Belém e cobrou o time a vencer em casa. A Inter subiu."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "34 anos",
+        "Carreira de muitos clubes"
+      ],
+      "narracao": "O ponto fraco: trinta e quatro anos e muitas mudanças."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "INTER NA SÉRIE B",
+      "preco": "34 ANOS",
+      "tag": "Centroavante de área",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Mas centroavante que faz dez gols numa Série C, decide o acesso e ainda tem fome de Série B não aparece toda hora. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "A Tarde — seleção da Série C 2026 (notas do Sofascore)",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    },
+    {
+      "titulo": "DOL — seleção da Série C 2026 da SportyNet/CBF e Bianconi craque do campeonato",
+      "url": "https://dol.com.br/_/966573"
+    },
+    {
+      "titulo": "O Liberal — Inter de Limeira x Paysandu: artilheiro Bianconi, titular absoluto, marcou em Belém",
+      "url": "https://www.oliberal.com/esportes/paysandu/inter-de-limeira-pega-o-paysandu-e-artilheiro-da-equipe-diz-tem-que-ganhar-os-dois-em-casa-1.1173045"
+    },
+    {
+      "titulo": "LiveSoccerTV — Miguel Bianconi: carreira (Palmeiras, J2 League, Liga 1 da Romênia) e nascimento em 14/05/1992",
+      "url": "https://www.livesoccertv.com/es/player/miguel/149754/"
+    },
+    {
+      "titulo": "Soccerway — Miguel Bianconi: Grécia, Bolívia, Tailândia e Espanha",
+      "url": "https://dk.soccerway.com/spiller/bianconi-miguel/vXXfPgT6"
+    },
+    {
+      "titulo": "O Povo — Série C 2026: quem sobe e quem desce",
+      "url": "https://www.opovo.com.br/esportes/futebol/2026/10/12/serie-c-2026-saiba-quem-sobe-e-quem-desce-na-temporada.html"
+    }
+  ],
+  "capa": {
+    "grande": "10 GOLS",
+    "linha": "CRAQUE DA SÉRIE C"
+  }
+}

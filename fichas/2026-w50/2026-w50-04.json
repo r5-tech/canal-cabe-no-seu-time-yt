@@ -1,0 +1,118 @@
+{
+  "id": "2026-w50-04",
+  "semana": "2026-w50",
+  "posicao": 4,
+  "publicarEm": "2026-12-08",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Ronald Camarão",
+    "clube": "Maringá",
+    "posicao": "Meia-atacante"
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "2",
+      "rotulo": "GOLS NA FINAL DA SÉRIE C",
+      "sub": "UM EM CADA JOGO",
+      "alerta": "E O GOLAÇO DO ACESSO",
+      "narracao": "Gol no jogo de ida, gol no jogo do título… e o golaço do acesso. Esse é o Ronald Camarão, do Maringá. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "BASE",
+          "linha1": "Revelado pelo Moto Club",
+          "linha2": "em São Luís"
+        },
+        {
+          "ano": "2024",
+          "linha1": "Destaque do Maranhão",
+          "linha2": "Atlético Clube"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Campeão da Série C",
+          "linha2": "com o Maringá",
+          "destaque": true
+        }
+      ],
+      "narracao": "Maranhense, revelado pelo Moto Club, de São Luís, foi destaque do Maranhão Atlético antes de chegar ao Maringá, onde virou peça decisiva da campanha mais importante da história do clube."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "ARTILHARIA",
+      "sub": "MARINGÁ, ATÉ A IDA DA FINAL",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Ronald Camarão",
+          "valor": 6,
+          "destaque": true
+        },
+        {
+          "nome": "Caíque Calito",
+          "valor": 6
+        }
+      ],
+      "narracao": "Até a ida da final, dividia a artilharia do time na Série C com Caíque Calito: seis gols cada."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "OS GOLS DECISIVOS",
+      "grande": "3",
+      "linha": "JOGOS QUE VALIAM TUDO",
+      "nota": "acesso, ida e volta da final",
+      "narracao": "E apareceu quando valia tudo: bomba no ângulo contra o Floresta, no jogo do acesso. Chute de fora da área na ida da final. E o segundo gol na vitória em Araraquara que deu a taça."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Pouca rodagem fora do eixo",
+        "Só uma Série C completa"
+      ],
+      "narracao": "O ponto fraco: tem pouca rodagem fora do futebol do Norte e do Nordeste, e só agora vai encarar uma Série B."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "MARINGÁ NA SÉRIE B",
+      "preco": "DECISIVO",
+      "tag": "Gol em jogo grande",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Mas jogador que decide final não se acha toda semana. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "A Tarde — seleção da Série C 2026 (notas do Sofascore)",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    },
+    {
+      "titulo": "Imirante — Ronald Camarão marca golaço e Maringá conquista acesso inédito",
+      "url": "https://m.imirante.com/esporte/sao-luis/2026/10/11/maranhense-ronald-camarao-marca-golaco-maringa"
+    },
+    {
+      "titulo": "Imirante — maranhense revelado pelo Moto Club e destaque do MAC decide pelo Maringá",
+      "url": "https://m.imirante.com/esporte/sao-luis/2026/09/07/maranhense-marca-gol-da-vitoria-do-maringa-na-serie-c"
+    },
+    {
+      "titulo": "Bem Paraná — gol na ida da final e artilharia do Maringá (6 gols)",
+      "url": "https://www.bemparana.com.br/esportes/clube-paranaense-vai-em-busca-de-titulo-brasileiro-neste-sabado/"
+    },
+    {
+      "titulo": "Bem Paraná — Maringá campeão da Série C em Araraquara",
+      "url": "https://www.bemparana.com.br/esportes/maringa-e-campeao-da-serie-c-2026-apos-vitoria-e-confusao-em-araraquara/"
+    }
+  ],
+  "capa": {
+    "grande": "3 GOLS",
+    "linha": "EM JOGOS DECISIVOS"
+  }
+}

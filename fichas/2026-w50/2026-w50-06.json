@@ -1,0 +1,109 @@
+{
+  "id": "2026-w50-06",
+  "semana": "2026-w50",
+  "posicao": 6,
+  "publicarEm": "2026-12-06",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Gustavo Medina",
+    "clube": "Ferroviária",
+    "posicao": "Zagueiro",
+    "idade": 25
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "25",
+      "rotulo": "ANOS, ZAGUEIRO DO ACESSO",
+      "sub": "TIME IDEAL DA SÉRIE C",
+      "alerta": "JÁ FOI OFERECIDO AO VASCO",
+      "narracao": "Vinte e cinco anos, zagueiro de um time que subiu e nome do time ideal da Série C. Esse é o Gustavo Medina, da Ferroviária. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2025",
+          "linha1": "Oferecido ao Vasco",
+          "linha2": "em julho"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Ferroviária cai",
+          "linha2": "para a Série C"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Volta à Série B",
+          "linha2": "e vice-campeã da C",
+          "destaque": true
+        }
+      ],
+      "narracao": "Em dois mil e vinte e cinco, chegou a ser oferecido ao Vasco. A Ferroviária caiu da Série B… e ele ficou. Em dois mil e vinte e seis, o time voltou, como vice-campeão da C."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "SELEÇÃO DA SÉRIE C 2026",
+      "grande": "2",
+      "linha": "DA FERROVIÁRIA NO TIME IDEAL",
+      "nota": "ele e o meia Albano",
+      "narracao": "A Ferroviária foi o clube com mais nomes na seleção do campeonato, pelas notas do Sofascore: dois. Ele e o meia Albano."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "1ª FASE DA SÉRIE C",
+      "grande": "TOP 3",
+      "linha": "DEFESAS DO CAMPEONATO",
+      "nota": "com Caxias e Santa Cruz",
+      "narracao": "E a defesa ficou entre as três melhores da primeira fase."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Caiu da Série B em 2025",
+        "Final perdida em casa"
+      ],
+      "narracao": "O ponto fraco: estava na defesa que caiu da Série B em dois mil e vinte e cinco. E a final da C foi perdida em casa, para o Maringá."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "SÉRIE B EM 2027",
+      "preco": "FERRÔ",
+      "tag": "Zagueiro de 25 anos",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Agora ele joga a Série B pela Ferroviária. Zagueiro jovem, com acesso no currículo… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "A Tarde — seleção da Série C 2026 (notas do Sofascore)",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    },
+    {
+      "titulo": "CBF — Gustavo Medina (Ferroviária), nascido em 09/07/2001",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/atletas/campeonato-brasileiro/serie-b/2024/464992"
+    },
+    {
+      "titulo": "NetVasco — Gustavo Medina, da Ferroviária, oferecido ao Vasco (07/2025)",
+      "url": "https://www.netvasco.com.br/n/366543/veja-lances-do-zagueiro-gustavo-medina-da-ferroviaria-especulado-no-vasco"
+    },
+    {
+      "titulo": "Itatiaia — Ferroviária rebaixada para a Série C em 2025",
+      "url": "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/brasileirao-serie-c/veja-os-times-rebaixados-na-serie-b-do-brasileiro-em-2025/"
+    },
+    {
+      "titulo": "Imirante — ranking defensivo da 1ª fase da Série C (Caxias, Ferroviária e Santa Cruz)",
+      "url": "https://m.imirante.com/esporte/sao-luis/2026/08/31/maranhao-atletico-encerra-serie-c-com-a-quarta-melhor-defesa"
+    },
+    {
+      "titulo": "Bem Paraná — Maringá campeão da Série C em Araraquara",
+      "url": "https://www.bemparana.com.br/esportes/maringa-e-campeao-da-serie-c-2026-apos-vitoria-e-confusao-em-araraquara/"
+    }
+  ]
+}

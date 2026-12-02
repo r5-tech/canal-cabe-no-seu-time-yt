@@ -1,0 +1,102 @@
+{
+  "id": "2026-w50-07",
+  "semana": "2026-w50",
+  "posicao": 7,
+  "publicarEm": "2026-12-05",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Adrianinho",
+    "clube": "Brusque",
+    "posicao": "Atacante",
+    "idade": 22
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "22",
+      "rotulo": "ANOS: REVELAÇÃO DA C",
+      "sub": "PRÊMIO SPORTYNET E CBF",
+      "alerta": "VOLTOU DE LESÃO GRAVE",
+      "narracao": "Vinte e dois anos e eleito a revelação da Série C… depois de voltar de uma lesão grave. Esse é o Adrianinho, do Brusque. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "BASE",
+          "linha1": "Revelado pelo Criciúma"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Brusque, por empréstimo"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Comprado em definitivo",
+          "linha2": "e estreia só em abril",
+          "destaque": true
+        }
+      ],
+      "narracao": "Revelado pelo Criciúma, chegou ao Brusque emprestado em dois mil e vinte e cinco. O clube comprou em definitivo, e ele só estreou em abril, depois da lesão."
+    },
+    {
+      "tipo": "numero",
+      "valor": 9,
+      "rotulo": "PARTICIPAÇÕES EM GOL",
+      "sub": "5 gols e 4 assist. em 13 jogos",
+      "narracao": "Em treze jogos, já tinha cinco gols e quatro assistências: o jogador com mais participações em gol do Brusque na campanha."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "PRÊMIO DA SÉRIE C 2026",
+      "grande": "REVELAÇÃO",
+      "linha": "À FRENTE DE PAYSANDU E FERRÔ",
+      "nota": "Pedro Henrique e Eduardo Oliveira",
+      "narracao": "No prêmio da SportyNet com a CBF, levou a revelação do campeonato contra nomes do Paysandu e da Ferroviária."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Lesão grave no histórico",
+        "Brusque ficou sem acesso"
+      ],
+      "narracao": "O ponto fraco: vem de uma lesão grave, que atrasou a estreia. E o Brusque ficou sem o acesso no quadrangular."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "SONHA COM A PREMIER",
+      "preco": "22 ANOS",
+      "tag": "Quer disputar artilharia",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Ele diz que sonha com a Série A e até com a Premier League. Vinte e dois anos, em ascensão… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "DOL — seleção da Série C 2026 da SportyNet/CBF e Bianconi craque do campeonato",
+      "url": "https://dol.com.br/_/966573"
+    },
+    {
+      "titulo": "Notícias do Brasil — Adrianinho, do Brusque, vive melhor momento (5 gols e 4 assistências em 13 jogos)",
+      "url": "https://noticias-do-brasil.news/esportes/futebol/adrianinho-do-brusque-vive-melhor-momento-e-mira-acesso.html"
+    },
+    {
+      "titulo": "Wikipedia — 2026 Ituano FC season (classificação do quadrangular)",
+      "url": "https://en.wikipedia.org/wiki/2026_Ituano_FC_season"
+    },
+    {
+      "titulo": "O Povo — Série C 2026: quem sobe e quem desce",
+      "url": "https://www.opovo.com.br/esportes/futebol/2026/10/12/serie-c-2026-saiba-quem-sobe-e-quem-desce-na-temporada.html"
+    }
+  ],
+  "capa": {
+    "grande": "22 ANOS",
+    "linha": "REVELAÇÃO DA SÉRIE C"
+  }
+}

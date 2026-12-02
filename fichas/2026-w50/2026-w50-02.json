@@ -1,0 +1,117 @@
+{
+  "id": "2026-w50-02",
+  "semana": "2026-w50",
+  "posicao": 2,
+  "publicarEm": "2026-12-10",
+  "tema": "Top 10 da Série C 2026",
+  "cor": "laranja",
+  "jogador": {
+    "nome": "Albano",
+    "clube": "Ferroviária",
+    "posicao": "Meia",
+    "idade": 29
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "2",
+      "rotulo": "SELEÇÕES DA SÉRIE C",
+      "sub": "SOFASCORE E SPORTYNET/CBF",
+      "alerta": "E ACESSO À SÉRIE B",
+      "narracao": "Nos dois times ideais da Série C… e com o acesso no bolso. Esse é o Albano, meia da Ferroviária. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2022",
+          "linha1": "Do Goiás para o Remo",
+          "linha2": "gol da vitória na estreia"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Ferroviária na Série B",
+          "linha2": "e queda para a C"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Vice da Série C",
+          "linha2": "e acesso com a Ferroviária",
+          "destaque": true
+        }
+      ],
+      "narracao": "Em dois mil e vinte e dois, emprestado pelo Goiás ao Remo, saiu do banco e fez o gol da vitória logo na estreia. Já na Ferroviária, caiu da Série B em dois mil e vinte e cinco… e ficou para buscar a volta."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "FERROVIÁRIA 2026",
+      "grande": "DOBRADINHA",
+      "linha": "ACESSO NO PAULISTA E NA C",
+      "nota": "A2 em maio, Série B em outubro",
+      "narracao": "E que temporada: a Ferroviária subiu no Paulista A2 em maio e voltou para a Série B em outubro, liderando o grupo do quadrangular."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "MAIS NOMES NO TIME IDEAL",
+      "grande": "FERRÔ",
+      "linha": "O CLUBE COM MAIS NA SELEÇÃO",
+      "nota": "pelas notas do Sofascore",
+      "narracao": "Na seleção pelas notas do Sofascore, a Ferroviária foi o clube com mais nomes. Um deles, ele, no meio-campo."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Poucos gols na carreira",
+        "Perdeu a final"
+      ],
+      "narracao": "O ponto fraco: marca pouco. E perdeu a final em casa para o Maringá."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "SÉRIE B EM 2027",
+      "preco": "29 ANOS",
+      "tag": "Meia canhoto",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Vinte e nove anos, canhoto, vindo da melhor temporada da carreira, num time que vai jogar a Série B. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "A Tarde — seleção da Série C 2026 (notas do Sofascore)",
+      "url": "https://atarde.com.br/esportes/jogador-campeao-frances-aparece-na-selecao-da-serie-c-2026-1409547"
+    },
+    {
+      "titulo": "DOL — seleção da Série C 2026 da SportyNet/CBF e Bianconi craque do campeonato",
+      "url": "https://dol.com.br/_/966573"
+    },
+    {
+      "titulo": "O Liberal (Estadão Conteúdo) — Ferroviária volta ao Paulistão e vence na Série C",
+      "url": "https://www.oliberal.com/esportes/apos-retorno-ao-paulistao-ferroviaria-bate-o-anapolis-e-vence-a-primeira-na-serie-c-1.1116967"
+    },
+    {
+      "titulo": "O Povo — Série C 2026: Ferroviária lidera o grupo C e volta à Série B",
+      "url": "https://www.opovo.com.br/esportes/futebol/2026/10/12/serie-c-2026-saiba-quem-sobe-e-quem-desce-na-temporada.html"
+    },
+    {
+      "titulo": "O Hoje — emprestado pelo Goiás, Albano marca na estreia pelo Remo",
+      "url": "https://ohoje.com/2022/05/02/emprestado-pelo-goias-albano-marca-em-vitoria-do-remo-na-serie-c/"
+    },
+    {
+      "titulo": "Itatiaia — Ferroviária rebaixada para a Série C em 2025",
+      "url": "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/brasileirao-serie-c/veja-os-times-rebaixados-na-serie-b-do-brasileiro-em-2025/"
+    },
+    {
+      "titulo": "Bem Paraná — Maringá campeão da Série C em Araraquara",
+      "url": "https://www.bemparana.com.br/esportes/maringa-e-campeao-da-serie-c-2026-apos-vitoria-e-confusao-em-araraquara/"
+    }
+  ],
+  "capa": {
+    "grande": "2X",
+    "linha": "NO TIME IDEAL DA SÉRIE C"
+  }
+}
