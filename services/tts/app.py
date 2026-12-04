@@ -21,7 +21,9 @@ def versao() -> str:
     return h.hexdigest()[:10]
 
 
-app = FastAPI(title="cabe-tts")
+# Sem a telemetria OpenTelemetry embutida no FastAPI: alguma dependência do Chatterbox registra
+# um provedor de logs de outra versão, e a chamada do FastAPI quebra com 500 em toda rota.
+app = FastAPI(title="cabe-tts", telemetry={"tracing": False, "metrics": False, "logs": False, "operation_spans": False})
 
 
 class Pedido(BaseModel):
