@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-08T03:00:35.222Z",
+  "atualizadoEm": "2026-12-09T00:49:24.553Z",
   "comoUsar": "Gerado pelo cérebro na VPS. Para a semana que você vai produzir: se 'pauta' existir, ela é o tema da semana. Se for null, escolha pelo momento, priorizando a 'fila' (sugestões do Erick) e o 'temaDaRotacao'.",
   "semanas": [
     {
@@ -167,6 +167,16 @@
       "sugeridaPor": "Erick",
       "status": "sugerida",
       "criadaEm": "2026-12-02 01:45:11"
+    },
+    {
+      "id": 12,
+      "titulo": "faça um material de short para Henry Mosquera, especulado no Vasco",
+      "tema": "livre",
+      "temaNome": "Livre",
+      "descricao": "",
+      "sugeridaPor": "Erick",
+      "status": "sugerida",
+      "criadaEm": "2026-12-09 00:49:24"
     }
   ]
 }
