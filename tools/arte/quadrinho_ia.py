@@ -8,7 +8,7 @@ Uso (na VPS, com GEMINI_API_KEY no ambiente):
   python3 tools/arte/quadrinho_ia.py foto1.jpg [foto2.jpg ...] -o saida.png --cor "#FF8A3D" [--estilo-ref estilo.png]
 --estilo-ref: uma ilustração no estilo desejado (fica só na VPS, ex. data/arte/estilo.png). A IA copia o traço
 dela, não a pessoa nem a roupa.
-Modelo: GEMINI_IMAGE_MODEL (padrão gemini-2.5-flash-image; troque pelo id do Nano Banana mais novo).
+Modelo: GEMINI_IMAGE_MODEL (padrão gemini-nano-banana-3, o que deu o melhor resultado no teste; `--modelos` lista os ids).
 Saída: PNG transparente para o campo `arte` da ficha. Código 2 = o modelo recusou ou não devolveu
 imagem (o pipeline cai na pixel art).
 """
@@ -182,7 +182,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
 
     chave = os.environ.get("GEMINI_API_KEY") or sys.exit("defina GEMINI_API_KEY")
-    modelo = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
+    modelo = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-nano-banana-3")
     base, ext = os.path.splitext(a.saida)
     for i in range(1, a.variacoes + 1):
         sufixo = f"-{i}" if a.variacoes > 1 else ""

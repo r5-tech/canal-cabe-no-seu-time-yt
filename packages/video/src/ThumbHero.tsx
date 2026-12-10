@@ -220,7 +220,7 @@ const HeroShort: React.FC<{ ficha: Ficha; estilo?: EstiloJogador }> = ({ ficha, 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <Fundo w={w} h={h} cx={716} cy={960} />
-      <Jogador ficha={ficha} estilo={estilo} px={28} style={{ left: 380, top: 730 }} largArte={1000} styleArte={{ left: 250, top: 690, maskImage: "linear-gradient(to bottom, #000 80%, transparent 100%)" }} />
+      <Jogador ficha={ficha} estilo={estilo} px={28} style={{ left: 380, top: 730 }} largArte={780} styleArte={{ left: 290, top: 740, maskImage: "linear-gradient(to bottom, #000 80%, transparent 100%)" }} />
 
       {/* selo: a marca do canal no lugar do escudo */}
       <svg width={200} height={200} style={{ position: "absolute", right: 50, top: 230, filter: `drop-shadow(0 0 18px ${P.acento})` }}>
@@ -307,7 +307,7 @@ const HeroLargo: React.FC<{ ficha: Ficha; estilo?: EstiloJogador }> = ({ ficha, 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <Fundo w={w} h={h} cx={900} cy={380} />
-      <Jogador ficha={ficha} estilo={estilo} px={19} style={{ left: 660, top: 210 }} largArte={860} styleArte={{ left: 470, top: 110, maskImage: "linear-gradient(to bottom, #000 88%, transparent 100%)" }} />
+      <Jogador ficha={ficha} estilo={estilo} px={19} style={{ left: 660, top: 210 }} largArte={580} styleArte={{ left: 640, top: 80, maskImage: "linear-gradient(to bottom, #000 88%, transparent 100%)" }} />
       <svg width={130} height={130} style={{ position: "absolute", right: 36, top: 30, filter: `drop-shadow(0 0 12px ${P.acento})` }}>
         <circle cx={65} cy={65} r={61} fill={P.fundo2} stroke={P.acento} strokeWidth={4} />
         <Radar cx={65} cy={66} r={43} />
