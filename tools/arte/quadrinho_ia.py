@@ -2,7 +2,7 @@
 
 Diferente do quadrinho.py (filtro), aqui a foto serve só de REFERÊNCIA DE ROSTO:
 a IA desenha uma cena nova na pose padrão do canal (busto de frente, braços cruzados),
-com camisa lisa na cor da série, sem escudo nem patrocinador. Depois o fundo cinza sai com o Pillow (sem rembg).
+com camisa lisa na cor da série, sem escudo nem patrocinador. Depois o fundo verde chapado sai com o Pillow (sem rembg).
 
 Uso (na VPS, com GEMINI_API_KEY no ambiente):
   python3 tools/arte/quadrinho_ia.py foto1.jpg [foto2.jpg ...] -o saida.png --cor "#FF8A3D" [--estilo-ref estilo.png]
@@ -23,7 +23,7 @@ import urllib.request
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
 
-PROMPT = """Redraw the person in the reference photo(s) as an ORIGINAL comic-book illustration.
+PROMPT = """Redraw the person in the reference photo(s) as an ORIGINAL stylized cartoon portrait.
 Use the photos ONLY to capture the person's likeness, and keep it faithful:
 - face shape, eyes, nose, mouth, skin tone, tattoos that show on the neck or face
 - the EXACT hairstyle: same length, texture, volume, direction it is combed and color (do not make it curlier, shorter or neater)
@@ -31,23 +31,46 @@ Use the photos ONLY to capture the person's likeness, and keep it faithful:
 - facial expression: {expressao}
 Do NOT copy the photo's pose, angle, framing, lighting, clothes or background.
 
-New scene, always the same for this channel:
-- head-and-shoulders bust down to mid-chest, facing the camera straight on, arms crossed, with the expression described above
-- plain football jersey in solid color {cor} with a simple V collar; NO crest, NO logo, NO sponsor, NO text, NO numbers, NO stripes
-- bold black ink outlines, flat cel shading with 2-3 tones, saturated colors, modern sports comic style
-- flat solid light gray background (#DDDDDD), nothing else in the background
+Composition, always the same for this channel:
+- {pose}
+- plain crew-neck football shirt in solid color {cor}; NO crest, NO logo, NO sponsor, NO text, NO numbers, NO stripes
+- background: ONE flat solid color {fundo}, perfectly even, no gradient, no shadow, no shapes; it will be removed
 - the whole head and shoulders inside the frame, centered
+{estilo}"""
+
+def fundo_para(cor: str) -> str:
+    """Cor do fundo a recortar: verde de chroma, ou magenta quando a camisa é esverdeada (série verde)."""
+    r, g, b = (int(cor.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4))
+    return "#FF00FF" if g > r and g > b else "#00B140"
+
+
+POSES = {
+    "busto": "head-and-shoulders portrait, cropped at the upper chest, head slightly turned 3/4 and seen a little from below, chin up, confident",
+    "bracos": "bust down to mid-chest, facing the camera straight on, arms crossed",
+}
+
+# Estilo da referência do canal descrito em texto: sozinho já aproxima; com --estilo-ref, a imagem manda.
+ESTILO_TEXTO = """
+Art style (very important, this is what the channel looks like):
+- modern vector cartoon portrait, like a polished digital caricature / animated series character
+- bold, clean, dark outlines with varying thickness
+- STRONG cel shading with hard-edged shadow shapes (not soft, not flat): deep shadows under the brow, nose, cheekbones and jaw
+- dramatic colored lighting: warm orange key light from one side and a magenta/purple rim light on the other edge of the face, hair and shoulders
+- rich, saturated colors, high contrast; slightly stylized proportions (defined jawline, strong brows, expressive eyes)
+- NOT a coloring-book line drawing, NOT pale or washed-out colors, NOT realistic
 """
 
 PROMPT_ESTILO = """
-The LAST image is a STYLE REFERENCE only: match its art style exactly (line weight, cartoon proportions,
-shading, color treatment, level of detail). Do NOT copy anything else from it: not the face, hair, skin tone,
-clothes or background of the person in it. The face must be the person from the reference photo(s).
+The LAST image is the STYLE REFERENCE: copy its art style as closely as possible (line weight, hard cel-shading shapes,
+the colored orange/purple lighting on the skin, saturation, proportions, level of detail). Do NOT copy anything else
+from it: not the face, hair, skin tone, clothes or background of the person in it.
+The face must be the person from the reference photo(s).
 """
 
 
-def gerar(fotos: list[str], cor: str, modelo: str, chave: str, estilo_ref: str | None = None, expressao: str = "serious, closed mouth") -> bytes:
-    partes = [{"text": PROMPT.format(cor=cor, expressao=expressao) + (PROMPT_ESTILO if estilo_ref else "")}]
+def gerar(fotos: list[str], cor: str, modelo: str, chave: str, estilo_ref: str | None = None, expressao: str = "serious, closed mouth", pose: str = "busto") -> bytes:
+    texto = PROMPT.format(cor=cor, fundo=fundo_para(cor), expressao=expressao, pose=POSES[pose], estilo=ESTILO_TEXTO + (PROMPT_ESTILO if estilo_ref else ""))
+    partes = [{"text": texto}]
     for f in fotos + ([estilo_ref] if estilo_ref else []):
         mime = mimetypes.guess_type(f)[0] or "image/jpeg"
         with open(f, "rb") as fh:
@@ -76,8 +99,8 @@ def gerar(fotos: list[str], cor: str, modelo: str, chave: str, estilo_ref: str |
     sys.exit(2)
 
 
-def tirar_fundo(png: bytes, tolerancia: int = 28) -> bytes:
-    """Tira o fundo cinza chapado que o prompt pede: preenche a partir das bordas e vira transparência.
+def tirar_fundo(png: bytes, tolerancia: int = 60) -> bytes:
+    """Tira o fundo verde chapado que o prompt pede: preenche a partir das bordas e vira transparência.
     Só precisa do Pillow (apt install python3-pil), sem rembg nem modelo de recorte."""
     import io
 
@@ -93,7 +116,22 @@ def tirar_fundo(png: bytes, tolerancia: int = 28) -> bytes:
     # máscara: 0 onde virou fundo; encolhe 1 px a borda e suaviza
     alfa = Image.frombytes("L", (w, h), bytes(0 if px == marca else 255 for px in m.getdata()))
     alfa = alfa.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
-    out = im.convert("RGBA")
+    # tira o reflexo da cor do fundo que sobra no contorno (só numa faixa de poucos px na borda)
+    fr, fg, fb = im.getpixel((0, 0))
+    borda = alfa.filter(ImageFilter.MaxFilter(9)).load()
+    dentro = alfa.filter(ImageFilter.MinFilter(9)).load()
+    out = im.copy()
+    px = out.load()
+    verde = fg > fr and fg > fb
+    for y in range(h):
+        for x in range(w):
+            if borda[x, y] and dentro[x, y] < 255:
+                r, g, b = px[x, y]
+                if verde and g > max(r, b):
+                    px[x, y] = (r, max(r, b), b)
+                elif not verde and min(r, b) > g:
+                    px[x, y] = (min(r, g + (r - g) // 3), g, min(b, g + (b - g) // 3))
+    out = out.convert("RGBA")
     out.putalpha(alfa)
     buf = io.BytesIO()
     out.save(buf, "PNG")
@@ -107,14 +145,19 @@ if __name__ == "__main__":
     ap.add_argument("--cor", default="#FF8A3D", help="cor da camisa (o acento da série)")
     ap.add_argument("--estilo-ref", help="ilustração de referência do traço (vai por último, só como estilo)")
     ap.add_argument("--expressao", default="serious, closed mouth", help='expressão do rosto (padrão: séria, como na maioria das fotos de apresentação). Ex.: "confident half smile"')
+    ap.add_argument("--pose", choices=sorted(POSES), default="busto", help="busto (como a referência) ou bracos (braços cruzados)")
+    ap.add_argument("--variacoes", type=int, default=1, help="quantas versões gerar (cada uma é uma chamada, ~US$ 0,04)")
     ap.add_argument("--bruto", help="salva também a imagem crua da IA (com fundo), para revisar")
     a = ap.parse_args()
 
     chave = os.environ.get("GEMINI_API_KEY") or sys.exit("defina GEMINI_API_KEY")
     modelo = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
-    png = gerar(a.fotos, a.cor, modelo, chave, a.estilo_ref, a.expressao)
-    if a.bruto:
-        open(a.bruto, "wb").write(png)
-
-    open(a.saida, "wb").write(tirar_fundo(png))
-    print(a.saida)
+    base, ext = os.path.splitext(a.saida)
+    for i in range(1, a.variacoes + 1):
+        sufixo = f"-{i}" if a.variacoes > 1 else ""
+        png = gerar(a.fotos, a.cor, modelo, chave, a.estilo_ref, a.expressao, a.pose)
+        if a.bruto:
+            b, e = os.path.splitext(a.bruto)
+            open(f"{b}{sufixo}{e}", "wb").write(png)
+        open(f"{base}{sufixo}{ext}", "wb").write(tirar_fundo(png))
+        print(f"{base}{sufixo}{ext}")
