@@ -36,10 +36,14 @@ export async function preparar(e) {
 /** Thumbnail do YouTube: data/out/<id>.thumb.jpg (o longo usa o id <semana>-longo). */
 export const caminhoThumb = (id) => path.join(config.dataDir, "out", `${id}.thumb.jpg`);
 
+/** Arte do jogador aprovada no Telegram (/arte): com ela, a capa do short sai no estilo hero. */
+export const caminhoArte = (id) => path.join(config.dataDir, "arte", `${id}.png`);
+
 /** Gera a thumb a partir da ficha (pronta ou crua) ou do JSON do longo. */
 export async function gerarThumb(json, id) {
   const out = caminhoThumb(id);
-  await rodar("scripts/thumb.mjs", [json, out]);
+  const arte = caminhoArte(id);
+  await rodar("scripts/thumb.mjs", [json, out, ...(fs.existsSync(arte) ? [`--arte=${arte}`] : [])]);
   log(`[${id}] thumb gerada`);
   return out;
 }

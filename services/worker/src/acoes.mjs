@@ -8,6 +8,7 @@ import * as tg from "./telegram.mjs";
 import * as ig from "./instagram.mjs";
 import * as yt from "./youtube.mjs";
 import { aprovarLongo, longoTexto, retentarLongo, thumbLongo } from "./longo.mjs";
+import { pedirArte } from "./arte.mjs";
 
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const escAttr = (s) => esc(s).replace(/"/g, "&quot;");
@@ -243,7 +244,7 @@ async function aplicarThumb(e, youtubeId) {
 }
 
 /** Gera a capa de novo e, se o vídeo já subiu, reaplica no YouTube. */
-async function reaplicarThumbShort(e) {
+export async function reaplicarThumbShort(e) {
   await gerarThumb(fs.existsSync(caminhoPronto(e.id)) ? caminhoPronto(e.id) : e.arquivo, e.id);
   if (!e.youtube_id) return `#${e.posicao} ${esc(e.id)}: 🖼 capa gerada; vai junto no upload`;
   return `#${e.posicao} ${esc(e.id)}: ${await aplicarThumb(e, e.youtube_id)}`;
@@ -478,6 +479,8 @@ export async function comando(texto) {
     }
     case "/thumb":
       return reaplicarThumb(arg);
+    case "/arte":
+      return pedirArte(arg);
     case "/longo":
       return longoTexto(arg);
     case "/aprovar_longo":
@@ -490,6 +493,6 @@ export async function comando(texto) {
       return txt ? `<code>${esc(txt.slice(0, 3500))}</code>` : "sem erro registrado";
     }
     default:
-      return "Comandos: /pauta sua ideia · /agenda · /voz (trocar a voz do canal) · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
+      return "Comandos: /pauta sua ideia · /agenda · /voz (trocar a voz do canal) · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 /arte 2026-w48-07 (arte do jogador na capa) · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
   }
 }

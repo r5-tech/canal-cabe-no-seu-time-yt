@@ -109,6 +109,29 @@ node scripts/thumb.mjs ../../data/prontos/2026-w49-longo.json      # capa do lon
 ```
 No Studio, as composições `ThumbShort` e `ThumbLongo`.
 
+### Capa hero com o jogador em quadrinho (`/arte`)
+
+Com uma arte aprovada, a capa do short sai no estilo "hero": o jogador em quadrinho com brilho na cor da série, o nome em bloco e o número de scout (composições `ThumbHeroShort` e `ThumbHeroLargo`).
+
+1. No Telegram: `/arte 2026-w51-03` e, em até 15 min, a foto do jogador. Mande como foto ou como arquivo; o arquivo mantém a resolução. Também vale mandar a foto com a legenda `/arte 2026-w51-03`.
+2. O worker corta o rosto e a gola (OpenCV), sem escudo e sem patrocinadores. Depois pede a arte ao Nano Banana (`tools/arte/quadrinho_ia.py`) com a camisa lisa na cor da série e manda a capa pronta.
+3. **✅ Usar** grava `data/arte/<id>.png` e refaz a capa. Se o vídeo já subiu, troca a capa no YouTube na hora. **🔁 Outra** gera outra versão; **❌ Sem arte** mantém a capa de sempre.
+
+O que precisa estar configurado:
+
+- **Chave:** `GEMINI_API_KEY` em `services/worker/.env`, criada no Google AI Studio.
+- **Modelo:** o padrão é `gemini-nano-banana-3`; troque com `GEMINI_IMAGE_MODEL`. O comando `python3 tools/arte/quadrinho_ia.py --modelos` lista os ids disponíveis.
+- **Custo:** cerca de US$ 0,04 a 0,13 por imagem, conforme o modelo.
+- **Referência de estilo (opcional):** `data/arte/estilo.png`, uma ilustração no traço que o canal quer. A IA copia o estilo dela, não a pessoa.
+- **Recusa:** se a IA não gerar a imagem (por exemplo, recusa de pessoa real), o Telegram avisa e a capa continua a padrão.
+- **Fotos e artes ficam só em `data/`, nunca no git:** o repositório é público, e a foto é de terceiros (clube ou fotógrafo).
+
+À mão, sem o worker:
+```bash
+python3 tools/arte/quadrinho_ia.py foto.jpg --recortar -o jogador.png --cor "#FF8A3D" [--estilo-ref estilo.png] [--variacoes 2]
+node scripts/thumb.mjs ../../fichas/2026-w50/2026-w50-05.json capa.jpg --arte=/caminho/jogador.png [--largo]
+```
+
 ## Voz
 
 A narração é a voz do canal clonada pelo **Chatterbox Multilingual** (open source, MIT, roda em CPU, custo zero). O serviço `services/tts` recebe o texto da cena e, frase a frase:

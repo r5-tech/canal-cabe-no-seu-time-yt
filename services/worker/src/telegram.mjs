@@ -39,6 +39,17 @@ export const botoesLongo = (semana) => ({
   ],
 });
 
+/** Prévia da arte do jogador (/arte): usar, gerar outra ou ficar sem. */
+export const botoesArte = (id) => ({
+  inline_keyboard: [
+    [
+      { text: "✅ Usar", callback_data: `aok:${id}` },
+      { text: "🔁 Outra", callback_data: `anova:${id}` },
+      { text: "❌ Sem arte", callback_data: `ano:${id}` },
+    ],
+  ],
+});
+
 export const botoesLote = (semana, n) => ({
   inline_keyboard: [[{ text: `✅ Aprovar os ${n} da semana`, callback_data: `lote:${semana}` }]],
 });
@@ -61,11 +72,12 @@ export async function enviarVideo(arquivo, legenda, replyMarkup, { largura = 108
   return chamar("sendVideo", form);
 }
 
-export async function enviarFoto(arquivo, legenda) {
+export async function enviarFoto(arquivo, legenda, replyMarkup) {
   const form = new FormData();
   form.set("chat_id", config.telegramChatId);
   form.set("caption", legenda);
   form.set("parse_mode", "HTML");
+  if (replyMarkup) form.set("reply_markup", JSON.stringify(replyMarkup));
   form.set("photo", await fs.openAsBlob(arquivo, { type: "image/jpeg" }), path.basename(arquivo));
   return chamar("sendPhoto", form);
 }
@@ -115,11 +127,11 @@ export async function baixarArquivo(fileId, destino) {
 }
 
 /**
- * Long polling. Chama `aoComando(texto)`, `aoBotao(acao, id)` e `aoAudio(fileId, legenda, mime)`
+ * Long polling. Chama `aoComando(texto)`, `aoBotao(acao, id)`, `aoAudio(fileId, legenda, mime)` e `aoFoto(fileId, legenda)`
  * apenas para mensagens do chat autorizado.
  * Fica em loop para sempre.
  */
-export async function escutar({ aoComando, aoBotao, aoAudio }) {
+export async function escutar({ aoComando, aoBotao, aoAudio, aoFoto }) {
   if (config.dryRun || !config.telegramToken) {
     log("[telegram] polling desligado (DRY_RUN ou sem token)");
     return;
@@ -148,6 +160,11 @@ export async function escutar({ aoComando, aoBotao, aoAudio }) {
           await aoBotao(acao, id, u.callback_query.message.message_id);
         } else if (u.message?.text) {
           await aoComando(u.message.text.trim());
+        } else if (aoFoto && (u.message?.photo || u.message?.document?.mime_type?.startsWith("image/"))) {
+          // foto do jogador para a arte (/arte); como arquivo vem na resolução original
+          const m = u.message;
+          const arq = m.photo ? m.photo.at(-1) : m.document; // a última do array é a maior
+          await aoFoto(arq.file_id, (m.caption ?? "").trim());
         } else if (aoAudio && (u.message?.voice || u.message?.audio || u.message?.document)) {
           // mensagem de voz, arquivo de áudio ou documento (ex.: .wav mandado como arquivo)
           const m = u.message;

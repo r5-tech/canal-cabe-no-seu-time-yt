@@ -9,7 +9,7 @@ Uso (na VPS, com GEMINI_API_KEY no ambiente):
 --estilo-ref: uma ilustração no estilo desejado (fica só na VPS, ex. data/arte/estilo.png). A IA copia o traço
 dela, não a pessoa nem a roupa.
 Modelo: GEMINI_IMAGE_MODEL (padrão gemini-nano-banana-3, o que deu o melhor resultado no teste; `--modelos` lista os ids).
-Saída: PNG transparente para o campo `arte` da ficha. Código 2 = o modelo recusou ou não devolveu
+Saída: PNG transparente para o campo `arte` da ficha. Código 3 = o modelo recusou ou não devolveu
 imagem (o pipeline cai na pixel art).
 """
 import argparse
@@ -25,6 +25,7 @@ import urllib.request
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
 TENTATIVAS = 3
+RECUSOU = 3  # código de saída quando a IA não devolve imagem (o 2 é do argparse)
 
 
 def listar_modelos(chave: str) -> None:
@@ -81,6 +82,31 @@ The face must be the person from the reference photo(s).
 """
 
 
+def recortar_rosto(foto: str, destino: str) -> str:
+    """Corta a foto no rosto e na gola (sem o peito, onde ficam escudo e patrocinadores).
+    Usa o detector de rostos do OpenCV; sem rosto detectado (ou sem OpenCV), devolve a foto inteira."""
+    try:
+        import cv2
+    except ImportError:
+        print("aviso: OpenCV não instalado; a foto vai inteira", file=sys.stderr)
+        return foto
+    img = cv2.imread(foto)
+    if img is None:
+        return foto
+    cinza = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    rostos = detector.detectMultiScale(cinza, scaleFactor=1.1, minNeighbors=6, minSize=(60, 60))
+    if len(rostos) == 0:
+        print("aviso: nenhum rosto detectado; a foto vai inteira", file=sys.stderr)
+        return foto
+    x, y, w, h = max(rostos, key=lambda r: r[2] * r[3])  # o maior rosto é o do jogador
+    H, W = img.shape[:2]
+    x0, x1 = max(0, int(x - 0.7 * w)), min(W, int(x + 1.7 * w))
+    y0, y1 = max(0, int(y - 0.85 * h)), min(H, int(y + 1.45 * h))
+    cv2.imwrite(destino, img[y0:y1, x0:x1], [cv2.IMWRITE_JPEG_QUALITY, 95])
+    return destino
+
+
 def gerar(fotos: list[str], cor: str, modelo: str, chave: str, estilo_ref: str | None = None, expressao: str = "serious, closed mouth", pose: str = "busto") -> bytes:
     texto = PROMPT.format(cor=cor, fundo=fundo_para(cor), expressao=expressao, pose=POSES[pose], estilo=ESTILO_TEXTO + (PROMPT_ESTILO if estilo_ref else ""))
     partes = [{"text": texto}]
@@ -124,7 +150,7 @@ def gerar(fotos: list[str], cor: str, modelo: str, chave: str, estilo_ref: str |
                 return base64.b64decode(dado["data"])
     motivo = json.dumps(resp.get("promptFeedback") or [c.get("finishReason") for c in resp.get("candidates", [])])
     print(f"o modelo não devolveu imagem: {motivo}", file=sys.stderr)
-    sys.exit(2)
+    sys.exit(RECUSOU)
 
 
 def tirar_fundo(png: bytes, tolerancia: int = 60) -> bytes:
@@ -178,11 +204,15 @@ if __name__ == "__main__":
     ap.add_argument("--expressao", default="serious, closed mouth", help='expressão do rosto (padrão: séria, como na maioria das fotos de apresentação). Ex.: "confident half smile"')
     ap.add_argument("--pose", choices=sorted(POSES), default="busto", help="busto (como a referência) ou bracos (braços cruzados)")
     ap.add_argument("--variacoes", type=int, default=1, help="quantas versões gerar (cada uma é uma chamada, ~US$ 0,04)")
+    ap.add_argument("--recortar", action="store_true", help="corta cada foto no rosto e na gola antes de mandar (tira escudo e patrocínio)")
     ap.add_argument("--bruto", help="salva também a imagem crua da IA (com fundo), para revisar")
     a = ap.parse_args()
 
     chave = os.environ.get("GEMINI_API_KEY") or sys.exit("defina GEMINI_API_KEY")
-    modelo = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-nano-banana-3")
+    modelo = os.environ.get("GEMINI_IMAGE_MODEL") or "gemini-nano-banana-3"
+    os.makedirs(os.path.dirname(os.path.abspath(a.saida)), exist_ok=True)
+    if a.recortar:
+        a.fotos = [recortar_rosto(f, f"{os.path.splitext(a.saida)[0]}.ref{i}.jpg") for i, f in enumerate(a.fotos, 1)]
     base, ext = os.path.splitext(a.saida)
     for i in range(1, a.variacoes + 1):
         sufixo = f"-{i}" if a.variacoes > 1 else ""
