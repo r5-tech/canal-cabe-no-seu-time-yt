@@ -4,6 +4,7 @@ import { aprovar, aprovarSemana, comando, marcarPublicados, processarProximo, pu
 import { aprovarLongo, marcarLongosPublicados, processarLongo, publicarLongos, rejeitarLongo, sincronizarLongos } from "./longo.mjs";
 import * as tg from "./telegram.mjs";
 import { botaoArte, receberFoto } from "./arte.mjs";
+import { iniciarPainel } from "./painel.mjs";
 
 const INTERVALO_MS = 60_000;
 let ocupado = false;
@@ -74,6 +75,8 @@ tg.escutar({
     if (acao === "ok") ciclo();
   },
 });
+
+iniciarPainel(() => ciclo());
 
 await ciclo();
 setInterval(ciclo, INTERVALO_MS);

@@ -1,4 +1,5 @@
 import { TEMAS, formatarDia } from "./semanas.mjs";
+import { lerWorker } from "./worker.mjs";
 
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -78,11 +79,21 @@ th{color:var(--sec);font-weight:500;border-top:0}td.n,th.n{text-align:right;font
 .narr{font-style:italic;color:var(--txt)}
 .grafico svg{display:block;width:100%;height:auto}.grafico .rot{fill:var(--sec);font-size:11px}
 .grafico rect.barra{fill:var(--verde)}.grafico rect.barra:hover{fill:var(--menta)}.grafico line{stroke:var(--linha)}
+.conta-badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ambar);color:#1a1405;font-size:12px;font-weight:700;text-align:center;margin-left:4px}
+.revisoes{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.revisoes .card{margin:0;display:flex;flex-direction:column}
+.player{width:100%;aspect-ratio:9/16;background:#000;border-radius:8px;display:block;object-fit:contain}
+.player.h{aspect-ratio:16/9}
+.semvideo{aspect-ratio:9/16;display:grid;place-items:center;border:1px dashed var(--linha);border-radius:8px;color:var(--sec);font-size:13px;text-align:center;padding:10px}
+.capa{width:64px;border-radius:6px;border:1px solid var(--linha)}
+.revisoes .acoes form,.revisoes .acoes button{flex:1}
+details.refazer textarea{min-height:64px;margin-top:6px}
 code{background:#141917;border:1px solid var(--linha);border-radius:6px;padding:1px 5px;font-size:13px}
 `;
 
 const NAV = [
   ["/", "Hoje"],
+  ["/aprovar", "Aprovar"],
   ["/agenda", "Agenda"],
   ["/pautas", "Pautas"],
   ["/producao", "Produção"],
@@ -90,13 +101,20 @@ const NAV = [
   ["/telegram", "Telegram"],
 ];
 
+/** Quantos vídeos esperam aprovação (badge no menu). */
+function contador() {
+  const w = lerWorker();
+  const n = w.shorts.filter((s) => s.status === "in_review").length + w.longos.filter((l) => l.status === "in_review").length;
+  return n ? ` <span class="conta-badge">${n}</span>` : "";
+}
+
 const cabeca = (titulo) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e1210"><meta name="robots" content="noindex,nofollow">
 <title>${esc(titulo)} · Cabe No Seu Time</title><style>${CSS}</style></head>`;
 
 export const pagina = (titulo, corpo, ativo = "/") => `${cabeca(titulo)}
 <body class="app"><header><div class="in"><div class="marca">CABE NO SEU TIME<small>painel do canal</small></div>
-<nav>${NAV.map(([h, t]) => `<a href="${h}"${h === ativo ? ' class="on"' : ""}>${t}</a>`).join("")}</nav>
+<nav>${NAV.map(([h, t]) => `<a href="${h}"${h === ativo ? ' class="on"' : ""}>${t}${h === "/aprovar" ? contador() : ""}</a>`).join("")}</nav>
 <div class="conta"><form method="post" action="/sair"><button class="sec" style="width:100%">Sair</button></form></div></div></header>
 <main>${corpo}</main></body></html>`;
 

@@ -49,6 +49,8 @@ export const config = {
   /** de quantas em quantas horas coleta views, likes e comentários */
   statsHoras: Number(env.STATS_HORAS ?? 3),
   dryRun: env.DRY_RUN === "1",
+  /** porta interna do worker (aprovar e refazer pelo painel) */
+  workerUrl: (env.WORKER_PAINEL_URL ?? "http://worker:8081").replace(/\/$/, ""),
 };
 
 export const log = (...a) => console.log(new Date().toISOString(), "[cerebro]", ...a);

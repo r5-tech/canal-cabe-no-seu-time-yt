@@ -136,25 +136,25 @@ export async function processarLongo({ forcar = false } = {}) {
   return true;
 }
 
-export async function aprovarLongo(semana, messageId) {
+export async function aprovarLongo(semana, messageId, { via } = {}) {
   const e = lg.get(semana);
   if (!e || e.status !== "in_review") return `longo de ${semana} não está em revisão (${e?.status ?? "inexistente"})`;
   const publishAt = horarioDoLongo(semana);
   lg.atualizar(semana, { status: "approved", publish_at: publishAt });
   const quando = formatarLocal(publishAt);
-  if (messageId ?? e.telegram_msg_id) await tg.editarMensagem(messageId ?? e.telegram_msg_id, `✅ Vídeo longo de <b>${semana}</b> aprovado · publica em ${quando}`);
+  if (messageId ?? e.telegram_msg_id) await tg.editarMensagem(messageId ?? e.telegram_msg_id, `✅ Vídeo longo de <b>${semana}</b> aprovado${via ? ` pelo ${via}` : ""} · publica em ${quando}`);
   log(`[${semana}-longo] aprovado para ${publishAt}`);
   return `✅ longo ${semana} · ${quando}`;
 }
 
-export async function rejeitarLongo(semana, messageId) {
+export async function rejeitarLongo(semana, messageId, { via, motivo } = {}) {
   const e = lg.get(semana);
   if (!e || e.status !== "in_review") return `longo de ${semana} não está em revisão (${e?.status ?? "inexistente"})`;
   lg.atualizar(semana, { status: "rejected" });
   if (messageId ?? e.telegram_msg_id)
     await tg.editarMensagem(
       messageId ?? e.telegram_msg_id,
-      `🔁 Vídeo longo de <b>${semana}</b> para refazer. Ele volta sozinho quando uma ficha de <code>fichas/${semana}/</code> mudar, ou use /longo_retentar ${semana}.`,
+      `🔁 Vídeo longo de <b>${semana}</b> para refazer${via ? ` (pelo ${via})` : ""}.${motivo ? `\n<i>${esc(motivo)}</i>\n` : ""} Ele volta sozinho quando uma ficha de <code>fichas/${semana}/</code> mudar, ou use /longo_retentar ${semana}.`,
     );
   return `🔁 longo de ${semana} marcado para refazer`;
 }
