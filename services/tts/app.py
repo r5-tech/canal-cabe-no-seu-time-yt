@@ -1,6 +1,8 @@
 """API de voz. POST /sintetizar -> grava o wav em DATA_DIR e devolve duração + palavras."""
 import hashlib
+import logging
 import os
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -37,14 +39,28 @@ class Pedido(BaseModel):
     motor: Literal["chatterbox", "kokoro", "gemini"] | None = Field(None, description="outro motor só nesta chamada (comparar vozes no painel)")
 
 
+_carga = {"pronto": False, "erro": None}
+
+
+def _carregar():
+    try:
+        tts.modelo()
+        _carga["pronto"] = True
+    except Exception as e:  # o pedido de voz tenta de novo e devolve o erro
+        _carga["erro"] = f"{type(e).__name__}: {e}"
+        logging.getLogger("tts").exception("falha ao carregar o modelo de voz")
+
+
 @app.on_event("startup")
 def carregar():
-    tts.modelo()
+    """Carrega o modelo em segundo plano: a porta abre na hora (o Gemini não espera o Chatterbox subir, e o
+    painel vê "carregando" em vez de conexão recusada). Um pedido ao Chatterbox nesse meio-tempo espera a trava."""
+    threading.Thread(target=_carregar, name="carregar-modelo", daemon=True).start()
 
 
 @app.get("/saude")
 def saude():
-    return {"ok": True, "versao": versao(), "motor": tts.MOTOR, "gemini": tts.motor_gemini.configurado()}
+    return {"ok": True, "versao": versao(), "motor": tts.MOTOR, "carregado": _carga["pronto"], "erroCarga": _carga["erro"], "gemini": tts.motor_gemini.configurado()}
 
 
 @app.get("/pronuncia")
