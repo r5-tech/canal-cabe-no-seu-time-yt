@@ -74,25 +74,50 @@ export const fraseTeste = (grafia) => `E o destaque da rodada foi ${limpar(grafi
 /** Uma frase só com os nomes, separados por vírgula: ouvir a pronúncia de uma ficha (ou semana) de uma vez. */
 export const fraseNomes = (nomes) => `${nomes.map((n) => limpar(n, 60)).filter(Boolean).slice(0, 15).join(", ")}.`;
 
-/** 🔊 de um nome do dicionário: ele dentro de uma frase de narração. */
+/** 🔊 de um nome do dicionário: ele dentro de uma frase de narração. Devolve { nome, aviso }. */
 export const ouvir = (grafia, motor) => sintetizarTeste(fraseTeste(grafia), motor);
-/** 🔊 dos nomes de uma ficha ou semana. */
+/** 🔊 dos nomes de uma ficha ou semana. Devolve { nome, aviso }. */
 export const ouvirNomes = (nomes, motor) => sintetizarTeste(fraseNomes(nomes), motor);
 
 /**
- * Gera `frase` no serviço de voz (ou reaproveita, se nem a frase nem o dicionário dos nomes dela mudaram)
- * e devolve o nome do wav.
+ * O que, no serviço de voz, muda o áudio: a versão (código e motor da produção) e, no Gemini, voz e modelo.
+ * Entra no nome dos testes, para um teste antigo não tocar depois de uma correção ou de trocar a voz.
+ */
+async function estadoVoz() {
+  try {
+    const r = await fetch(`${config.ttsUrl}/saude`, { signal: AbortSignal.timeout(3000) });
+    return r.ok ? await r.json() : {};
+  } catch {
+    return {};
+  }
+}
+const chaveEstado = (e, motor) => `${e.versao ?? ""}${motor === "gemini" ? `|${e.gemini?.voz ?? ""}|${e.gemini?.modelo ?? ""}` : ""}`;
+
+/** Qual voz o Gemini usou: a pronta de teste avisa que a sua não está configurada. */
+export function avisoVozGemini(e) {
+  const g = e?.gemini;
+  if (!g) return null;
+  return g.vozPropria
+    ? `Gemini com a sua voz (${g.voz})`
+    : `⚠️ Gemini com a voz pronta "${g.voz}", não a sua: crie a sua voz no Google AI Studio e ponha o ID em GEMINI_VOZ (services/worker/.env), depois docker compose up -d tts`;
+}
+
+/**
+ * Gera `frase` no serviço de voz (ou reaproveita, se nem a frase, nem o dicionário dos nomes dela, nem o
+ * serviço de voz mudaram) e devolve { nome do wav, aviso de qual voz o Gemini usou }.
  */
 async function sintetizarTeste(frase, motor) {
   motor = motor === "gemini" ? "gemini" : undefined; // undefined: o motor da produção
+  const estado = await estadoVoz();
   const usados = ler().filter((n) => temNome(frase, n.grafia)).map((n) => `${n.grafia}=${n.fala}`).join(";");
-  const nome = nomeTeste(`${frase}|${usados}${motor ? `|${motor}` : ""}`);
-  if (fs.existsSync(path.join(PASTA_TESTE(), `${nome}.wav`))) return nome;
+  const nome = nomeTeste(`${frase}|${usados}${motor ? `|${motor}` : ""}|${chaveEstado(estado, motor)}`);
+  const aviso = motor === "gemini" ? avisoVozGemini(estado) : null;
+  if (fs.existsSync(path.join(PASTA_TESTE(), `${nome}.wav`))) return { nome, aviso };
   await pedirVoz({ texto: frase, arquivo: `teste-pronuncia/${nome}.wav`, ...(motor ? { motor } : {}) });
   // só os testes mais recentes ficam
   const velhos = fs.readdirSync(PASTA_TESTE()).filter((n) => n.endsWith(".wav")).map((n) => [n, fs.statSync(path.join(PASTA_TESTE(), n)).mtimeMs]).sort((a, b) => b[1] - a[1]).slice(30);
   for (const [n] of velhos) fs.rmSync(path.join(PASTA_TESTE(), n), { force: true });
-  return nome;
+  return { nome, aviso };
 }
 
 /** POST /sintetizar no serviço de voz, com mensagens que fazem sentido no painel. */
@@ -122,43 +147,64 @@ async function pedirVoz(corpo) {
 
 // ── 🎙 comparar: a narração de uma ficha no Gemini, cena a cena, ao lado da voz atual ──
 const PASTA_COMPARAR = (id) => path.join(config.dataDir, "public", "teste-voz", id);
-/** Nome do arquivo da cena no Gemini: muda quando a narração ou o dicionário dos nomes dela mudam. */
-function arquivoComparar(texto, cena, nomes) {
+const MANIFESTO = (id) => path.join(PASTA_COMPARAR(id), "gemini.json");
+const lerManifesto = (id) => {
+  try {
+    return JSON.parse(fs.readFileSync(MANIFESTO(id), "utf8"));
+  } catch {
+    return {};
+  }
+};
+/** O que o áudio de uma cena diz: a narração e o dicionário dos nomes dela. */
+function chaveTexto(texto, nomes) {
   const usados = nomes.filter((n) => temNome(texto, n.grafia)).map((n) => `${n.grafia}=${n.fala}`).join(";");
-  return `gemini-${cena}-${nomeTeste(`${texto}|${usados}`).slice(0, 10)}.wav`;
+  return nomeTeste(`${texto}|${usados}`);
 }
 
-/** As cenas da ficha que já têm a versão Gemini atual: Map cena -> nome do arquivo. */
+/**
+ * As cenas da ficha com a versão Gemini da narração atual: Map cena -> nome do arquivo. Uma cena cuja
+ * narração ou dicionário mudou some até ser gerada de novo.
+ */
 export function cenasGemini(id, narracoes, nomes = ler()) {
+  const man = lerManifesto(id);
   const out = new Map();
   narracoes.forEach((t, i) => {
     const cena = `cena-${String(i + 1).padStart(2, "0")}`;
-    const arq = arquivoComparar(t, cena, nomes);
-    if (fs.existsSync(path.join(PASTA_COMPARAR(id), arq))) out.set(cena, arq);
+    const e = man[cena];
+    if (e && e.texto === chaveTexto(t, nomes) && fs.existsSync(path.join(PASTA_COMPARAR(id), e.arquivo))) out.set(cena, e.arquivo);
   });
   return out;
 }
 
-/** Gera no Gemini as cenas que faltam (ou todas, com `forcar`). Devolve o texto do aviso. */
+/**
+ * Gera no Gemini as cenas que faltam ou mudaram (narração, dicionário, serviço de voz, voz ou modelo do Gemini);
+ * todas, com `forcar`. Devolve o texto do aviso.
+ */
 export async function compararGemini(id, narracoes, { forcar = false } = {}) {
   if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id)) throw new Error("ficha inválida");
   const nomes = ler();
   const pasta = PASTA_COMPARAR(id);
+  fs.mkdirSync(pasta, { recursive: true });
+  const estado = await estadoVoz();
+  const man = lerManifesto(id);
   let feitas = 0;
   const avisos = [];
   for (const [i, texto] of narracoes.entries()) {
     const cena = `cena-${String(i + 1).padStart(2, "0")}`;
-    const arq = arquivoComparar(texto, cena, nomes);
-    if (!forcar && fs.existsSync(path.join(pasta, arq))) continue;
+    const chave = chaveTexto(texto, nomes);
+    const completa = nomeTeste(`${chave}|${chaveEstado(estado, "gemini")}`);
+    const arq = `gemini-${cena}-${completa.slice(0, 10)}.wav`;
+    if (!forcar && man[cena]?.completa === completa && fs.existsSync(path.join(pasta, arq))) continue;
     const r = await pedirVoz({ texto, arquivo: `teste-voz/${id}/${arq}`, motor: "gemini" });
     avisos.push(...(r.avisos ?? []));
-    // tira as versões antigas desta cena
     for (const n of fs.readdirSync(pasta)) if (n.startsWith(`gemini-${cena}-`) && n !== arq) fs.rmSync(path.join(pasta, n), { force: true });
+    man[cena] = { arquivo: arq, texto: chave, completa };
+    fs.writeFileSync(MANIFESTO(id), JSON.stringify(man));
     feitas++;
   }
   log(`comparar no Gemini: ${id}, ${feitas} cena(s)`);
   const base = feitas ? `Narração no Gemini pronta (${feitas} cena${feitas > 1 ? "s" : ""}): ouça ao lado da voz atual em cada cena` : "As cenas já estavam geradas no Gemini";
-  return avisos.length ? `${base}. ⚠️ ${avisos.length} cena(s) com conferência fraca` : base;
+  return [avisos.length ? `${base}. ⚠️ ${avisos.length} cena(s) com conferência fraca` : base, avisoVozGemini(estado)].filter(Boolean).join(". ");
 }
 
 export function arquivoComparacao(id, nome) {

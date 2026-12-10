@@ -6,9 +6,10 @@ A voz: GEMINI_VOZ com o ID de uma voz sua criada no Google AI Studio (replicaç�
 referência e a gravação de consentimento, as duas na sua voz) — algo como "voice_xxx" —, ou o nome de uma voz
 pronta ("Orus", "Kore"...) só para testar o caminho. O modelo: GEMINI_TTS_MODELO.
 
-Cada cena vai numa chamada só (a entonação sai mais natural que frase a frase). A API não devolve o tempo das
-palavras: o Whisper transcreve o áudio e casa com o texto, como no Chatterbox, e a mesma conferência pega
-corte, alucinação ou instrução lida em voz alta (aí tenta de novo).
+Cada cena vai numa chamada só (a entonação sai mais natural que frase a frase). O estilo de narração (GEMINI_TTS_ESTILO) vai
+como instrução de sistema, nunca junto do texto: junto, o modelo lia a instrução em voz alta. A API não devolve
+o tempo das palavras: o Whisper transcreve o áudio e casa com o texto, como no Chatterbox, e a mesma
+conferência pega corte, alucinação ou instrução lida (tenta de novo; a última tentativa vai sem estilo).
 """
 from __future__ import annotations
 
@@ -42,8 +43,8 @@ VOZ = _env("GEMINI_VOZ", "")
 VOZ_TESTE = "Orus"  # voz pronta, enquanto GEMINI_VOZ não tem a sua
 ESTILO = _env(
     "GEMINI_TTS_ESTILO",
-    "Narre em português do Brasil, como o narrador de um canal de futebol no YouTube: animado, ritmo ágil, "
-    "frases bem marcadas, pergunta com entonação de pergunta. Leia só o texto a seguir:",
+    "Você é o narrador de um canal de futebol no YouTube, em português do Brasil: animado, ritmo ágil, "
+    "frases bem marcadas, pergunta com entonação de pergunta. Fale exatamente o texto recebido, sem acrescentar nada.",
 )
 VELOCIDADE = float(_env("GEMINI_VELOCIDADE", "1.0").replace(",", "."))
 TENTATIVAS = int(_env("GEMINI_TENTATIVAS", "3"))
@@ -76,14 +77,21 @@ def modelo():
 
 
 # ------------------------------------------------------------------ API
-def _pedir(texto: str) -> tuple[bytes, str]:
+_sem_sistema = False  # o modelo recusou a instrução de sistema: o estilo deixa de ir
+
+
+def _pedir(texto: str, com_estilo: bool = True) -> tuple[bytes, str]:
+    """O texto vai sozinho no conteúdo; o estilo vai como instrução de sistema (no conteúdo, o modelo lia em voz alta)."""
+    global _sem_sistema
     corpo = {
-        "contents": [{"parts": [{"text": f"{ESTILO}\n\n{texto}" if ESTILO else texto}]}],
+        "contents": [{"role": "user", "parts": [{"text": texto}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {"languageCode": "pt-BR", "voiceConfig": {"voice": voz()}},
         },
     }
+    if com_estilo and ESTILO and not _sem_sistema:
+        corpo["systemInstruction"] = {"parts": [{"text": ESTILO}]}
     req = urllib.request.Request(
         f"{API}/models/{MODELO}:generateContent",
         data=json.dumps(corpo).encode(),
@@ -101,6 +109,10 @@ def _pedir(texto: str) -> tuple[bytes, str]:
                 log.warning("Gemini %s, tentando de novo: %s", e.code, msg[:200])
                 time.sleep(5 * 2**tentativa)
                 continue
+            if e.code == 400 and "systemInstruction" in corpo and re.search(r"system", msg, re.I):
+                log.warning("o modelo não aceita instrução de sistema: seguindo sem o estilo (%s)", msg[:200])
+                _sem_sistema = True
+                return _pedir(texto, com_estilo=False)
             raise RuntimeError(f"Gemini TTS respondeu {e.code}: {msg}") from None
     for parte in (j.get("candidates") or [{}])[0].get("content", {}).get("parts", []):
         dados = parte.get("inlineData") or parte.get("inline_data")
@@ -130,8 +142,10 @@ def sintetizar(texto: str, saida: Path, voz_: str = "", velocidade: float = 1.0)
     texto = limpar(texto)
     falar = pronuncia.aplicar(texto)  # só o dicionário de nomes: número e sigla o Gemini lê sozinho
     cands = []
-    for _ in range(max(1, TENTATIVAS)):
-        audio = _decodificar(*_pedir(falar))
+    n = max(2, TENTATIVAS)
+    for i in range(n):
+        # a última tentativa vai sem estilo: se o modelo insistir em ler a instrução, o texto puro resolve
+        audio = _decodificar(*_pedir(falar, com_estilo=i < n - 1))
         audio, _ = cortar_silencio(audio, limiar=0.03, relativo=True, margem=0.04)
         asr = cb.transcrever(audio)
         erro = cb.erro_transcricao(texto, asr)

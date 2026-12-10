@@ -418,8 +418,8 @@ async function rotear(req, res) {
     const nomes = String(dados.nomes ?? "").split("|").map((n) => n.trim()).filter(Boolean);
     try {
       if (!nomes.length) throw new Error("nenhum nome para ouvir");
-      const nome = await pron.ouvirNomes(nomes, dados.motor);
-      return voltar(res, `${destino}?${new URLSearchParams({ ouvir: nome })}#voz`);
+      const { nome, aviso } = await pron.ouvirNomes(nomes, dados.motor);
+      return voltar(res, `${destino}?${new URLSearchParams({ ouvir: nome, ...(aviso ? { msg: aviso } : {}) })}#voz`);
     } catch (e) {
       return voltar(res, destino, { erro: e.message });
     }
@@ -427,8 +427,8 @@ async function rotear(req, res) {
   if (url.pathname === "/pronuncia/ouvir") {
     const g = String(dados.grafia ?? "").trim();
     try {
-      const nome = await pron.ouvir(g, dados.motor);
-      return voltar(res, `/pronuncia?${new URLSearchParams({ ouvir: nome, g })}`);
+      const { nome, aviso } = await pron.ouvir(g, dados.motor);
+      return voltar(res, `/pronuncia?${new URLSearchParams({ ouvir: nome, g, ...(aviso ? { msg: aviso } : {}) })}`);
     } catch (e) {
       return voltar(res, "/pronuncia", { erro: e.message });
     }
