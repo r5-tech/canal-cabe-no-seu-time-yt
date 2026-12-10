@@ -64,7 +64,7 @@ export const ultimasRevisoes = (n = 15) => db.prepare("SELECT * FROM revisoes OR
 const OUT = () => path.join(config.dataDir, "out");
 /** Caminho do arquivo pedido em /midia/..., ou null. Só nomes conhecidos, nada de caminho livre. */
 export function arquivoMidia(nome) {
-  const m = String(nome).match(/^(\d{4}-w\d{2}(?:-\d{2}|-longo))(\.mp4|\.thumb\.jpg|\.previa\.mp4)$/);
+  const m = String(nome).match(/^(\d{4}-w\d{2}(?:-\d{2}|-longo)|avulso-\d{4}-\d{2}-\d{2})(\.mp4|\.thumb\.jpg|\.previa\.mp4)$/);
   if (!m) return null;
   const arq = path.join(OUT(), `${m[1]}${m[2]}`);
   return fs.existsSync(arq) ? arq : null;

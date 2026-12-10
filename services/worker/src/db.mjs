@@ -64,10 +64,11 @@ export const sh = {
   get: (id) => db.prepare("SELECT * FROM shorts WHERE id = ?").get(id),
   todos: () => db.prepare(`SELECT * FROM shorts ${ORDEM}`).all(),
   porStatus: (status) => db.prepare(`SELECT * FROM shorts WHERE status = ? ${ORDEM}`).all(status),
-  daSemana: (semana) => db.prepare(`SELECT * FROM shorts WHERE semana = ? ${ORDEM}`).all(semana),
+  /** Os shorts do top 10 da semana (o avulso, posicao 0, fica de fora: não conta para o longo nem para o lote). */
+  daSemana: (semana) => db.prepare(`SELECT * FROM shorts WHERE semana = ? AND posicao > 0 ${ORDEM}`).all(semana),
   contar: (status) => db.prepare("SELECT COUNT(*) AS n FROM shorts WHERE status = ?").get(status).n,
   inserir: (f, arquivo, hash) =>
-    db.prepare("INSERT INTO shorts (id, semana, posicao, arquivo, hash) VALUES (?, ?, ?, ?, ?)").run(f.id, f.semana, f.posicao, arquivo, hash),
+    db.prepare("INSERT INTO shorts (id, semana, posicao, arquivo, hash) VALUES (?, ?, ?, ?, ?)").run(f.id, f.semana, f.posicao ?? 0, arquivo, hash),
   atualizar: (id, campos) => {
     const chaves = Object.keys(campos);
     const sets = chaves.map((k) => `${k} = ?`).join(", ");
@@ -108,6 +109,9 @@ export const kv = {
   get: (k, padrao = null) => db.prepare("SELECT valor FROM kv WHERE chave = ?").get(k)?.valor ?? padrao,
   set: (k, v) => db.prepare("INSERT INTO kv (chave, valor) VALUES (?, ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor").run(k, String(v)),
 };
+
+/** "#7" no top 10, "extra" no short avulso (posicao 0). */
+export const rotulo = (e) => (e.posicao ? `#${e.posicao}` : "extra");
 
 /** Horário (ISO) escolhido à mão no painel para um short ("2026-w51-07") ou longo ("2026-w51-longo"), ou null. */
 export const movidoPara = (alvo) => kv.get(`mover:${alvo}`);

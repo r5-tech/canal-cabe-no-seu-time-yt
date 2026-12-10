@@ -25,6 +25,7 @@ sexta     o YouTube publica o vídeo longo às 18:00, com capítulos e o link de
 ```
 canal-cabe-no-seu-time-yt/
 ├─ fichas/<semana>/<semana>-NN.json   # uma ficha por short (NN = posição no top 10)
+├─ fichas/avulsos/<dia>.json          # short avulso (pauta do dia), fora do top 10 e do longo
 ├─ fichas/exemplo/                    # ficha modelo (Rômulo); o worker ignora esta pasta
 ├─ cerebro/PROMPT.md                  # instruções da tarefa semanal de scout
 ├─ cerebro/agenda.json                # gerado pela VPS: pauta de cada semana + fila de sugestões
@@ -41,7 +42,7 @@ canal-cabe-no-seu-time-yt/
 ├─ services/worker/                   # fila, Telegram, YouTube
 ├─ services/cerebro/                  # painel web: agenda, pautas, produção, views, resumo no Telegram (HTTPS pelo Caddy, login no Telegram)
 └─ tools/
-   ├─ validar-fichas.mjs              # valida as 10 fichas da semana antes do commit
+   ├─ validar-fichas.mjs              # valida as 10 fichas da semana (ou um avulso) antes do commit
    └─ gerar_sons.py                   # trilha scout-01 e efeitos (procedurais, sem direitos de terceiros)
 ```
 
@@ -78,6 +79,10 @@ No Studio, a composição `LongoScout` abre com o top 10 da Série B (2026-w49),
 | `veredito` (última, obrigatória) | preço e a pergunta | `topo`, `preco`, `conversao`, `tag`, `pergunta` |
 
 Toda cena tem `narracao` (números por extenso; 140 a 150 palavras no total, o que dá 60–65 s com a voz do canal). O `preparar.mjs` calcula a duração real depois da voz, e o Telegram avisa com ⚠️ se o short sair da meta (`DURACAO_MIN`/`DURACAO_MAX`). `fontes` é obrigatório: todo número do vídeo precisa de uma. `youtube.titulo/descricao/tags` são opcionais; sem eles o worker monta título, descrição com as fontes e hashtags. `capa.grande/linha` também é opcional: troca o número e o rótulo do gancho na thumbnail.
+
+### Short avulso (pauta do dia)
+
+Num dia sem short do top 10 (a agenda do painel mostra "+ pauta do dia"), dá para propor uma pauta de um dia só. O cérebro faz a ficha na rodada semanal em `fichas/avulsos/<dia>.json`, com `"avulso": true`, `id` = `avulso-<dia>`, `publicarEm` = `<dia>`, `semana` = a semana ISO do dia e sem `posicao`. O resto é igual a uma ficha do top 10. No vídeo e na capa, a contagem dá lugar a "EXTRA" e ao tema, e a cartela final chama para o comentário. O avulso não entra no vídeo longo, na playlist da semana nem no "aprovar a semana". Validação: `node tools/validar-fichas.mjs fichas/avulsos/<dia>.json`.
 
 ## Cor de cada série
 

@@ -40,8 +40,25 @@ export function fichasDaSemana(semana) {
     .sort((a, b) => (b.posicao ?? 0) - (a.posicao ?? 0));
 }
 
-/** Uma ficha pelo id ("2026-w50-07"). */
+/** Shorts avulsos: fichas/avulsos/<dia>.json, por dia. */
+export const caminhoAvulso = (dia) => path.join(config.fichasDir, "avulsos", `${dia}.json`);
+export function fichasAvulsas() {
+  const dir = path.join(config.fichasDir, "avulsos");
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n))
+    .sort()
+    .map((n) => lerFicha(path.join(dir, n)));
+}
+
+/** "#7" no top 10, "Avulso" no short avulso. */
+export const rotuloFicha = (f) => (f?.avulso || f?.posicao === 0 ? "Avulso" : `#${f?.posicao}`);
+
+/** Uma ficha pelo id ("2026-w50-07" ou "avulso-2026-12-12"). */
 export function ficha(id) {
+  const av = String(id ?? "").match(/^avulso-(\d{4}-\d{2}-\d{2})$/);
+  if (av) return fs.existsSync(caminhoAvulso(av[1])) ? lerFicha(caminhoAvulso(av[1])) : null;
   const m = String(id ?? "").match(/^(\d{4}-w\d{2})-\d{2}$/);
   if (!m) return null;
   const arquivo = path.join(config.fichasDir, m[1], `${id}.json`);

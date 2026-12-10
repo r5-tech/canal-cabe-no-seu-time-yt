@@ -1,6 +1,6 @@
 import { config } from "./config.mjs";
 import { pautas } from "./db.mjs";
-import { fichasDaSemana, semanasComFichas } from "./fichas.mjs";
+import { fichasAvulsas, fichasDaSemana, semanasComFichas } from "./fichas.mjs";
 import { TEMAS, dataLocal, segundaDaSemana, semanaDe, somarDias, temaDaRotacao } from "./semanas.mjs";
 import { ESTADO_SHORT, lerWorker } from "./worker.mjs";
 
@@ -23,9 +23,33 @@ export function diaPrevistoDoLongo(semana) {
 export const horaLocal = (iso) =>
   new Date(iso).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
 
+/** Um short (do top 10 ou avulso) na agenda: horário real se aprovado, o movido à mão ou o previsto. */
+function eventoShort(f, s, w, por) {
+  const [rotulo, grupo] = ESTADO_SHORT[s?.status ?? "draft"] ?? [s?.status, "fila"];
+  const base = {
+    tipo: "short",
+    titulo: f.avulso ? `${f.jogador?.nome ?? f.id} · avulso` : `#${f.posicao} ${f.jogador?.nome ?? f.id}`,
+    sub: f.jogador?.clube ?? "",
+    rotulo: s ? rotulo : "ficha no repositório",
+    grupo: s ? grupo : "fila",
+    link: `/ficha/${f.id}`,
+    youtube: s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `https://youtube.com/shorts/${s.youtube_id}` : null,
+  };
+  const movido = w.movidos?.[f.id];
+  const publicado = s?.status === "published" || (s?.status === "scheduled" && new Date(s.publish_at) <= new Date());
+  if (s?.status !== "so_longo" && !publicado) Object.assign(base, { alvo: f.id });
+  if (s?.publish_at) por(dataLocal(new Date(s.publish_at)), { ...base, iso: s.publish_at, hora: horaLocal(s.publish_at) });
+  else if (movido && s?.status !== "so_longo") por(dataLocal(new Date(movido)), { ...base, iso: movido, hora: horaLocal(movido), previsto: true, movido: true });
+  else {
+    const dia = diaPrevistoDoShort(f);
+    if (dia) por(dia, { ...base, iso: new Date(`${dia}T${config.horarioDiario}:00${config.fusoOffset}`).toISOString(), hora: config.horarioDiario, previsto: true });
+    else delete base.alvo;
+  }
+}
+
 /**
  * Tudo o que acontece no canal entre `ini` e `fim` (YYYY-MM-DD, inclusive), por dia.
- * Junta três fontes: o banco do worker (horário real de quem já foi aprovado), as fichas do repositório
+ * Junta as fontes: o banco do worker (horário real de quem já foi aprovado), as fichas do repositório
  * (dia previsto de quem ainda não foi) e as pautas do cérebro (semanas ainda sem fichas).
  * Devolve { "2026-12-07": [evento, ...] } com evento = { tipo, hora, iso, titulo, sub, grupo, rotulo, link, youtube, alvo? }.
  * `alvo` existe quando dá para mover o item no painel (short com dia próprio ou longo, ainda não publicados).
@@ -50,29 +74,7 @@ export function eventosEntre(ini, fim, w = lerWorker()) {
     const pauta = pautas.daSemana(semana);
     const segunda = segundaDaSemana(semana);
 
-    for (const f of fichas) {
-      const s = shortsW.get(f.id);
-      const [rotulo, grupo] = ESTADO_SHORT[s?.status ?? "draft"] ?? [s?.status, "fila"];
-      const base = {
-        tipo: "short",
-        titulo: `#${f.posicao} ${f.jogador?.nome ?? f.id}`,
-        sub: f.jogador?.clube ?? "",
-        rotulo: s ? rotulo : "ficha no repositório",
-        grupo: s ? grupo : "fila",
-        link: `/ficha/${f.id}`,
-        youtube: s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `https://youtube.com/shorts/${s.youtube_id}` : null,
-      };
-      const movido = w.movidos?.[f.id];
-      const publicado = s?.status === "published" || (s?.status === "scheduled" && new Date(s.publish_at) <= new Date());
-      if (s?.status !== "so_longo" && !publicado) Object.assign(base, { alvo: f.id });
-      if (s?.publish_at) por(dataLocal(new Date(s.publish_at)), { ...base, iso: s.publish_at, hora: horaLocal(s.publish_at) });
-      else if (movido && s?.status !== "so_longo") por(dataLocal(new Date(movido)), { ...base, iso: movido, hora: horaLocal(movido), previsto: true, movido: true });
-      else {
-        const dia = diaPrevistoDoShort(f);
-        if (dia) por(dia, { ...base, iso: new Date(`${dia}T${config.horarioDiario}:00${config.fusoOffset}`).toISOString(), hora: config.horarioDiario, previsto: true });
-        else delete base.alvo;
-      }
-    }
+    for (const f of fichas) eventoShort(f, shortsW.get(f.id), w, por);
 
     if (config.longo && (fichas.length || pauta)) {
       const l = longosW.get(semana);
@@ -104,6 +106,22 @@ export function eventosEntre(ini, fim, w = lerWorker()) {
         ? { tipo: "pauta", titulo: pauta.titulo, sub: TEMAS[pauta.tema] ?? pauta.tema, rotulo: "pauta agendada", grupo: "pauta", link: `/pauta/${pauta.id}` }
         : { tipo: "livre", titulo: "Semana sem pauta", sub: `rotação: ${TEMAS[temaDaRotacao(segunda)]}`, rotulo: "livre", grupo: "livre", link: "/pautas" });
     }
+  }
+  // shorts avulsos (pauta do dia): a ficha, se já chegou; senão a pauta esperando a rodada do cérebro
+  const avulsas = new Map(fichasAvulsas().filter((f) => !f.erro && f.publicarEm).map((f) => [f.publicarEm, f]));
+  for (const f of avulsas.values()) eventoShort(f, shortsW.get(f.id), w, por);
+  for (const p of pautas.comDia()) {
+    if (avulsas.has(p.dia) || p.status === "publicada") continue;
+    por(p.dia, {
+      tipo: "pautaDia",
+      titulo: p.titulo,
+      sub: "short avulso · o cérebro gera na rodada semanal",
+      rotulo: "pauta do dia",
+      grupo: "pauta",
+      link: `/pauta/${p.id}`,
+      hora: config.horarioDiario,
+      iso: new Date(`${p.dia}T${config.horarioDiario}:00${config.fusoOffset}`).toISOString(),
+    });
   }
   for (const evs of Object.values(dias)) evs.sort((a, b) => (a.hora ?? "").localeCompare(b.hora ?? ""));
   return dias;

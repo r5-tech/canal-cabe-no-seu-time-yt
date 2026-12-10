@@ -66,6 +66,16 @@ A aba mostra um contador com o que espera revisão. Cada short aparece com o ví
 
 Por baixo: o worker abre um servidor HTTP em `WORKER_PAINEL_PORTA` (padrão `8081`), só na rede interna do Docker (o compose não publica a porta), que exige o mesmo token de `data/painel-api.token`. Se o worker estiver fora do ar, a aba avisa e não deixa aprovar.
 
+### Pauta do dia (short avulso)
+
+Dias sem short do top 10 (o fim de uma semana fora do padrão, um dia liberado por um "mover") mostram **+ pauta do dia** na agenda. A pauta ganha o campo `dia` e vai para a lista `avulsos` do `agenda.json`. Na rodada semanal, o cérebro faz uma ficha avulsa para cada uma (`fichas/avulsos/<dia>.json`, sem `#N`, fora do longo, da playlist e do "aprovar a semana"). A partir daí o caminho é o de sempre: render, aprovação no Telegram ou no painel (grupo "Shorts avulsos" na aba Aprovar), publicação às `HORARIO_DIARIO` do dia.
+
+- A pauta segue o mesmo fluxo de status: agendada → em produção (a ficha chegou) → publicada.
+- Um dia por pauta: o painel recusa um dia que já tem pauta do dia e dias que já passaram.
+- **Prazo:** como o cérebro roda uma vez por semana, peça com pelo menos uma semana de antecedência. Com menos de 8 dias, a página avisa que pode não dar tempo.
+- Semanas que ainda esperam as fichas do top 10 não mostram "+ pauta do dia": os dias delas vão ser preenchidos pela rodada.
+- Também dá para propor pela aba Pautas, escolhendo o dia.
+
 ### Mover na agenda
 
 Cada short com dia próprio e cada vídeo longo que ainda não saiu tem um 📆 na agenda (e "mover" na página da ficha). A página de mover mostra onde ele está agora e os próximos 28 dias no mesmo horário: **Mover para cá** num dia livre, **⇄ Trocar com #X** num dia que já tem short (o outro vai para o horário atual deste), ou dia e hora à mão.

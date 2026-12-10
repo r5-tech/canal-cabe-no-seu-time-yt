@@ -80,7 +80,7 @@ function pendentes() {
   return { shorts, longos };
 }
 
-const RE_ID = /^\d{4}-w\d{2}-\d{2}$/;
+const RE_ID = /^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/;
 const RE_SEMANA = /^\d{4}-w\d{2}$/;
 
 async function rotear(req, res, aoAprovar) {

@@ -26,7 +26,7 @@ const CapaShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
   const COR = usePaleta();
   const g = ficha.cenas[0];
   const gancho = g.tipo === "gancho" ? g : null;
-  const grande = ficha.capa?.grande ?? gancho?.numero ?? `#${ficha.posicao}`;
+  const grande = ficha.capa?.grande ?? gancho?.numero ?? (ficha.avulso ? "?" : `#${ficha.posicao}`);
   const linha = ficha.capa?.linha ?? gancho?.rotulo ?? "";
   const nome = ficha.jogador.nome.toUpperCase();
   const info = [ficha.jogador.posicao, ficha.jogador.clube, ficha.jogador.idade ? `${ficha.jogador.idade} anos` : null]
@@ -43,12 +43,20 @@ const CapaShort: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
         </g>
       </svg>
 
-      {/* selo do top 10 */}
+      {/* selo do top 10 (no avulso, o tema) */}
       <div style={{ position: "absolute", top: 230, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 28 }}>
-        <Etiqueta tamanho={58} cheia>
-          TOP 10
-        </Etiqueta>
-        <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 170, color: COR.branco, lineHeight: 1 }}>#{ficha.posicao}</div>
+        {ficha.avulso ? (
+          <Etiqueta tamanho={58} cheia>
+            {ficha.tema.toUpperCase()}
+          </Etiqueta>
+        ) : (
+          <>
+            <Etiqueta tamanho={58} cheia>
+              TOP 10
+            </Etiqueta>
+            <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 170, color: COR.branco, lineHeight: 1 }}>#{ficha.posicao}</div>
+          </>
+        )}
       </div>
 
       {/* jogador */}

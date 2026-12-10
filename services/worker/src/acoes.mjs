@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { dentroDaJanela, diaDoShort, formatarLocal, horarioDoShort, proximoHorario } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
-import { kv, movidoPara, sh } from "./db.mjs";
+import { kv, movidoPara, rotulo, sh } from "./db.mjs";
 import { caminhoPronto, caminhoVideo, duracaoSegundos, executar, garantirThumb, gerarThumb, hashArquivo, lerFicha, limparArquivos, preparar, renderizar } from "./etapas.mjs";
 import * as tg from "./telegram.mjs";
 import * as ig from "./instagram.mjs";
@@ -38,12 +38,12 @@ function legendaQueCabe(cabecalho, linhas, limite = 1024) {
 
 const PENDENTES =["draft", "audio_ok", "rendered"];
 
-/** Arquivos fichas/<semana>/*.json (a pasta "exemplo" fica de fora). */
+/** Arquivos fichas/<semana>/*.json e fichas/avulsos/*.json (a pasta "exemplo" fica de fora). */
 function listarFichas() {
   if (!fs.existsSync(config.fichasDir)) return [];
   return fs
     .readdirSync(config.fichasDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && /^\d{4}-w\d{2}$/.test(d.name))
+    .filter((d) => d.isDirectory() && (/^\d{4}-w\d{2}$/.test(d.name) || d.name === "avulsos"))
     .flatMap((d) =>
       fs
         .readdirSync(path.join(config.fichasDir, d.name))
@@ -63,7 +63,7 @@ export function sincronizar() {
       log(`JSON inválido em ${arquivo}: ${e.message}`);
       continue;
     }
-    if (!f.id || !f.semana || !f.posicao) {
+    if (!f.id || !f.semana || (!f.posicao && !f.avulso)) {
       log(`ficha sem id/semana/posicao: ${arquivo}`);
       continue;
     }
@@ -71,10 +71,10 @@ export function sincronizar() {
     const atual = sh.get(f.id);
     if (!atual) {
       sh.inserir(f, arquivo, hash);
-      log(`[${f.id}] nova ficha na fila (#${f.posicao} de ${f.semana})`);
+      log(`[${f.id}] nova ficha na fila (${f.avulso ? `avulso de ${f.publicarEm}` : `#${f.posicao} de ${f.semana}`})`);
     } else if (atual.hash !== hash) {
       if (["rejected", "erro", ...PENDENTES].includes(atual.status)) {
-        sh.atualizar(f.id, { hash, arquivo, posicao: f.posicao, status: "draft", tentativas: 0, erro: null });
+        sh.atualizar(f.id, { hash, arquivo, posicao: f.posicao ?? 0, status: "draft", tentativas: 0, erro: null });
         log(`[${f.id}] JSON alterado, volta para a fila`);
       } else {
         sh.atualizar(f.id, { hash });
@@ -147,7 +147,7 @@ export async function processarProximo({ forcar = false } = {}) {
         : dur < config.duracaoMin || dur > config.duracaoMax
           ? `⚠️ ${dur.toFixed(1)} s (meta ${config.duracaoMin}–${config.duracaoMax} s)`
           : `⏱ ${dur.toFixed(1)} s`;
-    const cabecalho = `<b>#${f.posicao}</b> ${esc(f.jogador.nome)} · ${esc(f.tema)}\n${avisoDur}\n\n<b>Título:</b> ${esc(m.titulo)}\n\n<b>Fontes</b>`;
+    const cabecalho = `<b>${f.avulso ? "Avulso" : `#${f.posicao}`}</b> ${esc(f.jogador.nome)} · ${esc(f.tema)}\n${avisoDur}\n\n<b>Título:</b> ${esc(m.titulo)}\n\n<b>Fontes</b>`;
     const fontes = f.fontes.map((x) => `• <a href="${escAttr(x.url)}">${esc(x.titulo)}</a>`);
     const msg = await tg.enviarVideo(atual.video, legendaQueCabe(cabecalho, fontes), tg.botoesRevisao(atual.id));
     sh.atualizar(e.id, { status: "in_review", telegram_msg_id: msg.message_id, tentativas: 0, erro: null });
@@ -173,15 +173,15 @@ export async function aprovar(id, messageId, { via } = {}) {
   if (!publishAt) {
     // modo diário: #5, #4 e #3 não viram short publicado, aparecem só no vídeo longo
     sh.atualizar(id, { status: "so_longo", publish_at: null, ig_status: null });
-    if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>#${e.posicao}</b> ${esc(id)} aprovado${pelo} · só no vídeo longo`);
+    if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>${rotulo(e)}</b> ${esc(id)} aprovado${pelo} · só no vídeo longo`);
     log(`[${id}] aprovado (só no longo)`);
-    return `✅ #${e.posicao} ${id} · só no longo`;
+    return `✅ ${rotulo(e)} ${id} · só no longo`;
   }
   sh.atualizar(id, { status: "approved", publish_at: publishAt, ...(config.instagram ? { ig_status: "pendente", ig_tentativas: 0, ig_erro: null } : {}) });
   const quando = formatarLocal(publishAt);
-  if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>#${e.posicao}</b> ${esc(id)} aprovado${pelo} · publica em ${quando}`);
+  if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>${rotulo(e)}</b> ${esc(id)} aprovado${pelo} · publica em ${quando}`);
   log(`[${id}] aprovado para ${publishAt}`);
-  return `✅ #${e.posicao} ${id} · ${quando}`;
+  return `✅ ${rotulo(e)} ${id} · ${quando}`;
 }
 
 /** Aprova de uma vez todos os shorts da semana que estão em revisão. */
@@ -203,7 +203,7 @@ export async function rejeitar(id, messageId, { via, motivo } = {}) {
   if (msg)
     await tg.editarLegenda(
       msg,
-      `🔁 <b>#${e.posicao}</b> ${esc(id)} para refazer${via ? ` (pelo ${via})` : ""}.${motivo ? `\n<i>${esc(motivo)}</i>\n` : " "}Edite <code>fichas/${esc(e.semana)}/${esc(id)}.json</code> que ele volta pra fila.`,
+      `🔁 <b>${rotulo(e)}</b> ${esc(id)} para refazer${via ? ` (pelo ${via})` : ""}.${motivo ? `\n<i>${esc(motivo)}</i>\n` : " "}Edite <code>${esc(path.relative(config.repoDir, e.arquivo))}</code> que ele volta pra fila.`,
     );
   return `🔁 ${id} marcado para refazer`;
 }
@@ -221,7 +221,7 @@ export async function publicarAprovados() {
       sh.atualizar(e.id, { status: "scheduled", youtube_id: id, publish_at: publishAt, erro: null });
       const capa = await aplicarThumb(e, id);
       await tg.enviarMensagem(
-        `📅 <b>#${e.posicao}</b> ${esc(e.id)} no YouTube, publica em ${formatarLocal(publishAt)}\nhttps://youtu.be/${id}\n${capa}${config.instagram ? "\n📸 Instagram sai no mesmo horário" : ""}`,
+        `📅 <b>${rotulo(e)}</b> ${esc(e.id)} no YouTube, publica em ${formatarLocal(publishAt)}\nhttps://youtu.be/${id}\n${capa}${config.instagram ? "\n📸 Instagram sai no mesmo horário" : ""}`,
       );
     } catch (err) {
       sh.atualizar(e.id, { erro: err.message.slice(0, 2000) });
@@ -250,8 +250,8 @@ async function aplicarThumb(e, youtubeId) {
 /** Gera a capa de novo e, se o vídeo já subiu, reaplica no YouTube. */
 export async function reaplicarThumbShort(e) {
   await gerarThumb(fs.existsSync(caminhoPronto(e.id)) ? caminhoPronto(e.id) : e.arquivo, e.id);
-  if (!e.youtube_id) return `#${e.posicao} ${esc(e.id)}: 🖼 capa gerada; vai junto no upload`;
-  return `#${e.posicao} ${esc(e.id)}: ${await aplicarThumb(e, e.youtube_id)}`;
+  if (!e.youtube_id) return `${rotulo(e)} ${esc(e.id)}: 🖼 capa gerada; vai junto no upload`;
+  return `${rotulo(e)} ${esc(e.id)}: ${await aplicarThumb(e, e.youtube_id)}`;
 }
 
 /**
@@ -289,7 +289,7 @@ Gere um token novo e coloque em IG_TOKEN no .env.`);
     try {
       const id = await ig.publicarReel(e.video, lerFicha(e.arquivo));
       sh.atualizar(e.id, { ig_status: "publicado", ig_media_id: id, ig_erro: null });
-      await tg.enviarMensagem(`📸 <b>#${e.posicao}</b> ${esc(e.id)} publicado no Instagram`);
+      await tg.enviarMensagem(`📸 <b>${rotulo(e)}</b> ${esc(e.id)} publicado no Instagram`);
       log(`[${e.id}] publicado no Instagram (${id})`);
     } catch (err) {
       const t = (e.ig_tentativas ?? 0) + 1;
@@ -328,7 +328,7 @@ export function statusTexto() {
     .filter((e) => ["approved", "scheduled"].includes(e.status))
     .sort((a, b) => a.publish_at.localeCompare(b.publish_at))
     .slice(0, 10)
-    .map((e) => `• #${e.posicao} ${e.id} → ${formatarLocal(e.publish_at)}`)
+    .map((e) => `• ${rotulo(e)} ${e.id} → ${formatarLocal(e.publish_at)}`)
     .join("\n");
   return [
     `<b>Fila</b>${pausado() ? " (⏸ pausada)" : ""}`,
@@ -479,7 +479,7 @@ export async function comando(texto) {
         sh
           .todos()
           .filter((e) => !["published", "so_longo"].includes(e.status))
-          .map((e) => `#${e.posicao} ${e.id}: ${e.status}${e.erro ? " ⚠️" : ""}`)
+          .map((e) => `${rotulo(e)} ${e.id}: ${e.status}${e.erro ? " ⚠️" : ""}`)
           .join("\n") || "fila vazia"
       );
     case "/pausar":

@@ -4,7 +4,7 @@
 // YouTube, reagenda lá também (o Instagram sai junto, porque segue o publish_at).
 import { diaDoShort, formatarLocal, horarioDoShort } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
-import { kv, lg, movidoPara, sh } from "./db.mjs";
+import { kv, lg, movidoPara, rotulo, sh } from "./db.mjs";
 import { lerFicha } from "./etapas.mjs";
 import * as tg from "./telegram.mjs";
 import * as yt from "./youtube.mjs";
@@ -50,15 +50,15 @@ export async function moverShort(id, iso, { trocar = false, via = "painel" } = {
   const e = sh.get(id);
   if (!e) return `⚠️ ${id} ainda não chegou ao worker (ele lê as fichas a cada ciclo; tente em um minuto)`;
   if (e.status === "so_longo" || !diaDoShort({ ...e, publicarEm: publicarEmDe(e) }))
-    return `⚠️ #${e.posicao} sai só no vídeo longo, não tem dia próprio`;
+    return `⚠️ ${rotulo(e)} sai só no vídeo longo, não tem dia próprio`;
   if (e.status === "published" || (e.status === "scheduled" && ms(e.publish_at) <= Date.now()))
-    return `⚠️ #${e.posicao} ${id} já foi publicado`;
+    return `⚠️ ${rotulo(e)} ${id} já foi publicado`;
   const invalido = validarHorario(iso);
   if (invalido) return `⚠️ ${invalido}`;
   iso = new Date(iso).toISOString();
 
   const origem = horarioAtual(e);
-  if (origem && ms(origem) === ms(iso)) return `⚠️ #${e.posicao} já está em ${formatarLocal(iso)}`;
+  if (origem && ms(origem) === ms(iso)) return `⚠️ ${rotulo(e)} já está em ${formatarLocal(iso)}`;
   const outro = sh.todos().find((o) => o.id !== id && (() => {
     const h = horarioAtual(o);
     return h && ms(h) === ms(iso);
@@ -66,21 +66,21 @@ export async function moverShort(id, iso, { trocar = false, via = "painel" } = {
 
   let extra = "";
   if (outro) {
-    if (!trocar) return `⚠️ ${formatarLocal(iso)} já é do #${outro.posicao} ${outro.id}. Marque "trocar" para ele ir para o horário atual do #${e.posicao}.`;
-    if (outro.status === "published") return `⚠️ ${formatarLocal(iso)} é do #${outro.posicao} ${outro.id}, que já foi publicado`;
+    if (!trocar) return `⚠️ ${formatarLocal(iso)} já é do ${rotulo(outro)} ${outro.id}. Marque "trocar" para ele ir para o horário atual do ${rotulo(e)}.`;
+    if (outro.status === "published") return `⚠️ ${formatarLocal(iso)} é do ${rotulo(outro)} ${outro.id}, que já foi publicado`;
     if (!origem || validarHorario(origem))
-      return `⚠️ o horário atual do #${e.posicao} já passou, então não dá para trocar: mova o #${outro.posicao} antes para outro dia`;
+      return `⚠️ o horário atual do ${rotulo(e)} já passou, então não dá para trocar: mova o ${rotulo(outro)} antes para outro dia`;
     await aplicar(outro, origem);
-    extra = ` · #${outro.posicao} ${outro.id} foi para ${formatarLocal(origem)}`;
+    extra = ` · ${rotulo(outro)} ${outro.id} foi para ${formatarLocal(origem)}`;
   }
   await aplicar(e, iso);
 
   const noYt = e.status === "scheduled" ? " (reagendado no YouTube)" : "";
   log(`[${id}] movido para ${iso}${outro ? ` (troca com ${outro.id})` : ""}`);
   await tg
-    .enviarMensagem(`📆 <b>#${e.posicao}</b> ${esc(id)} movido${via ? ` pelo ${via}` : ""} para ${formatarLocal(iso)}${noYt}${esc(extra)}`)
+    .enviarMensagem(`📆 <b>${rotulo(e)}</b> ${esc(id)} movido${via ? ` pelo ${via}` : ""} para ${formatarLocal(iso)}${noYt}${esc(extra)}`)
     .catch((err) => log("aviso: Telegram:", err.message));
-  return `📆 #${e.posicao} ${id} → ${formatarLocal(iso)}${noYt}${extra}`;
+  return `📆 ${rotulo(e)} ${id} → ${formatarLocal(iso)}${noYt}${extra}`;
 }
 
 /** Move o vídeo longo da semana. */

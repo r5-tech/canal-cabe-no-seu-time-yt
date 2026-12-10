@@ -6,7 +6,7 @@ import * as auth from "./auth.mjs";
 import { importarProgramacaoInicial, pautas } from "./db.mjs";
 import { ficha } from "./fichas.mjs";
 import { esc, paginaEditar, paginaEntrar, paginaPautas } from "./html.mjs";
-import { paginaAgenda, paginaAprovar, paginaMover, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
+import { paginaAgenda, paginaAprovar, paginaMover, paginaPautaDia, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
 import { num, situacao, talvezResumoDiario, textoResumo } from "./resumo.mjs";
 import * as tg from "./telegram.mjs";
 import { urlPainel, verificarTunel } from "./tunel.mjs";
@@ -119,7 +119,7 @@ const aplicar = (fn) => {
   return r;
 };
 
-const RE_MOVER = /^\/mover\/(\d{4}-w\d{2}-(?:\d{2}|longo))$/;
+const RE_MOVER = /^\/mover\/(\d{4}-w\d{2}-(?:\d{2}|longo)|avulso-\d{4}-\d{2}-\d{2})$/;
 
 /** Evento atual do alvo e os próximos 28 dias com o que tem em cada um (para a página de mover). */
 function dadosMover(alvo) {
@@ -176,6 +176,10 @@ async function rotear(req, res) {
     const html = (h) => enviar(res, 200, "text/html", h);
     if (url.pathname === "/") return html(paginaHoje(situacao(), montarAgenda(), flash));
     if (url.pathname === "/agenda") return html(paginaAgenda(url.searchParams.get("mes"), flash));
+    if (url.pathname === "/pauta-do-dia") {
+      const dia = url.searchParams.get("dia");
+      return html(paginaPautaDia(dia, /^\d{4}-\d{2}-\d{2}$/.test(dia ?? "") ? pautas.doDia(dia) : null, flash));
+    }
     if ((rota = m(RE_MOVER))) return html(paginaMover(rota[1], ...dadosMover(rota[1]), flash));
     if (url.pathname === "/pautas") return html(paginaPautas({ ...montarAgenda(), atualizadoEm: ultimaExportacao() }, pautas.historico(), flash));
     if (url.pathname === "/producao") return html(paginaProducao(lerWorker(), pautas));
@@ -188,7 +192,7 @@ async function rotear(req, res) {
     }
     if (url.pathname === "/telegram") return html(paginaTelegram(flash, auth.sessoesAtivas()));
     if ((rota = m(/^\/semana\/(\d{4}-w\d{2})$/))) return html(paginaSemana(rota[1], lerWorker(), pautas.daSemana(rota[1]), statsPorRef()));
-    if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2})(\.json)?$/))) {
+    if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})(\.json)?$/))) {
       const f = ficha(rota[1]);
       if (!f) return voltar(res, "/producao", { erro: "ficha não encontrada" });
       if (rota[2]) return enviar(res, 200, "application/json", fs.readFileSync(f.arquivo, "utf8"));
@@ -248,6 +252,29 @@ async function rotear(req, res) {
   if (url.pathname === "/telegram/resumo") {
     const r = await tg.enviar(textoResumo());
     return voltar(res, "/telegram", r ? { msg: "Resumo enviado no Telegram" } : { erro: "não consegui enviar (veja os logs do cérebro)" });
+  }
+
+  if (url.pathname === "/pautas/dia") {
+    const dia = String(dados.dia ?? "");
+    try {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || dia <= dataLocal()) throw new Error("escolha um dia a partir de amanhã");
+      const ocupada = pautas.doDia(dia);
+      if (ocupada) throw new Error(`o dia já tem a pauta #${ocupada.id}: ${ocupada.titulo}`);
+      const p = aplicar(() => {
+        const nova = pautas.sugerir({ ...dados, origem: "front" });
+        try {
+          pautas.paraDia(nova.id, dia);
+        } catch (e) {
+          pautas.descartar(nova.id); // não deixa a sugestão solta na fila
+          throw e;
+        }
+        return nova;
+      });
+      tg.enviar(`🧠 Pauta do dia ${esc(dia.split("-").reverse().join("/"))} (short avulso) pelo painel:\n<b>${esc(p.titulo)}</b>\nO cérebro gera a ficha na rodada semanal.\n${tg.linkPainel(`/pauta/${p.id}`)}`);
+      return voltar(res, `/agenda?mes=${dia.slice(0, 7)}`, { msg: `Pauta #${p.id} agendada para o dia ${dia.split("-").reverse().join("/")} (short avulso)` });
+    } catch (e) {
+      return voltar(res, `/pauta-do-dia?dia=${encodeURIComponent(dia)}`, { erro: e.message });
+    }
   }
 
   try {
