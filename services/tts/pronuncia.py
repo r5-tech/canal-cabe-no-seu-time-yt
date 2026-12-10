@@ -18,7 +18,16 @@ from pathlib import Path
 from num2words import num2words
 
 log = logging.getLogger("tts.pronuncia")
-ARQUIVO = Path(os.environ.get("PRONUNCIA_PATH", Path(__file__).resolve().parents[2] / "cerebro" / "pronuncia.json"))
+def _arquivo_padrao() -> Path:
+    """Sem PRONUNCIA_PATH: cerebro/pronuncia.json do repositório (rodando fora do Docker). No container o
+    código fica em /app, sem as pastas de cima: aí é o caminho do volume do compose."""
+    for pasta in Path(__file__).resolve().parents:
+        if (pasta / "cerebro" / "pronuncia.json").is_file():
+            return pasta / "cerebro" / "pronuncia.json"
+    return Path("/repo/cerebro/pronuncia.json")
+
+
+ARQUIVO = Path(os.environ.get("PRONUNCIA_PATH") or _arquivo_padrao())
 
 _cache: dict = {"mtime": None, "dic": {}, "re": None}
 
