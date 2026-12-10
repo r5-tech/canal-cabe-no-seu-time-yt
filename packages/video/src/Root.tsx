@@ -7,6 +7,7 @@ import { LongoScout } from "./LongoScout";
 import { fichaSchema, longoSchema } from "./schema";
 import { ShortScout, type ShortScoutProps } from "./ShortScout";
 import { THUMB_LONGO, THUMB_SHORT, ThumbLongo, ThumbShort } from "./Thumb";
+import { THUMB_HERO_LARGO, THUMB_HERO_SHORT, ThumbHeroLargo, ThumbHeroShort } from "./ThumbHero";
 import { ALTURA, duracaoTotalFrames, FPS, LARGURA } from "./timing";
 import { ALTURA_LONGO, capitulosLongo, LARGURA_LONGO, layoutLongo } from "./timingLongo";
 
@@ -49,6 +50,22 @@ export const RemotionRoot: React.FC = () => (
       width={THUMB_SHORT.w}
       height={THUMB_SHORT.h}
       calculateMetadata={({ props }) => ({ props: { ficha: fichaSchema.parse(props.ficha) } })}
+    />
+    <Still
+      id="ThumbHeroShort"
+      component={ThumbHeroShort}
+      defaultProps={{ ficha: fichaSchema.parse(exemplo) as ShortScoutProps }}
+      width={THUMB_HERO_SHORT.w}
+      height={THUMB_HERO_SHORT.h}
+      calculateMetadata={({ props }) => ({ props: { ...props, ficha: fichaSchema.parse(props.ficha) } })}
+    />
+    <Still
+      id="ThumbHeroLargo"
+      component={ThumbHeroLargo}
+      defaultProps={{ ficha: fichaSchema.parse(exemplo) as ShortScoutProps }}
+      width={THUMB_HERO_LARGO.w}
+      height={THUMB_HERO_LARGO.h}
+      calculateMetadata={({ props }) => ({ props: { ...props, ficha: fichaSchema.parse(props.ficha) } })}
     />
     <Still
       id="ThumbLongo"

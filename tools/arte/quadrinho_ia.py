@@ -1,0 +1,85 @@
+"""Arte "quadrinho" do jogador redesenhada por IA (Gemini / Nano Banana).
+
+Diferente do quadrinho.py (filtro), aqui a foto serve só de REFERÊNCIA DE ROSTO:
+a IA desenha uma cena nova na pose padrão do canal (busto de frente, braços cruzados),
+com camisa lisa na cor da série, sem escudo nem patrocinador. Depois o fundo sai no rembg.
+
+Uso (na VPS, com GEMINI_API_KEY no ambiente):
+  python3 tools/arte/quadrinho_ia.py foto1.jpg [foto2.jpg ...] -o saida.png --cor "#FF8A3D"
+Modelo: GEMINI_IMAGE_MODEL (padrão gemini-2.5-flash-image; troque pelo id do Nano Banana mais novo).
+Saída: PNG transparente para o campo `arte` da ficha. Código 2 = o modelo recusou ou não devolveu
+imagem (o pipeline cai na pixel art).
+"""
+import argparse
+import base64
+import json
+import mimetypes
+import os
+import sys
+import urllib.error
+import urllib.request
+
+API = "https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
+
+PROMPT = """Redraw the person in the reference photo(s) as an ORIGINAL comic-book illustration.
+Use the photos ONLY to capture the person's face: face shape, skin tone, hairstyle and hair color, beard.
+Do NOT copy the photo's pose, angle, framing, lighting, gesture or background.
+
+New scene, always the same for this channel:
+- head-and-shoulders bust down to mid-chest, facing the camera straight on, arms crossed, confident half smile
+- plain football jersey in solid color {cor} with a simple V collar; NO crest, NO logo, NO sponsor, NO text, NO numbers, NO stripes
+- bold black ink outlines, flat cel shading with 2-3 tones, saturated colors, modern sports comic style
+- flat solid light gray background (#DDDDDD), nothing else in the background
+- the whole head and shoulders inside the frame, centered
+"""
+
+
+def gerar(fotos: list[str], cor: str, modelo: str, chave: str) -> bytes:
+    partes = [{"text": PROMPT.format(cor=cor)}]
+    for f in fotos:
+        mime = mimetypes.guess_type(f)[0] or "image/jpeg"
+        with open(f, "rb") as fh:
+            partes.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(fh.read()).decode()}})
+    corpo = {
+        "contents": [{"parts": partes}],
+        "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "3:4"}},
+    }
+    req = urllib.request.Request(
+        API.format(modelo=modelo),
+        data=json.dumps(corpo).encode(),
+        headers={"Content-Type": "application/json", "x-goog-api-key": chave},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            resp = json.load(r)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"erro da API ({e.code}): {e.read().decode()[:500]}")
+    for cand in resp.get("candidates", []):
+        for p in cand.get("content", {}).get("parts", []):
+            dado = p.get("inlineData") or p.get("inline_data")
+            if dado:
+                return base64.b64decode(dado["data"])
+    motivo = json.dumps(resp.get("promptFeedback") or [c.get("finishReason") for c in resp.get("candidates", [])])
+    print(f"o modelo não devolveu imagem: {motivo}", file=sys.stderr)
+    sys.exit(2)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("fotos", nargs="+", help="1 a 3 fotos do jogador (só como referência de rosto)")
+    ap.add_argument("-o", "--saida", required=True)
+    ap.add_argument("--cor", default="#FF8A3D", help="cor da camisa (o acento da série)")
+    ap.add_argument("--bruto", help="salva também a imagem crua da IA (com fundo), para revisar")
+    a = ap.parse_args()
+
+    chave = os.environ.get("GEMINI_API_KEY") or sys.exit("defina GEMINI_API_KEY")
+    modelo = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
+    png = gerar(a.fotos, a.cor, modelo, chave)
+    if a.bruto:
+        open(a.bruto, "wb").write(png)
+
+    # tira o fundo cinza chapado: o mesmo modelo leve de pessoas do quadrinho.py
+    from rembg import new_session, remove
+
+    open(a.saida, "wb").write(remove(png, session=new_session("u2net_human_seg")))
+    print(a.saida)

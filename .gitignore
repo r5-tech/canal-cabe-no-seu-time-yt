@@ -7,3 +7,6 @@ data/
 # trilha e efeitos do canal (gerados por tools/gerar_sons.py) fazem parte do repositório
 !assets/**/*.wav
 __pycache__/
+
+# arte de jogador gerada de foto: fica só na VPS, nunca no repositório
+packages/video/public/arte/
