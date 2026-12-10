@@ -103,7 +103,11 @@ async function pedirVoz(corpo) {
     body: JSON.stringify(corpo),
     signal: AbortSignal.timeout(290_000), // o Chatterbox em CPU pode estar ocupado com um vídeo
   }).catch((e) => {
-    throw new Error(e.name === "TimeoutError" ? "o serviço de voz está ocupado (renderizando?); tente daqui a pouco" : `serviço de voz fora do ar (${e.cause?.code ?? e.message})`);
+    const cod = e.cause?.code ?? e.code;
+    if (e.name === "TimeoutError") throw new Error("o serviço de voz está ocupado (renderizando ou carregando o modelo); tente daqui a pouco");
+    if (cod === "ECONNREFUSED") throw new Error("o serviço de voz está iniciando; tente de novo em 1 ou 2 minutos (se continuar: docker compose logs --tail=50 tts)");
+    if (cod === "ENOTFOUND" || cod === "EAI_AGAIN") throw new Error("o serviço de voz (container tts) não está rodando: docker compose ps tts e docker compose logs --tail=50 tts");
+    throw new Error(`serviço de voz fora do ar (${cod ?? e.message})`);
   });
   if (!r.ok) {
     const txt = await r.text();
