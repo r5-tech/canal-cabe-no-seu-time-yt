@@ -48,6 +48,41 @@ export async function mover({ alvo, quando, trocar }) {
   return j;
 }
 
+// ── arte do jogador na capa (🎨): o worker gera com o Nano Banana; o painel manda a foto e escolhe ──
+export async function estadoArte(id) {
+  try {
+    return await worker(`/arte/${id}`);
+  } catch (e) {
+    return { erro: /fetch failed|ECONNREFUSED/.test(`${e.message} ${e.cause?.code}`) ? "o worker não respondeu (está rodando a versão nova?)" : e.message };
+  }
+}
+
+export async function enviarFotoArte(id, buf) {
+  const r = await fetch(`${config.workerUrl}/arte/${id}/foto`, {
+    method: "POST",
+    headers: { "x-painel-token": tokenApi(), "content-type": "application/octet-stream" },
+    body: buf,
+    signal: AbortSignal.timeout(60_000),
+  });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok && j.ok, texto: j.texto ?? j.erro ?? `worker respondeu ${r.status}` };
+}
+
+/** acao: usar | outra | sem | tirar. "usar" e "tirar" ficam no histórico da ficha. */
+export async function acaoArte(id, acao) {
+  const j = await worker(`/arte/${id}/acao`, { acao });
+  if (j.ok && ["usar", "tirar"].includes(acao))
+    db.prepare("INSERT INTO revisoes (alvo, acao, motivo, resultado) VALUES (?, ?, ?, ?)").run(id, acao === "usar" ? "arte_aprovada" : "arte_retirada", null, j.texto ?? null);
+  return j;
+}
+
+/** Prévia da capa com a arte candidata (data/arte/candidatas/<id>.capa.jpg). */
+export function arquivoPreviaArte(id) {
+  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id)) return null;
+  const arq = path.join(config.dataDir, "arte", "candidatas", `${id}.capa.jpg`);
+  return fs.existsSync(arq) ? arq : null;
+}
+
 /** acao: aprovar | refazer | aprovar_semana | aprovar_longo | refazer_longo */
 export async function revisar({ acao, id, semana, motivo }) {
   const j = await worker("/revisao", { acao, id, semana, motivo });

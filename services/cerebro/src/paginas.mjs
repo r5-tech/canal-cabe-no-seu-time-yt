@@ -117,6 +117,46 @@ export function paginaAgenda(mesParam, flash) {
   );
 }
 
+// ───────────────────────── Arte na capa ─────────────────────────
+/**
+ * A arte do jogador em quadrinho (Nano Banana) na capa do short: mandar a foto, ver a prévia, usar ou gerar outra.
+ * `a` vem do worker (estadoArte); `capaAtual` é a versão (mtime) da capa em data/out, para furar o cache.
+ */
+export function paginaArte(id, a, capaAtual, flash) {
+  const gerando = a?.estado === "gerando";
+  const botao = (acao, rotulo, cls = "") =>
+    `<form class="inline" method="post" action="/arte/${esc(id)}/acao"><input type="hidden" name="acao" value="${acao}"><button${cls ? ` class="${cls}"` : ""}>${rotulo}</button></form>`;
+  const capa = capaAtual ? `<div><img src="/midia/${esc(id)}.thumb.jpg?v=${capaAtual}" alt="capa atual"><p class="desc">Capa atual${a?.aprovada ? " (com arte)" : ""}</p></div>` : "";
+  const candidata = a?.candidata
+    ? `<div><img src="/arte-previa/${esc(id)}.jpg?v=${a.candidata}" alt="capa com a arte nova"><p class="desc">Com a arte nova</p></div>`
+    : "";
+  const corpo = !a || a.erro && !a.id
+    ? `<div class="msg erro">Não consegui falar com o worker: ${esc(a?.erro ?? "sem resposta")}</div>`
+    : `${!a.chave ? `<div class="msg erro">Falta a <code>GEMINI_API_KEY</code> em <code>services/worker/.env</code> (chave do Google AI Studio). Depois: <code>docker compose up -d worker</code>.</div>` : ""}
+    ${gerando ? `<div class="card alerta"><b>🎨 Gerando a arte…</b><p class="desc">Leva até 1 minuto. Esta página se atualiza sozinha.</p></div>` : ""}
+    ${a.estado === "erro" ? `<div class="msg erro">${esc(a.erro)}</div>` : ""}
+    ${capa || candidata ? `<div class="arte-grade" style="max-width:700px">${capa}${candidata}</div>` : ""}
+    ${a.candidata && !gerando ? `<div class="acoes">${botao("usar", "✅ Usar na capa")}${botao("outra", "🔁 Outra versão", "sec")}${botao("sem", "❌ Descartar", "sec")}</div>
+      <p class="desc">${a.noYoutube ? "O vídeo já subiu: usar troca a capa no YouTube na hora." : "A capa nova vai junto no upload."}</p>` : ""}
+    ${!gerando ? `<h2>${a.foto ? "Mandar outra foto" : "Mandar a foto do jogador"}</h2>
+    <form class="card" method="post" action="/arte/${esc(id)}/foto" enctype="multipart/form-data">
+      <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required>
+      <ul class="desc"><li>de frente, rosto nítido, sem óculos escuros nem boné</li><li>pode ser a arte de apresentação do clube: o rosto é recortado e o escudo e os patrocinadores ficam de fora</li><li>JPG, PNG ou WebP, até 15 MB (foto de iPhone em HEIC: exporte como JPG)</li></ul>
+      <div class="acoes"><button${a.chave ? "" : " disabled"}>🎨 Gerar a arte</button></div>
+    </form>` : ""}
+    ${a.aprovada && !gerando ? `<p>${botao("tirar", "↩️ Tirar a arte e voltar para a capa de sempre", "perigo")}</p>` : ""}
+    <p class="desc">A foto e a arte ficam só no servidor (<code>data/arte/</code>), nunca no repositório. A IA pode recusar gerar a partir de uma pessoa real: aí a capa continua a de sempre.</p>`;
+  return pagina(
+    `Arte · ${a?.jogador ?? id}`,
+    `<p class="sub"><a href="/aprovar">← aprovar</a> · <a href="/ficha/${esc(id)}">ficha</a></p>
+    <h1>🎨 Arte na capa · ${esc(a?.jogador ?? id)}</h1>
+    <p class="sub">O jogador em quadrinho (Nano Banana), com a camisa na cor da série, na capa "hero" do short. O mesmo que o /arte do Telegram.</p>
+    ${avisos(flash)}${corpo}`,
+    "/aprovar",
+    gerando ? { recarregar: 4 } : {},
+  );
+}
+
 // ───────────────────────── Mover ─────────────────────────
 /**
  * Mover um short ou o longo. `ev` é o evento atual (de eventosEntre), `dias` os próximos dias com o que já
@@ -307,7 +347,7 @@ export function paginaFicha(f, s, stats, revisoes = []) {
     ${s?.status === "in_review" ? `<div class="card alerta"><b>👀 Esperando sua aprovação</b><div class="acoes"><a class="botao" href="/aprovar">Assistir e aprovar</a></div></div>` : ""}
     ${s?.erro ? `<div class="msg erro">${esc(s.erro.slice(0, 800))}</div>` : ""}
     ${revisoes.length ? `<div class="card"><h3>Revisões pelo painel</h3><ul class="lista">${revisoes.map((r) => `<li><span class="hora" style="min-width:110px">${quando(`${r.em.replace(" ", "T")}Z`)}</span><span>${esc(r.acao.replace("_", " "))}${r.motivo ? ` · <i>${esc(r.motivo)}</i>` : ""}</span></li>`).join("")}</ul></div>` : ""}
-    ${s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `<p><a class="botao sec" href="https://youtube.com/shorts/${s.youtube_id}" target="_blank" rel="noopener">Abrir no YouTube ↗</a></p>` : ""}
+    <p class="acoes">${s ? `<a class="botao sec" href="/arte/${esc(f.id)}">🎨 Arte na capa</a>` : ""}${s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `<a class="botao sec" href="https://youtube.com/shorts/${s.youtube_id}" target="_blank" rel="noopener">Abrir no YouTube ↗</a>` : ""}</p>
     <h2>Roteiro</h2>
     <div class="card">${(f.cenas ?? [])
       .map((c) => `<div class="cena"><div class="tipo">${esc(c.tipo)}</div><div>${(CAMPOS_CENA[c.tipo] ?? (() => ""))(c)}</div><p class="narr">“${esc(c.narracao)}”</p></div>`)
@@ -440,7 +480,7 @@ function cardShort(s) {
     <p class="desc">⏱ <span${fora ? ' style="color:var(--ambar)"' : ""}>${duracaoTxt(s.duracao)}${fora ? ` (meta ${min}–${max} s)` : ""}</span> · ${s.quando ? `📅 ${esc(s.quando)}` : "🎞 só no vídeo longo"}</p>
     <p class="desc" title="Título no YouTube"><b>${esc(s.titulo)}</b></p>
     <details><summary>Descrição e capa</summary>${s.thumb ? `<p><img class="capa" style="width:120px" src="/midia/${s.id}.thumb.jpg" alt="capa"></p>` : ""}<p class="desc">${esc(s.descricao)}</p></details>
-    <p class="desc"><a href="/ficha/${s.id}">roteiro e fontes</a></p>
+    <p class="desc"><a href="/ficha/${s.id}">roteiro e fontes</a> · <a href="/arte/${s.id}">🎨 arte na capa</a></p>
     <div class="acoes" style="margin-top:auto"><form method="post" action="/aprovar/acao"><input type="hidden" name="acao" value="aprovar"><input type="hidden" name="id" value="${s.id}"><button style="width:100%">✅ Aprovar</button></form></div>
     ${formRefazer("refazer", "id", s.id)}</div>`;
 }

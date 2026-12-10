@@ -122,6 +122,8 @@ Com uma arte aprovada, a capa do short sai no estilo "hero": o jogador em quadri
 2. O worker corta o rosto e a gola (OpenCV), sem escudo e sem patrocinadores. Depois pede a arte ao Nano Banana (`tools/arte/quadrinho_ia.py`) com a camisa lisa na cor da série e manda a capa pronta.
 3. **✅ Usar** grava `data/arte/<id>.png` e refaz a capa. Se o vídeo já subiu, troca a capa no YouTube na hora. **🔁 Outra** gera outra versão; **❌ Sem arte** mantém a capa de sempre.
 
+Pelo painel dá no mesmo: **🎨 Arte na capa** no card do short (aba Aprovar) ou na página da ficha abre `/arte/<id>`, com upload da foto, a capa atual ao lado da capa com a arte, os mesmos três botões e **Tirar a arte** para desfazer uma arte aprovada.
+
 O que precisa estar configurado:
 
 - **Chave:** `GEMINI_API_KEY` em `services/worker/.env`, criada no Google AI Studio.
