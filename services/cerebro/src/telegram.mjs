@@ -1,4 +1,5 @@
 import { config, log } from "./config.mjs";
+import { kv } from "./db.mjs";
 
 /**
  * O cérebro só envia mensagens (avisos e o resumo do dia). Os comandos e os botões continuam
@@ -28,5 +29,7 @@ export async function enviar(html) {
 }
 
 /** Link para uma página do painel, quando PAINEL_URL está configurado. */
-export const linkPainel = (caminho, texto = "abrir no painel") =>
-  config.painelUrl ? `<a href="${config.painelUrl}${caminho}">${texto}</a>` : "";
+export const linkPainel = (caminho, texto = "abrir no painel") => {
+  const base = config.painelUrl || kv.get("tunel_url");
+  return base ? `<a href="${base}${caminho}">${texto}</a>` : "";
+};

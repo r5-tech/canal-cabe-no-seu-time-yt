@@ -1,6 +1,6 @@
-# Opção C: Caddy próprio, só numa VPS com as portas 80 e 443 livres (com o Deslogar na mesma VPS, use
-# deploy/Caddyfile.deslogar ou o Cloudflare Tunnel; veja docs/plataforma.md).
-# PAINEL_DOMINIO vem do .env da raiz; o DNS do domínio precisa apontar (registro A) para o IP da VPS.
+# HTTPS do painel (Let's Encrypt, automático). Precisa das portas 80 e 443 livres na VPS.
+# PAINEL_DOMINIO vem do .env da raiz: sem domínio próprio, o nome da VPS na Hostinger (hostname -f,
+# ex.: srv123456.hstgr.cloud), que já aponta para o IP dela. Com o Deslogar de volta, veja deploy/Caddyfile.deslogar.
 {$PAINEL_DOMINIO} {
 	encode zstd gzip
 

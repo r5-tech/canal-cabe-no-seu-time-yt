@@ -5,6 +5,7 @@ import { avisos, esc, formSugerir, pagina, ROTULO_STATUS } from "./html.mjs";
 import { num } from "./resumo.mjs";
 import { TEMAS, dataLocal, formatarDia, segundaDaSemana, somarDias } from "./semanas.mjs";
 import { telegramConfigurado } from "./telegram.mjs";
+import { urlPainel } from "./tunel.mjs";
 import { ESTADO_SHORT } from "./worker.mjs";
 
 const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
@@ -297,7 +298,7 @@ export function paginaTelegram(flash, sessoes = []) {
     `<h1>Telegram</h1><p class="sub">O braço de comunicação: o worker manda os vídeos com os botões de aprovação e responde aos comandos; o painel manda o resumo do dia e os avisos.</p>
     ${avisos(flash)}
     <div class="card ${ok ? "" : "alerta erro"}"><b>${ok ? "✅ Conectado" : "⚠️ Telegram não configurado no painel"}</b>
-      <p class="desc">${ok ? `Chat ${esc(config.telegramChatId)}.${config.painelUrl ? ` Links apontam para ${esc(config.painelUrl)}.` : " Defina PAINEL_URL para as mensagens trazerem o link do painel."}` : "O painel lê TELEGRAM_TOKEN e TELEGRAM_CHAT_ID de services/worker/.env (o mesmo bot do worker)."}</p>
+      <p class="desc">${ok ? `Chat ${esc(config.telegramChatId)}.${urlPainel() ? ` Endereço público: ${esc(urlPainel())}${config.painelUrl ? "" : " (túnel rápido; muda se o túnel reiniciar, e o novo chega no Telegram)"}.` : " Sem endereço público ainda: suba o túnel (perfil tunel do compose)."}` : "O painel lê TELEGRAM_TOKEN e TELEGRAM_CHAT_ID de services/worker/.env (o mesmo bot do worker)."}</p>
       <div class="acoes"><form class="inline" method="post" action="/telegram/resumo"><button${ok ? "" : " disabled"}>Mandar o resumo agora</button></form></div></div>
     <h2>Avisos automáticos</h2><div class="card"><ul class="lista">${avisos_.map(([a, b]) => `<li><b>${a}</b><span class="data">${b}</span></li>`).join("")}</ul></div>
     <h2>Comandos do bot</h2><div class="card"><ul class="lista">${comandos.map(([a, b]) => `<li><code>${esc(a)}</code><span class="data">${b}</span></li>`).join("")}</ul></div>

@@ -9,6 +9,7 @@ import { esc, paginaEditar, paginaEntrar, paginaPautas } from "./html.mjs";
 import { paginaAgenda, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
 import { num, situacao, talvezResumoDiario, textoResumo } from "./resumo.mjs";
 import * as tg from "./telegram.mjs";
+import { urlPainel, verificarTunel } from "./tunel.mjs";
 import { lerWorker } from "./worker.mjs";
 import { coletarStats, resumoViews } from "./youtube.mjs";
 
@@ -29,6 +30,7 @@ async function cicloRede() {
   if (ocupadoRede) return;
   ocupadoRede = true;
   try {
+    await verificarTunel();
     await coletarStats();
     await talvezResumoDiario();
   } catch (e) {
@@ -181,7 +183,7 @@ async function rotear(req, res) {
   // textos prontos (HTML do Telegram) para os comandos /hoje e /views do worker
   if (req.method === "GET" && url.pathname === "/api/hoje") return json(res, 200, { texto: textoResumo() });
   if (req.method === "GET" && url.pathname === "/api/views") return json(res, 200, { texto: textoViews() });
-  if (req.method === "GET" && url.pathname === "/api/painel") return json(res, 200, { url: config.painelUrl || null });
+  if (req.method === "GET" && url.pathname === "/api/painel") return json(res, 200, { url: urlPainel() || null });
 
   if (req.method !== "POST") return enviar(res, 404, "text/plain", "não encontrado");
   const dados = await corpo(req);

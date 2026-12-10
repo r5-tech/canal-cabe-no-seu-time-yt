@@ -40,7 +40,8 @@ export const loginPossivel = () => tg.telegramConfigurado() || senhaConfigurada(
 export const ipDe = (req) =>
   String(req.headers["cf-connecting-ip"] ?? String(req.headers["x-forwarded-for"] ?? "").split(",").at(-1) ?? "").trim() ||
   String(req.socket.remoteAddress ?? "");
-const https = (req) => req.headers["x-forwarded-proto"] === "https" || config.painelUrl.startsWith("https://");
+const https = (req) =>
+  req.headers["x-forwarded-proto"] === "https" || String(req.headers["cf-visitor"] ?? "").includes("https") || config.painelUrl.startsWith("https://");
 
 /**
  * Token da API interna (o worker chama /api/* para /pauta, /agenda, /hoje, /views).
@@ -103,7 +104,10 @@ export function origemEstranha(req) {
   const origem = req.headers.origin;
   if (!origem || origem === "null") return Boolean(origem);
   try {
-    return new URL(origem).host !== req.headers.host;
+    const host = new URL(origem).host;
+    // atrás do túnel, o Host que chega pode ser o interno (cerebro:8080): vale também o endereço público
+    const publico = [config.painelUrl, kv.get("tunel_url")].filter(Boolean).map((u) => new URL(u).host);
+    return host !== req.headers.host && !publico.includes(host);
   } catch {
     return true;
   }

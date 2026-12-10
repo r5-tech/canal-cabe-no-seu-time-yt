@@ -23,8 +23,8 @@ export const config = {
   semanasAFrente: Number(env.CEREBRO_SEMANAS ?? 10),
   fusoOffset: env.FUSO_OFFSET ?? "-03:00",
 
-  /** endereço público do painel para os links das mensagens do Telegram, ex.: https://painel.seudominio.com.br */
-  painelUrl: (env.PAINEL_URL ?? "").replace(/\/$/, ""),
+  /** endereço público do painel (links do Telegram): PAINEL_URL ou, sem ele, https://PAINEL_DOMINIO (o do Caddy) */
+  painelUrl: (env.PAINEL_URL || (env.PAINEL_DOMINIO ? `https://${env.PAINEL_DOMINIO}` : "")).replace(/\/$/, ""),
 
   // Calendário de publicação: as mesmas variáveis do worker (o compose passa o services/worker/.env)
   publicacao: env.PUBLICACAO === "segunda" ? "segunda" : "diaria",

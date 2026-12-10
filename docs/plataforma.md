@@ -13,21 +13,18 @@ Hoje o canal anda sozinho, mas o estado dele está espalhado: pautas no SQLite d
 
 ## Acesso pela internet
 
-A VPS é a mesma do **Deslogar**, cujo Caddy (em Docker, projeto `deslogar`, rede `edge`) é o dono das portas 80 e 443. Por isso o painel não abre porta própria. Há três caminhos:
-
-| | Como | Mexe no Deslogar? | Precisa de |
-|---|---|---|---|
-| **A. Atrás do Caddy do Deslogar** | o cérebro entra na rede `deslogar_edge` (`deploy/compose.deslogar.yml`) e o Caddyfile de lá ganha um bloco de site (`deploy/Caddyfile.deslogar`) | sim: um bloco a mais no Caddyfile e um restart do Caddy | subdomínio com registro A para a VPS; autorização do mantenedor do Deslogar |
-| **B. Cloudflare Tunnel** | o container `cloudflared` (perfil `tunel`) abre um túnel de saída até a Cloudflare, que entrega o HTTPS | não | domínio com DNS na Cloudflare (plano grátis) e o token do túnel |
-| **C. Caddy próprio** | perfil `publico`, com HTTPS próprio | — | VPS com 80/443 livres (não é o caso hoje) |
+O painel fica em `https://<nome da VPS>`, com HTTPS automático pelo **Caddy** (perfil `publico` do compose). Sem domínio próprio, o endereço é o nome que a Hostinger dá à VPS (`hostname -f`, algo como `srv123456.hstgr.cloud`), que já aponta para o IP dela: o Let's Encrypt emite o certificado para ele. Se um dia houver domínio, é só trocar `PAINEL_DOMINIO`.
 
 ```
-A:  internet ─HTTPS─> Caddy do Deslogar ─(rede deslogar_edge)─> cabe-painel:8080
-B:  internet ─HTTPS─> Cloudflare ─(túnel de saída)─> cloudflared ─> cerebro:8080
-    worker ─(rede interna do canal, com token)─> cerebro:8080/api/*
+internet ─HTTPS─> Caddy (80/443) ─> cerebro:8080 (rede interna do Docker)
+worker ─(rede interna, com token)─> cerebro:8080/api/*
 ```
 
-A porta do painel no host mudou de 8080 para **8090** (`127.0.0.1:8090`), porque o Keycloak do Deslogar já usa `127.0.0.1:8080`.
+O Caddy precisa das portas 80 e 443 livres, e hoje elas estão livres porque o **Deslogar está pausado** nesta VPS. Se ele voltar, os dois não podem ter cada um o seu Caddy:
+- **painel atrás do Caddy do Deslogar:** `deploy/compose.deslogar.yml` põe o cérebro na rede `deslogar_edge` e `deploy/Caddyfile.deslogar` é o bloco de site para o Caddyfile de lá (precisa de um nome diferente do `PUBLIC_HOST` do Deslogar, ou seja, um domínio);
+- **plano B sem domínio:** túnel rápido da Cloudflare (perfil `tunel`), com endereço `https://<palavras>.trycloudflare.com` que muda quando o túnel reinicia; o painel manda o novo no Telegram.
+
+A porta do painel no host é `127.0.0.1:8090` (a 8080 é do Keycloak do Deslogar, quando ele está no ar).
 
 ### Segurança (vale para qualquer caminho)
 
@@ -65,7 +62,7 @@ Tudo no `services/worker/.env`, que o compose agora passa também para o cérebr
 
 | Variável | Padrão | O que faz |
 |---|---|---|
-| `PAINEL_URL` | vazio | endereço público do painel (`https://painel.seudominio.com.br`), para os links do Telegram |
+| `PAINEL_URL` | vazio | endereço do painel nos links do Telegram; vazio = `https://PAINEL_DOMINIO` |
 | `PAINEL_SENHA` | vazio | senha pedida antes do código do Telegram |
 | `PAINEL_SESSAO_DIAS` | `30` | quanto dura um login |
 | `PAINEL_AUTH` | `1` | `0` desliga o login (só com o painel fechado no Tailscale) |
@@ -73,10 +70,11 @@ Tudo no `services/worker/.env`, que o compose agora passa também para o cérebr
 | `STATS_HORAS` | `3` | intervalo da coleta de views |
 | `ALERTA_SEMANAS_SEM_PAUTA` | `3` | quantas semanas à frente o resumo confere |
 
-Subir, conforme o caminho escolhido:
+Subir (na VPS):
 
-- **A (Caddy do Deslogar):** `docker compose -f docker-compose.yml -f deploy/compose.deslogar.yml up -d --build cerebro worker`; depois, no `/opt/deslogar`, acrescentar o bloco de `deploy/Caddyfile.deslogar` ao `Caddyfile` e `docker compose -f compose.prod.yml restart caddy`.
-- **B (Cloudflare Tunnel):** na Cloudflare, *Zero Trust → Networks → Tunnels → Create tunnel* (Cloudflared), copiar o token para `CLOUDFLARE_TUNNEL_TOKEN` no `.env` da raiz e, em *Public hostname*, apontar o subdomínio para `http://cerebro:8080`. Depois: `docker compose --profile tunel up -d --build cerebro worker cloudflared`.
+1. Pausar o Deslogar, para liberar as portas 80 e 443: no `/opt/deslogar`, `docker compose -f compose.prod.yml stop`.
+2. `bash deploy/setup-vps.sh` (idempotente): põe `PAINEL_DOMINIO=$(hostname -f)` no `.env` da raiz, confere as portas e sobe tudo com o Caddy. Ou, à mão: `PAINEL_DOMINIO=...` no `.env` da raiz e `docker compose --profile publico up -d --build`.
+3. Abrir `https://<PAINEL_DOMINIO>` e pedir o código no Telegram. O primeiro acesso pode levar alguns segundos, enquanto o Caddy tira o certificado.
 
 ## Próximos passos (ideias, em ordem de valor)
 

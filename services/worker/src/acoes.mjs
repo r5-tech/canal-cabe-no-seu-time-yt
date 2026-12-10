@@ -445,7 +445,7 @@ export async function receberAudio(fileId, legenda, mime) {
 async function doPainel(caminho) {
   try {
     const j = await cerebro(caminho);
-    return j.texto ?? (j.url ? `🖥 Painel: ${j.url}` : "🖥 O painel roda na porta 8080 da VPS (pelo Tailscale). Defina PAINEL_URL no services/worker/.env para o link aparecer aqui.");
+    return j.texto ?? (j.url ? `🖥 Painel: ${j.url}` : "🖥 O painel ainda não tem endereço público: defina PAINEL_DOMINIO no .env da raiz e suba o Caddy (docker compose --profile publico up -d).");
   } catch (e) {
     return `⚠️ Não consegui falar com o painel: ${esc(e.message)}`;
   }
