@@ -49,7 +49,7 @@ const https = (req) =>
  * Assim a /api/ fica fechada mesmo que o proxy da frente esqueça de bloqueá-la.
  */
 const arquivoToken = path.join(config.dataDir, "painel-api.token");
-function tokenApi() {
+export function tokenApi() {
   if (!fs.existsSync(arquivoToken)) {
     fs.mkdirSync(config.dataDir, { recursive: true });
     fs.writeFileSync(arquivoToken, crypto.randomBytes(32).toString("hex") + "\n", { mode: 0o600 });

@@ -163,7 +163,9 @@ export async function processarProximo({ forcar = false } = {}) {
   return true;
 }
 
-export async function aprovar(id, messageId) {
+/** `via`: "painel" quando a aprovação veio do painel (aparece na mensagem do Telegram). */
+export async function aprovar(id, messageId, { via } = {}) {
+  const pelo = via ? ` pelo ${via}` : "";
   const e = sh.get(id);
   if (!e || e.status !== "in_review") return `${id} não está em revisão (${e?.status ?? "inexistente"})`;
   const { publicarEm } = lerFicha(e.arquivo);
@@ -171,35 +173,37 @@ export async function aprovar(id, messageId) {
   if (!publishAt) {
     // modo diário: #5, #4 e #3 não viram short publicado, aparecem só no vídeo longo
     sh.atualizar(id, { status: "so_longo", publish_at: null, ig_status: null });
-    if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>#${e.posicao}</b> ${esc(id)} aprovado · só no vídeo longo`);
+    if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>#${e.posicao}</b> ${esc(id)} aprovado${pelo} · só no vídeo longo`);
     log(`[${id}] aprovado (só no longo)`);
     return `✅ #${e.posicao} ${id} · só no longo`;
   }
   sh.atualizar(id, { status: "approved", publish_at: publishAt, ...(config.instagram ? { ig_status: "pendente", ig_tentativas: 0, ig_erro: null } : {}) });
   const quando = formatarLocal(publishAt);
-  if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>#${e.posicao}</b> ${esc(id)} aprovado · publica em ${quando}`);
+  if (messageId ?? e.telegram_msg_id) await tg.editarLegenda(messageId ?? e.telegram_msg_id, `✅ <b>#${e.posicao}</b> ${esc(id)} aprovado${pelo} · publica em ${quando}`);
   log(`[${id}] aprovado para ${publishAt}`);
   return `✅ #${e.posicao} ${id} · ${quando}`;
 }
 
 /** Aprova de uma vez todos os shorts da semana que estão em revisão. */
-export async function aprovarSemana(semana) {
+export async function aprovarSemana(semana, opts = {}) {
   const lista = sh.daSemana(semana).filter((s) => s.status === "in_review");
   if (!lista.length) return `nada em revisão na semana ${semana}`;
   const linhas = [];
-  for (const s of lista) linhas.push(await aprovar(s.id));
+  for (const s of lista) linhas.push(await aprovar(s.id, undefined, opts));
   return `<b>Semana ${semana} aprovada</b>\n${linhas.join("\n")}`;
 }
 
-export async function rejeitar(id, messageId) {
+/** `motivo`: o que refazer (vem do painel); `via`: "painel". */
+export async function rejeitar(id, messageId, { via, motivo } = {}) {
   const e = sh.get(id);
   if (!e || e.status !== "in_review") return `${id} não está em revisão (${e?.status ?? "inexistente"})`;
   sh.atualizar(id, { status: "rejected" });
   kv.set(`resumo:${e.semana}`, "");
-  if (messageId)
+  const msg = messageId ?? (via ? e.telegram_msg_id : null);
+  if (msg)
     await tg.editarLegenda(
-      messageId,
-      `🔁 <b>#${e.posicao}</b> ${esc(id)} para refazer. Edite <code>fichas/${esc(e.semana)}/${esc(id)}.json</code> que ele volta pra fila.`,
+      msg,
+      `🔁 <b>#${e.posicao}</b> ${esc(id)} para refazer${via ? ` (pelo ${via})` : ""}.${motivo ? `\n<i>${esc(motivo)}</i>\n` : " "}Edite <code>fichas/${esc(e.semana)}/${esc(id)}.json</code> que ele volta pra fila.`,
     );
   return `🔁 ${id} marcado para refazer`;
 }

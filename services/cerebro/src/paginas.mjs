@@ -29,9 +29,9 @@ export function paginaHoje(s, agenda, flash) {
   const alertas = [];
   if (s.emRevisao.length)
     alertas.push(`<div class="card alerta"><b>👀 ${s.emRevisao.length} short(s) esperando sua aprovação</b>
-      <p class="desc">${s.emRevisao.map((x) => `<a href="/ficha/${x.id}">#${x.posicao} ${x.id}</a>`).join(" · ")}<br>Aprove pelos botões no Telegram (ou /aprovar_semana).</p></div>`);
+      <p class="desc">${s.emRevisao.map((x) => `#${x.posicao} ${x.id}`).join(" · ")}</p><div class="acoes"><a class="botao" href="/aprovar">Assistir e aprovar</a></div></div>`);
   for (const l of s.longosRevisao)
-    alertas.push(`<div class="card alerta"><b>🎞 Vídeo longo de ${l.semana} esperando aprovação</b><p class="desc">/aprovar_longo ${l.semana} no Telegram.</p></div>`);
+    alertas.push(`<div class="card alerta"><b>🎞 Vídeo longo de ${l.semana} esperando aprovação</b><div class="acoes"><a class="botao" href="/aprovar">Assistir e aprovar</a></div></div>`);
   for (const e of s.erros)
     alertas.push(`<div class="card alerta erro"><b>⚠️ ${esc(e.id)}</b> <span class="badge b-erro">${e.tipo}</span><p class="desc">${esc((e.msg ?? "").slice(0, 300))}</p></div>`);
   for (const sem of s.semPauta)
@@ -184,7 +184,7 @@ const CAMPOS_CENA = {
   veredito: (c) => `${esc(c.topo)} · <b>${esc(c.preco)}</b>${c.conversao ? ` (${esc(c.conversao)})` : ""} · ${esc(c.tag ?? "")} · ${esc(c.pergunta)}`,
 };
 
-export function paginaFicha(f, s, stats) {
+export function paginaFicha(f, s, stats, revisoes = []) {
   if (f.erro) return pagina(f.id, `<h1>${esc(f.id)}</h1><div class="msg erro">JSON inválido: ${esc(f.erro)}</div>`, "/producao");
   const [rot, g] = s ? ESTADO_SHORT[s.status] ?? [s.status, "fila"] : ["worker ainda não leu", "fila"];
   const fora = f.palavras < META_PALAVRAS[0] || f.palavras > META_PALAVRAS[1];
@@ -199,7 +199,9 @@ export function paginaFicha(f, s, stats) {
       <div class="card kpi"><div class="v" style="font-size:18px">${s?.publish_at ? quando(s.publish_at) : s?.status === "so_longo" ? "só no longo" : f.publicarEm ? `${formatarDia(f.publicarEm)} (fixo)` : "—"}</div><div class="r">publicação</div></div>
       <div class="card kpi"><div class="v">${stats ? num(stats.views) : "—"}</div><div class="r">views${stats ? ` · ${num(stats.likes)} likes · ${num(stats.comentarios)} comentários` : ""}</div></div>
     </div>
+    ${s?.status === "in_review" ? `<div class="card alerta"><b>👀 Esperando sua aprovação</b><div class="acoes"><a class="botao" href="/aprovar">Assistir e aprovar</a></div></div>` : ""}
     ${s?.erro ? `<div class="msg erro">${esc(s.erro.slice(0, 800))}</div>` : ""}
+    ${revisoes.length ? `<div class="card"><h3>Revisões pelo painel</h3><ul class="lista">${revisoes.map((r) => `<li><span class="hora" style="min-width:110px">${quando(`${r.em.replace(" ", "T")}Z`)}</span><span>${esc(r.acao.replace("_", " "))}${r.motivo ? ` · <i>${esc(r.motivo)}</i>` : ""}</span></li>`).join("")}</ul></div>` : ""}
     ${s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `<p><a class="botao sec" href="https://youtube.com/shorts/${s.youtube_id}" target="_blank" rel="noopener">Abrir no YouTube ↗</a></p>` : ""}
     <h2>Roteiro</h2>
     <div class="card">${(f.cenas ?? [])
@@ -309,5 +311,68 @@ export function paginaTelegram(flash, sessoes = []) {
       </tbody></table></div>
       <div class="acoes"><form class="inline" method="post" action="/sair-de-todos"><button class="perigo">Sair de todos os aparelhos</button></form></div></div>`,
     "/telegram",
+  );
+}
+
+// ───────────────────────── Aprovar ─────────────────────────
+const duracaoTxt = (seg) => (seg == null ? "—" : seg >= 60 ? `${Math.floor(seg / 60)}:${String(Math.round(seg % 60)).padStart(2, "0")}` : `${seg.toFixed(1)} s`);
+
+function formRefazer(acao, campo, valor, rotulo = "🔁 Refazer") {
+  return `<details class="refazer"><summary style="color:var(--erro)">${rotulo}</summary>
+    <form method="post" action="/aprovar/acao"><input type="hidden" name="acao" value="${acao}"><input type="hidden" name="${campo}" value="${esc(valor)}">
+      <textarea name="motivo" maxlength="500" placeholder="O que precisa mudar? (vai para o Telegram e fica no histórico da ficha)"></textarea>
+      <div class="acoes"><button class="perigo">Mandar refazer</button></div></form></details>`;
+}
+
+function cardShort(s) {
+  const [min, max] = s.duracaoMeta ?? [60, 65];
+  const fora = s.duracao != null && (s.duracao < min || s.duracao > max);
+  const media = s.video
+    ? `<video class="player" controls preload="metadata" playsinline ${s.thumb ? `poster="/midia/${s.id}.thumb.jpg"` : ""} src="/midia/${s.id}.mp4"></video>`
+    : `<div class="semvideo">vídeo não está mais em data/out<br>(limpo depois de publicado?)</div>`;
+  return `<div class="card">${media}
+    <div class="topo" style="margin-top:10px"><span class="tit">#${s.posicao} ${esc(s.jogador)}</span><span class="data">${esc(s.clube ?? "")}</span></div>
+    <p class="desc">⏱ <span${fora ? ' style="color:var(--ambar)"' : ""}>${duracaoTxt(s.duracao)}${fora ? ` (meta ${min}–${max} s)` : ""}</span> · ${s.quando ? `📅 ${esc(s.quando)}` : "🎞 só no vídeo longo"}</p>
+    <p class="desc" title="Título no YouTube"><b>${esc(s.titulo)}</b></p>
+    <details><summary>Descrição e capa</summary>${s.thumb ? `<p><img class="capa" style="width:120px" src="/midia/${s.id}.thumb.jpg" alt="capa"></p>` : ""}<p class="desc">${esc(s.descricao)}</p></details>
+    <p class="desc"><a href="/ficha/${s.id}">roteiro e fontes</a></p>
+    <div class="acoes" style="margin-top:auto"><form method="post" action="/aprovar/acao"><input type="hidden" name="acao" value="aprovar"><input type="hidden" name="id" value="${s.id}"><button style="width:100%">✅ Aprovar</button></form></div>
+    ${formRefazer("refazer", "id", s.id)}</div>`;
+}
+
+export function paginaAprovar(p, ultimas, flash) {
+  const semanas = {};
+  for (const s of p.shorts) (semanas[s.semana] ??= []).push(s);
+  const blocosShorts = Object.entries(semanas)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(
+      ([sem, lista]) => `<div class="topo" style="margin:26px 0 12px"><h2 style="margin:0">${esc(lista[0].tema ?? "")} <span class="data">· <a href="/semana/${sem}">${sem}</a> · ${lista.length} esperando</span></h2>
+      ${lista.length > 1 ? `<form class="inline" method="post" action="/aprovar/acao"><input type="hidden" name="acao" value="aprovar_semana"><input type="hidden" name="semana" value="${sem}"><button>✅ Aprovar os ${lista.length} da semana</button></form>` : ""}</div>
+      <div class="revisoes">${lista.map(cardShort).join("")}</div>`,
+    )
+    .join("");
+  const blocosLongo = p.longos
+    .map(
+      (l) => `<h2>🎞 Vídeo longo · <a href="/semana/${l.semana}">${l.semana}</a></h2>
+      <div class="card" style="max-width:860px">
+        ${l.previa || l.video ? `<video class="player h" controls preload="metadata" playsinline ${l.thumb ? `poster="/midia/${l.semana}-longo.thumb.jpg"` : ""} src="/midia/${l.semana}-longo${l.previa ? ".previa" : ""}.mp4"></video>` : `<div class="semvideo" style="aspect-ratio:16/9">sem vídeo em data/out</div>`}
+        <p class="desc" style="margin-top:10px">📅 publica ${esc(l.quando)}${l.previa ? " · prévia em 640×360" : ""}</p>
+        ${l.capitulos.length ? `<details><summary>Capítulos (${l.capitulos.length})</summary><ul class="lista">${l.capitulos.map((c) => `<li><span class="hora">${duracaoTxt(c.seg)}</span>${esc(c.titulo)}</li>`).join("")}</ul></details>` : ""}
+        <div class="acoes"><form method="post" action="/aprovar/acao"><input type="hidden" name="acao" value="aprovar_longo"><input type="hidden" name="semana" value="${l.semana}"><button>✅ Aprovar o longo</button></form></div>
+        ${formRefazer("refazer_longo", "semana", l.semana)}</div>`,
+    )
+    .join("");
+  const vazio = !p.shorts.length && !p.longos.length;
+  const rotAcao = { aprovar: "✅ aprovado", refazer: "🔁 refazer", aprovar_semana: "✅ semana aprovada", aprovar_longo: "✅ longo aprovado", refazer_longo: "🔁 refazer longo" };
+  return pagina(
+    "Aprovar",
+    `<h1>Aprovar</h1><p class="sub">Os vídeos que o worker renderizou e esperam você. Aprovar aqui é o mesmo que o ✅ do Telegram: agenda no YouTube e a mensagem de lá é atualizada.</p>
+    ${avisos(flash)}${p.erro ? `<div class="msg erro">Não consegui falar com o worker: ${esc(p.erro)}</div>` : ""}
+    ${vazio && !p.erro ? `<div class="card"><b>Nada esperando aprovação. ✅</b><p class="desc">Quando o worker renderizar a próxima leva, ela aparece aqui e no Telegram.</p></div>` : ""}
+    ${blocosLongo}${blocosShorts}
+    ${ultimas.length ? `<h2>Últimas decisões pelo painel</h2><div class="card"><ul class="lista">${ultimas
+      .map((r) => `<li><span class="hora" style="min-width:110px">${quando(`${r.em.replace(" ", "T")}Z`)}</span><span><b>${esc(r.alvo)}</b> ${rotAcao[r.acao] ?? esc(r.acao)}${r.motivo ? ` · <i>${esc(r.motivo)}</i>` : ""}</span></li>`)
+      .join("")}</ul></div>` : ""}`,
+    "/aprovar",
   );
 }

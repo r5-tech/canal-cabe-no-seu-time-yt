@@ -13,7 +13,7 @@ sempre    você sugere e agenda pautas no cérebro (front no celular, ou /pauta 
 sábado    cérebro de scout (tarefa agendada no Claude) lê a agenda, pesquisa e faz commit de fichas/<semana>/*.json
           a VPS faz git pull a cada 10 min
 madrugada worker gera voz + vídeo dos 10, um por vez, e manda cada um pro Telegram
-domingo   você aprova (um a um ou "✅ Aprovar os 10 da semana")
+domingo   você aprova no Telegram ou no painel (um a um ou "✅ Aprovar os 10 da semana")
           aprovados os 10, o worker monta o vídeo longo e manda a prévia; você aprova
 seg→dom   o YouTube publica um short por dia às 19:00 (#10 na segunda … #6 na sexta, #1 no sábado, #2 no domingo)
           #5, #4 e #3 ficam só no longo; com INSTAGRAM=1, cada short sai também como Reel, no mesmo horário
@@ -223,7 +223,7 @@ Comandos no bot: `/hoje` (resumo do dia), `/views`, `/painel`, `/pauta sua ideia
 
 ## Painel e cérebro (pautas)
 
-O `services/cerebro` é o **painel de gestão** do canal: uma aplicação web aberta na internet (HTTPS e login com código no Telegram), que funciona no computador e no celular, com seis abas: **Hoje** (o que sai, o que espera aprovação, erros, semanas sem pauta), **Agenda** (calendário do mês com cada short e o longo), **Pautas**, **Produção** (as fichas de cada semana, o roteiro e o estado de cada short, sem abrir JSON), **Views** (YouTube) e **Telegram**. Ele também manda o resumo do dia no Telegram e responde, via worker, a `/hoje`, `/views` e `/painel`. Visão, configuração e próximos passos em [`docs/plataforma.md`](docs/plataforma.md).
+O `services/cerebro` é o **painel de gestão** do canal: uma aplicação web aberta na internet (HTTPS e login com código no Telegram), que funciona no computador e no celular, com sete abas: **Aprovar** (assistir cada short e a prévia do longo e aprovar ou mandar refazer, como no Telegram), **Hoje** (o que sai, o que espera aprovação, erros, semanas sem pauta), **Agenda** (calendário do mês com cada short e o longo), **Pautas**, **Produção** (as fichas de cada semana, o roteiro e o estado de cada short, sem abrir JSON), **Views** (YouTube) e **Telegram**. Ele também manda o resumo do dia no Telegram e responde, via worker, a `/hoje`, `/views` e `/painel`. Visão, configuração e próximos passos em [`docs/plataforma.md`](docs/plataforma.md).
 
 As pautas ficam num SQLite (`data/cerebro.db`): as próximas 10 semanas (com a pauta de cada uma ou o tema da rotação), o formulário para sugerir, a fila de sugestões e o histórico. Uma pauta anda sozinha: **sugerida → agendada → em produção** (quando as fichas da semana chegam no repositório) **→ publicada** (quando o worker publica os shorts da semana).
 

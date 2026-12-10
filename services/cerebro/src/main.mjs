@@ -6,12 +6,13 @@ import * as auth from "./auth.mjs";
 import { importarProgramacaoInicial, pautas } from "./db.mjs";
 import { ficha } from "./fichas.mjs";
 import { esc, paginaEditar, paginaEntrar, paginaPautas } from "./html.mjs";
-import { paginaAgenda, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
+import { paginaAgenda, paginaAprovar, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
 import { num, situacao, talvezResumoDiario, textoResumo } from "./resumo.mjs";
 import * as tg from "./telegram.mjs";
 import { urlPainel, verificarTunel } from "./tunel.mjs";
 import { lerWorker } from "./worker.mjs";
 import { coletarStats, resumoViews } from "./youtube.mjs";
+import { arquivoMidia, historicoRevisoes, pendentes, revisar, servirArquivo, ultimasRevisoes } from "./revisao.mjs";
 
 const INTERVALO_MS = 60_000;
 
@@ -90,7 +91,7 @@ async function corpo(req) {
 
 /** Cabeçalhos de segurança: o painel pode estar aberto na internet. Nada de script; CSS inline. */
 const SEGURANCA = {
-  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "referrer-policy": "same-origin",
@@ -165,13 +166,19 @@ async function rotear(req, res) {
     if (url.pathname === "/pautas") return html(paginaPautas({ ...montarAgenda(), atualizadoEm: ultimaExportacao() }, pautas.historico(), flash));
     if (url.pathname === "/producao") return html(paginaProducao(lerWorker(), pautas));
     if (url.pathname === "/views") return html(paginaViews(resumoViews(), flash));
+    if (url.pathname === "/aprovar") return html(paginaAprovar(await pendentes(), ultimasRevisoes(), flash));
+    if ((rota = m(/^\/midia\/([\w.-]+)$/))) {
+      const arq = arquivoMidia(rota[1]);
+      if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
+      return servirArquivo(req, res, arq, SEGURANCA);
+    }
     if (url.pathname === "/telegram") return html(paginaTelegram(flash, auth.sessoesAtivas()));
     if ((rota = m(/^\/semana\/(\d{4}-w\d{2})$/))) return html(paginaSemana(rota[1], lerWorker(), pautas.daSemana(rota[1]), statsPorRef()));
     if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2})(\.json)?$/))) {
       const f = ficha(rota[1]);
       if (!f) return voltar(res, "/producao", { erro: "ficha não encontrada" });
       if (rota[2]) return enviar(res, 200, "application/json", fs.readFileSync(f.arquivo, "utf8"));
-      return html(paginaFicha(f, lerWorker().shorts.find((s) => s.id === f.id), statsPorRef().get(f.id)));
+      return html(paginaFicha(f, lerWorker().shorts.find((s) => s.id === f.id), statsPorRef().get(f.id), historicoRevisoes(f.id)));
     }
     if ((rota = m(/^\/pauta\/(\d+)$/))) {
       const p = pautas.get(rota[1]);
@@ -198,6 +205,16 @@ async function rotear(req, res) {
     }
   }
 
+  if (url.pathname === "/aprovar/acao") {
+    const { acao, id, semana, motivo } = dados;
+    if (!["aprovar", "refazer", "aprovar_semana", "aprovar_longo", "refazer_longo"].includes(acao)) return voltar(res, "/aprovar", { erro: "ação inválida" });
+    try {
+      const r = await revisar({ acao, id, semana, motivo });
+      return voltar(res, "/aprovar", r.ok ? { msg: r.texto } : { erro: r.texto });
+    } catch (e) {
+      return voltar(res, "/aprovar", { erro: e.message });
+    }
+  }
   if (url.pathname === "/views/coletar") {
     const r = await coletarStats({ forcar: true });
     return voltar(res, "/views", r.ok ? { msg: `Views atualizadas (${r.videos} vídeos)` } : { erro: r.motivo });
