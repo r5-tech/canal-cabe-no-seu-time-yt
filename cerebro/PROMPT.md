@@ -45,7 +45,7 @@ Regras da narração (vira voz sintética, clonada da voz do canal, em pt-BR):
 - Frases curtas, tom de comentarista empolgado mas sério. Reticências (…) criam pausa dramática.
 - Total de **140 a 150 palavras** por ficha: é o que dá 60 a 65 s de vídeo com a voz do canal (fala ~2,6 palavras/s; 170 palavras deram 74 s). O validador confere. O exemplo antigo tem 163: corte, não copie o tamanho.
 - Nada de opinião sobre a vida pessoal do jogador. Só futebol, números e mercado.
-- **Pronúncia:** na narração, escreva nomes com a grafia real (ela vira a legenda). Se um nome de jogador, clube ou liga for estrangeiro ou tiver tônica pouco óbvia (Perotti, Calleri, Monaco, Inter…), confira o dicionário `PRONUNCIA` em `services/tts/pronuncia.py` e acrescente o nome lá com a grafia de como se fala ("Perotti": "Perótti"). Siglas (CRB, CSA, G6) e algarismos o serviço de voz já converte sozinho.
+- **Pronúncia:** na narração, escreva nomes com a grafia real (ela vira a legenda). Se um nome de jogador, clube ou liga for estrangeiro ou tiver tônica pouco óbvia (Perotti, Calleri, Monaco, Inter…), confira o dicionário `cerebro/pronuncia.json` e acrescente o nome em `nomes` com a grafia de como se fala (`{"grafia": "Perotti", "fala": "Perótti"}`). O arquivo também é ajustado pelo painel (página Pronúncia) durante a aprovação dos vídeos: não desfaça essas entradas. Siglas (CRB, CSA, G6) e algarismos o serviço de voz já converte sozinho.
 - Perguntas sempre com "?": a voz gera a pergunta separada e escolhe a versão com entonação de pergunta.
 - Limites de tamanho dos textos de tela estão no schema; o validador acusa.
 

@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+import pronuncia
 import tts
 
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data/public")).resolve()
@@ -41,6 +42,12 @@ def carregar():
 @app.get("/saude")
 def saude():
     return {"ok": True, "versao": versao(), "motor": tts.MOTOR}
+
+
+@app.get("/pronuncia")
+def get_pronuncia():
+    """O dicionário que a voz está usando agora (o voz.mjs põe no cache de cada cena as entradas que ela usa)."""
+    return {"nomes": pronuncia.dicionario()}
 
 
 @app.post("/sintetizar")

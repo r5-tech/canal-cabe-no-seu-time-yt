@@ -50,6 +50,33 @@ async function comEspera(fn, oQue) {
   }
 }
 
+/**
+ * O dicionário de pronúncia que o serviço de voz está usando (cerebro/pronuncia.json). Lido uma vez por
+ * preparo. Serviço antigo, sem a rota: {} (o dicionário ainda estava no código e entrava na versão).
+ */
+const pronunciaPorUrl = new Map();
+function pronunciaTts(ttsUrl) {
+  if (!pronunciaPorUrl.has(ttsUrl))
+    pronunciaPorUrl.set(
+      ttsUrl,
+      comEspera(async () => {
+        const r = await fetch(`${ttsUrl}/pronuncia`);
+        return r.ok ? ((await r.json()).nomes ?? {}) : {};
+      }, "pronuncia"),
+    );
+  return pronunciaPorUrl.get(ttsUrl);
+}
+
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** As entradas do dicionário que aparecem no texto (palavra inteira, a mesma regra do pronuncia.py). */
+export function pronunciaUsada(texto, nomes) {
+  return Object.keys(nomes)
+    .filter((g) => new RegExp(`(?<![\\p{L}\\p{N}_])${escRe(g)}(?![\\p{L}\\p{N}_])`, "u").test(texto))
+    .sort()
+    .map((g) => `${g}=${nomes[g]}`)
+    .join(";");
+}
+
 export async function versaoTts(ttsUrl) {
   return comEspera(async () => (await fetch(`${ttsUrl}/saude`).then((r) => r.json())).versao, "saude");
 }
@@ -61,7 +88,9 @@ export async function versaoTts(ttsUrl) {
 export async function narrar({ ttsUrl, dataDir, rel, texto, voz, velocidade, versao }) {
   const wav = `${rel}.wav`;
   const metaPath = path.join(dataDir, "public", `${rel}.json`);
-  const hash = crypto.createHash("sha1").update(`${texto}|${voz}|${velocidade}|${versao}`).digest("hex");
+  // só os nomes desta cena: ajustar a pronúncia de um jogador refaz só as cenas em que ele aparece
+  const usada = pronunciaUsada(texto, await pronunciaTts(ttsUrl));
+  const hash = crypto.createHash("sha1").update(`${texto}|${voz}|${velocidade}|${versao}${usada ? `|${usada}` : ""}`).digest("hex");
   let meta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, "utf8")) : null;
   const cache = meta && meta.hash === hash && fs.existsSync(path.join(dataDir, "public", wav));
   if (!cache) {

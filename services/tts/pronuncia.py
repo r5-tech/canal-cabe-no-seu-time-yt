@@ -1,45 +1,57 @@
 """
 Como a voz deve falar. Só afeta o áudio: a legenda e a tela mantêm a grafia real.
 
-PRONUNCIA: nomes que as vozes leem errado, escritos como se falam. A maioria é sílaba tônica:
-os modelos jogam a força no fim de nome estrangeiro ("Perottí", "Interr").
-Mudar este arquivo muda a VERSAO do TTS, então os áudios em cache são gerados de novo.
+Os nomes que as vozes leem errado ficam em cerebro/pronuncia.json (PRONUNCIA_PATH), editado pelo painel
+(página Pronúncia, ou "🗣 Ajustar pronúncia" no Aprovar) ou à mão. A maioria é sílaba tônica: os modelos
+jogam a força no fim de nome estrangeiro ("Perottí", "Interr"). O arquivo é relido quando muda, sem
+reiniciar o serviço. Ele NÃO entra na VERSAO do TTS: quem prepara o vídeo (packages/video/scripts/voz.mjs)
+põe no cache de cada cena só as entradas que aparecem nela, então mudar um nome refaz só as cenas com ele.
 """
 from __future__ import annotations
 
+import json
+import logging
+import os
 import re
+from pathlib import Path
 
 from num2words import num2words
 
-PRONUNCIA: dict[str, str] = {
-    # jogadores
-    "Crystopher": "Crístofer",  # CRÍS-to-fer, "o" fechado
-    "Chrystian": "Crístian",
-    "Perotti": "Perótti",
-    "Calleri": "Caléri",
-    "Boschilia": "Boskília",
-    "Mailton": "Máilton",
-    "Kaique": "Kaíque",
-    "Helo": "Helô",
-    # clubes e competições
-    "Corinthians": "Corínthians",
-    "Inter": "Ínter",
-    "Paysandu": "Paissandu",
-    "Monaco": "Mônaco",
-    "Standard": "Stândard",
-    "Premier League": "Prêmier Lígue",
-    "Joinville": "Joinvíli",
-    "Sofascore": "Sófaskór",
-    "SportyNet": "Spórtinet",
-    "Bianconi": "Biancôni",
-    "Negueba": "Neguéba",
-}
-_RE_PRONUNCIA = re.compile(r"\b(" + "|".join(map(re.escape, sorted(PRONUNCIA, key=len, reverse=True))) + r")\b")
+log = logging.getLogger("tts.pronuncia")
+ARQUIVO = Path(os.environ.get("PRONUNCIA_PATH", Path(__file__).resolve().parents[2] / "cerebro" / "pronuncia.json"))
+
+_cache: dict = {"mtime": None, "dic": {}, "re": None}
+
+
+def dicionario() -> dict[str, str]:
+    """grafia -> como se fala, relido do arquivo quando ele muda (se o JSON quebrar, fica o último bom)."""
+    try:
+        mtime = ARQUIVO.stat().st_mtime_ns
+    except FileNotFoundError:
+        if _cache["mtime"] != "ausente":
+            log.warning("sem dicionário de pronúncia em %s", ARQUIVO)
+            _cache.update(mtime="ausente", dic={}, re=None)
+        return _cache["dic"]
+    if mtime != _cache["mtime"]:
+        try:
+            dados = json.loads(ARQUIVO.read_text(encoding="utf-8"))
+            dic = {str(n["grafia"]).strip(): str(n["fala"]).strip() for n in dados.get("nomes", []) if str(n.get("grafia", "")).strip() and str(n.get("fala", "")).strip()}
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
+            log.error("pronuncia.json inválido (%s): mantendo o dicionário anterior", e)
+            _cache["mtime"] = mtime
+            return _cache["dic"]
+        # mesma regra de palavra inteira do voz.mjs: não colado em letra, número ou "_"
+        padrao = r"(?<!\w)(" + "|".join(map(re.escape, sorted(dic, key=len, reverse=True))) + r")(?!\w)" if dic else None
+        _cache.update(mtime=mtime, dic=dic, re=re.compile(padrao) if padrao else None)
+        log.info("dicionário de pronúncia: %d nomes", len(dic))
+    return _cache["dic"]
 
 
 def aplicar(texto: str) -> str:
     """Troca os nomes do dicionário pela grafia de como se fala."""
-    return _RE_PRONUNCIA.sub(lambda m: PRONUNCIA[m.group(1)], texto)
+    dic = dicionario()
+    rx = _cache["re"]
+    return rx.sub(lambda m: dic[m.group(1)], texto) if rx else texto
 
 
 # ---------------------------------------------------------------------------------------------

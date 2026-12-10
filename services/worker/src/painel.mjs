@@ -6,12 +6,12 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { aprovar, aprovarSemana, rejeitar } from "./acoes.mjs";
+import { aprovar, aprovarSemana, refazerVoz, rejeitar } from "./acoes.mjs";
 import { diaDoShort, formatarLocal, horarioDoLongo, horarioDoShort } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
 import { lg, movidoPara, sh } from "./db.mjs";
 import { caminhoCapitulos, caminhoPrevia, caminhoPronto, caminhoThumb, caminhoVideo, caminhoVideoLongo, lerFicha } from "./etapas.mjs";
-import { aprovarLongo, rejeitarLongo } from "./longo.mjs";
+import { aprovarLongo, refazerVozLongo, rejeitarLongo } from "./longo.mjs";
 import { moverLongo, moverShort } from "./mover.mjs";
 import { acaoArtePainel, arteDoPainel, fotoDoPainel } from "./arte.mjs";
 import * as yt from "./youtube.mjs";
@@ -147,9 +147,11 @@ async function rotear(req, res, aoAprovar) {
   else if (acao === "aprovar_semana" && RE_SEMANA.test(semana)) texto = await aprovarSemana(semana, opts);
   else if (acao === "aprovar_longo" && RE_SEMANA.test(semana)) texto = await aprovarLongo(semana, undefined, opts);
   else if (acao === "refazer_longo" && RE_SEMANA.test(semana)) texto = await rejeitarLongo(semana, undefined, opts);
+  else if (acao === "refazer_voz" && RE_ID.test(id)) texto = await refazerVoz(id, opts);
+  else if (acao === "refazer_voz_longo" && RE_SEMANA.test(semana)) texto = await refazerVozLongo(semana, opts);
   else return responder(400, { erro: "ação inválida" });
   log(`[painel] ${acao} ${id ?? semana}: ${texto.replace(/<[^>]+>/g, "")}`);
-  const ok = /^(✅|🔁|<b>Semana)/.test(texto);
+  const ok = /^(✅|🔁|🗣|<b>Semana)/.test(texto);
   if (ok && acao.startsWith("aprovar")) aoAprovar(); // sobe para o YouTube no ciclo, como no botão do Telegram
   return responder(ok ? 200 : 409, { ok, texto: texto.replace(/<[^>]+>/g, "") });
 }
