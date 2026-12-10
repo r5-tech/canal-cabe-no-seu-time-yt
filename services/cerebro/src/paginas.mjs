@@ -283,6 +283,7 @@ export function paginaTelegram(flash, sessoes = []) {
     ["/status · /fila", "estado do worker"],
     ["/aprovar_semana 2026-w50", "aprova os shorts em revisão da semana"],
     ["/retentar · /erro · /thumb", "consertar um short"],
+    ["/arte 2026-w50-07", "arte do jogador em quadrinho na capa"],
     ["/longo · /aprovar_longo", "vídeo longo"],
     ["/voz", "trocar a voz do canal"],
     ["/render · /pausar · /retomar", "controle do render"],

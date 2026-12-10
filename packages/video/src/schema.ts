@@ -145,6 +145,8 @@ export const fichaSchema = z
      * `grande` é o número/palavra em destaque; `linha` vai logo abaixo.
      */
     capa: z.object({ grande: z.string().max(10).optional(), linha: z.string().max(28).optional() }).optional(),
+    /** Arte do jogador para a capa hero: PNG transparente em public/ (ex.: "arte/2026-w50-05.png"), feito de foto AUTORIZADA. */
+    arte: z.string().optional(),
   })
   .superRefine((f, ctx) => {
     if (!f.id.startsWith(f.semana)) ctx.addIssue({ code: "custom", message: "id precisa começar pela semana" });

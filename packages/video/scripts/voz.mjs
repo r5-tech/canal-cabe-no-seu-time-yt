@@ -28,8 +28,30 @@ function postJson(url, corpo) {
   });
 }
 
+// Quando o serviço de voz cai (ex.: falta de memória), o Docker o reinicia em ~1 min.
+// Em vez de falhar na hora (e gastar as tentativas do worker), espera ele voltar.
+const ESPERA_TTS_MS = Number(process.env.TTS_ESPERA_MIN ?? 10) * 60_000;
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+const erroDeConexao = (e) =>
+  ["ENOTFOUND", "ECONNREFUSED", "ECONNRESET", "EAI_AGAIN", "EPIPE", "UND_ERR_SOCKET"].includes(e?.code ?? e?.cause?.code) ||
+  e?.message === "fetch failed";
+
+/** Repete `fn` enquanto o serviço de voz estiver fora do ar, por até TTS_ESPERA_MIN minutos. */
+async function comEspera(fn, oQue) {
+  const limite = Date.now() + ESPERA_TTS_MS;
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (!erroDeConexao(e) || Date.now() > limite) throw e;
+      console.warn(`⏳ serviço de voz fora do ar (${e.cause?.code ?? e.code ?? e.message}) em ${oQue}; tentando de novo em 20 s (${i})`);
+      await dormir(20_000);
+    }
+  }
+}
+
 export async function versaoTts(ttsUrl) {
-  return (await fetch(`${ttsUrl}/saude`).then((r) => r.json())).versao;
+  return comEspera(async () => (await fetch(`${ttsUrl}/saude`).then((r) => r.json())).versao, "saude");
 }
 
 /**
@@ -43,7 +65,7 @@ export async function narrar({ ttsUrl, dataDir, rel, texto, voz, velocidade, ver
   let meta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, "utf8")) : null;
   const cache = meta && meta.hash === hash && fs.existsSync(path.join(dataDir, "public", wav));
   if (!cache) {
-    const r = await postJson(`${ttsUrl}/sintetizar`, { texto, arquivo: wav, voz, velocidade });
+    const r = await comEspera(() => postJson(`${ttsUrl}/sintetizar`, { texto, arquivo: wav, voz, velocidade }), rel);
     if (!r.ok) throw new Error(`TTS falhou em ${rel}: ${r.status} ${r.txt}`);
     meta = { ...JSON.parse(r.txt), hash };
     for (const a of meta.avisos ?? []) console.warn(`⚠️ voz: ${a}`);

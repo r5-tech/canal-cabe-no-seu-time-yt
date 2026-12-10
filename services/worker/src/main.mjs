@@ -3,6 +3,7 @@ import { kv } from "./db.mjs";
 import { aprovar, aprovarSemana, comando, marcarPublicados, processarProximo, publicarAprovados, publicarInstagram, receberAudio, rejeitar, sincronizar } from "./acoes.mjs";
 import { aprovarLongo, marcarLongosPublicados, processarLongo, publicarLongos, rejeitarLongo, sincronizarLongos } from "./longo.mjs";
 import * as tg from "./telegram.mjs";
+import { botaoArte, receberFoto } from "./arte.mjs";
 
 const INTERVALO_MS = 60_000;
 let ocupado = false;
@@ -48,7 +49,16 @@ tg.escutar({
     const r = await receberAudio(fileId, legenda, mime);
     if (r) await tg.enviarMensagem(r);
   },
+  aoFoto: async (fileId, legenda) => {
+    const r = await receberFoto(fileId, legenda).catch((e) => `⚠️ arte: ${e.message.slice(0, 500)}`);
+    if (r) await tg.enviarMensagem(r);
+  },
   aoBotao: async (acao, id, messageId) => {
+    if (acao === "aok" || acao === "anova" || acao === "ano") {
+      const r = await botaoArte(acao, id, messageId).catch((e) => `⚠️ arte: ${e.message.slice(0, 500)}`);
+      if (r) await tg.enviarMensagem(r);
+      return;
+    }
     if (acao === "lok" || acao === "lno") {
       const r = acao === "lok" ? await aprovarLongo(id, messageId) : await rejeitarLongo(id, messageId);
       log(r);
