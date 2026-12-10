@@ -27,7 +27,8 @@ export const horaLocal = (iso) =>
  * Tudo o que acontece no canal entre `ini` e `fim` (YYYY-MM-DD, inclusive), por dia.
  * Junta três fontes: o banco do worker (horário real de quem já foi aprovado), as fichas do repositório
  * (dia previsto de quem ainda não foi) e as pautas do cérebro (semanas ainda sem fichas).
- * Devolve { "2026-12-07": [evento, ...] } com evento = { tipo, hora, titulo, sub, grupo, rotulo, link, youtube }.
+ * Devolve { "2026-12-07": [evento, ...] } com evento = { tipo, hora, iso, titulo, sub, grupo, rotulo, link, youtube, alvo? }.
+ * `alvo` existe quando dá para mover o item no painel (short com dia próprio ou longo, ainda não publicados).
  */
 export function eventosEntre(ini, fim, w = lerWorker()) {
   const dias = {};
@@ -61,10 +62,15 @@ export function eventosEntre(ini, fim, w = lerWorker()) {
         link: `/ficha/${f.id}`,
         youtube: s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `https://youtube.com/shorts/${s.youtube_id}` : null,
       };
-      if (s?.publish_at) por(dataLocal(new Date(s.publish_at)), { ...base, hora: horaLocal(s.publish_at) });
+      const movido = w.movidos?.[f.id];
+      const publicado = s?.status === "published" || (s?.status === "scheduled" && new Date(s.publish_at) <= new Date());
+      if (s?.status !== "so_longo" && !publicado) Object.assign(base, { alvo: f.id });
+      if (s?.publish_at) por(dataLocal(new Date(s.publish_at)), { ...base, iso: s.publish_at, hora: horaLocal(s.publish_at) });
+      else if (movido && s?.status !== "so_longo") por(dataLocal(new Date(movido)), { ...base, iso: movido, hora: horaLocal(movido), previsto: true, movido: true });
       else {
         const dia = diaPrevistoDoShort(f);
-        if (dia) por(dia, { ...base, hora: config.horarioDiario, previsto: true });
+        if (dia) por(dia, { ...base, iso: new Date(`${dia}T${config.horarioDiario}:00${config.fusoOffset}`).toISOString(), hora: config.horarioDiario, previsto: true });
+        else delete base.alvo;
       }
     }
 
@@ -81,8 +87,15 @@ export function eventosEntre(ini, fim, w = lerWorker()) {
         link: `/semana/${semana}`,
         youtube: l?.youtube_id && !l.youtube_id.startsWith("dry-") ? `https://youtu.be/${l.youtube_id}` : null,
       };
-      if (l?.publish_at) por(dataLocal(new Date(l.publish_at)), { ...ev, hora: horaLocal(l.publish_at) });
-      else por(diaPrevistoDoLongo(semana), { ...ev, hora: config.longoHorario, previsto: true });
+      const movido = w.movidos?.[`${semana}-longo`];
+      const publicado = l?.status === "published" || (l?.status === "scheduled" && new Date(l.publish_at) <= new Date());
+      if (!publicado) ev.alvo = `${semana}-longo`;
+      if (l?.publish_at) por(dataLocal(new Date(l.publish_at)), { ...ev, iso: l.publish_at, hora: horaLocal(l.publish_at) });
+      else if (movido) por(dataLocal(new Date(movido)), { ...ev, iso: movido, hora: horaLocal(movido), previsto: true, movido: true });
+      else {
+        const dia = diaPrevistoDoLongo(semana);
+        por(dia, { ...ev, iso: new Date(`${dia}T${config.longoHorario}:00${config.fusoOffset}`).toISOString(), hora: config.longoHorario, previsto: true });
+      }
     }
 
     // semana sem fichas: a pauta (ou a falta dela) aparece na segunda

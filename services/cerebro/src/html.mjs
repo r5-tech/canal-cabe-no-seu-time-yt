@@ -73,6 +73,10 @@ th{color:var(--sec);font-weight:500;border-top:0}td.n,th.n{text-align:right;font
 .ev.g-revisao{border-left-color:var(--ambar)}.ev.g-ok{border-left-color:#5d8fc4}.ev.g-pub{border-left-color:var(--verde)}.ev.g-erro{border-left-color:var(--erro)}
 .ev.g-pauta{border-left-color:var(--menta);background:#18302a}.ev.g-livre{border-left-color:var(--sec);color:var(--sec);background:transparent;border:1px dashed var(--linha)}
 .ev.previsto{font-style:italic}
+.evl{display:flex;align-items:center;gap:2px}.evl .ev{flex:1;min-width:0}
+.mv{margin-top:3px;padding:2px 4px;border-radius:6px;text-decoration:none;color:var(--sec);font-size:11px}.mv:hover{color:var(--menta);background:#222a26}
+.mover-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mover-form label{display:flex;gap:6px;align-items:center}
+.dias-livres li form{margin-left:auto}.dias-livres .ocup{color:var(--sec)}
 .so-celular{display:none}
 @media (max-width:720px){.cal-grade{display:none}.so-celular{display:block}}
 .cena{border-left:3px solid var(--linha);padding:6px 10px;margin:8px 0}.cena .tipo{font-size:12px;color:var(--menta);text-transform:uppercase;letter-spacing:.06em}

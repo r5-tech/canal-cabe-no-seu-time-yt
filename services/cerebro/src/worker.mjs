@@ -7,7 +7,7 @@ import { config, log } from "./config.mjs";
  * O worker é o único que escreve lá; o painel só mostra.
  */
 export function lerWorker() {
-  const vazio = { shorts: [], longos: [], ok: false };
+  const vazio = { shorts: [], longos: [], movidos: {}, ok: false };
   if (!fs.existsSync(config.workerDbPath)) return vazio;
   let wdb;
   try {
@@ -20,7 +20,11 @@ export function lerWorker() {
       /* worker antigo, sem a tabela */
     }
     const pausado = wdb.prepare("SELECT valor FROM kv WHERE chave = 'pausado'").get()?.valor === "1";
-    return { shorts, longos, pausado, ok: true };
+    // horários escolhidos à mão no painel: { "2026-w51-07": ISO, "2026-w51-longo": ISO }
+    const movidos = Object.fromEntries(
+      wdb.prepare("SELECT chave, valor FROM kv WHERE chave LIKE 'mover:%'").all().map((r) => [r.chave.slice(6), r.valor]),
+    );
+    return { shorts, longos, pausado, movidos, ok: true };
   } catch (e) {
     log("aviso: não consegui ler o banco do worker:", e.message);
     return vazio;

@@ -1,6 +1,7 @@
-// Porta interna do worker para o painel (services/cerebro): lista o que espera aprovação e aprova ou
-// manda refazer, pelas mesmas funções dos botões do Telegram. Só na rede interna do Docker (nenhuma porta
-// publicada) e só com o token de data/painel-api.token, que o painel cria e os dois leem.
+// Porta interna do worker para o painel (services/cerebro): lista o que espera aprovação, aprova ou
+// manda refazer (pelas mesmas funções dos botões do Telegram) e move shorts e longos na agenda.
+// Só na rede interna do Docker (nenhuma porta publicada) e só com o token de data/painel-api.token,
+// que o painel cria e os dois leem.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
@@ -8,9 +9,10 @@ import path from "node:path";
 import { aprovar, aprovarSemana, rejeitar } from "./acoes.mjs";
 import { diaDoShort, formatarLocal, horarioDoLongo, horarioDoShort } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
-import { lg, sh } from "./db.mjs";
+import { lg, movidoPara, sh } from "./db.mjs";
 import { caminhoCapitulos, caminhoPrevia, caminhoPronto, caminhoThumb, caminhoVideo, caminhoVideoLongo, lerFicha } from "./etapas.mjs";
 import { aprovarLongo, rejeitarLongo } from "./longo.mjs";
+import { moverLongo, moverShort } from "./mover.mjs";
 import * as yt from "./youtube.mjs";
 
 const PORTA = Number(process.env.WORKER_PAINEL_PORTA ?? 8081);
@@ -45,7 +47,7 @@ function pendentes() {
     const m = yt.metadados(f);
     let quando = null;
     try {
-      const iso = horarioDoShort({ ...e, publicarEm: f.publicarEm }, ocupados);
+      const iso = horarioDoShort({ ...e, publicarEm: f.publicarEm, moverPara: movidoPara(e.id) }, ocupados);
       quando = iso ? formatarLocal(iso) : null;
     } catch {
       /* sem horário livre: o worker resolve na aprovação */
@@ -61,7 +63,7 @@ function pendentes() {
       descricao: m.descricao,
       duracao: pronto?.duracaoTotal ?? null,
       duracaoMeta: [config.duracaoMin, config.duracaoMax],
-      dia: diaDoShort({ ...e, publicarEm: f.publicarEm }),
+      dia: diaDoShort({ ...e, publicarEm: f.publicarEm, moverPara: movidoPara(e.id) }),
       quando, // null = só no vídeo longo
       video: fs.existsSync(caminhoVideo(e.id)),
       thumb: fs.existsSync(caminhoThumb(e.id)),
@@ -69,7 +71,7 @@ function pendentes() {
   });
   const longos = lg.porStatus("in_review").map((l) => ({
     semana: l.semana,
-    quando: formatarLocal(horarioDoLongo(l.semana)),
+    quando: formatarLocal(horarioDoLongo(l.semana, new Date(), movidoPara(`${l.semana}-longo`))),
     capitulos: lerJson(caminhoCapitulos(l.semana)) ?? [],
     previa: fs.existsSync(caminhoPrevia(l.semana)),
     video: fs.existsSync(caminhoVideoLongo(l.semana)),
@@ -89,12 +91,21 @@ async function rotear(req, res, aoAprovar) {
   if (!autorizado(req)) return responder(401, { erro: "não autorizado" });
   const url = new URL(req.url, "http://worker");
   if (req.method === "GET" && url.pathname === "/pendentes") return responder(200, pendentes());
-  if (req.method !== "POST" || url.pathname !== "/revisao") return responder(404, { erro: "não encontrado" });
+  if (req.method !== "POST" || !["/revisao", "/mover"].includes(url.pathname)) return responder(404, { erro: "não encontrado" });
 
   let corpo = "";
   for await (const parte of req) {
     corpo += parte;
     if (corpo.length > 10_000) return responder(413, { erro: "grande demais" });
+  }
+  if (url.pathname === "/mover") {
+    const { alvo, quando, trocar } = JSON.parse(corpo || "{}");
+    const longo = /^(\d{4}-w\d{2})-longo$/.exec(alvo ?? "");
+    if (!(RE_ID.test(alvo) || longo) || typeof quando !== "string") return responder(400, { erro: "pedido inválido" });
+    const texto = longo ? await moverLongo(longo[1], quando) : await moverShort(alvo, quando, { trocar: !!trocar });
+    log(`[painel] mover ${alvo}: ${texto}`);
+    const ok = texto.startsWith("📆");
+    return responder(ok ? 200 : 409, { ok, texto });
   }
   const { acao, id, semana, motivo } = JSON.parse(corpo || "{}");
   const opts = { via: "painel", motivo: String(motivo ?? "").trim().slice(0, 500) || undefined };

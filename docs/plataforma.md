@@ -41,7 +41,7 @@ A porta do painel no host é `127.0.0.1:8090` (a 8080 é do Keycloak do Deslogar
 |---|---|---|
 | **Aprovar** | os vídeos que esperam você, com player (shorts em 9:16, prévia do longo em 16:9), duração, data de publicação, título, descrição e capa; ✅ aprovar um, ✅ aprovar a semana, 🔁 refazer com motivo; últimas decisões | worker (porta interna) + data/out |
 | **Hoje** | o que sai hoje e nos próximos 7 dias, o que espera sua aprovação, erros, semanas sem pauta, números rápidos | worker.db + fichas + pautas + views |
-| **Agenda** | calendário do mês: cada short no dia e horário (real, se aprovado; previsto, em itálico, se não), o vídeo longo de sexta, as pautas das semanas que ainda não têm fichas e as semanas livres | idem |
+| **Agenda** | calendário do mês: cada short no dia e horário (real, se aprovado; previsto, em itálico, se não), o vídeo longo de sexta, as pautas das semanas que ainda não têm fichas e as semanas livres; 📆 em cada item para mover de dia | idem |
 | **Pautas** | o front antigo do cérebro: sugerir, agendar, liberar, descartar, editar, fila e histórico | cerebro.db |
 | **Produção** | cada semana com fichas; por semana, os 10 jogadores com estado, data de publicação, palavras da narração (meta 140–150) e views; por ficha, o roteiro cena a cena com a narração, as fontes e o JSON cru | fichas/ + worker.db |
 | **Views** | inscritos, views do canal (total, 24 h, 7 dias), views por dia (30 dias), por semana (shorts + longo) e por vídeo | YouTube Data API, coleta a cada 3 h |
@@ -65,6 +65,18 @@ A aba mostra um contador com o que espera revisão. Cada short aparece com o ví
 - Cada decisão fica na tabela `revisoes` do `cerebro.db` e aparece no fim da aba e na página da ficha.
 
 Por baixo: o worker abre um servidor HTTP em `WORKER_PAINEL_PORTA` (padrão `8081`), só na rede interna do Docker (o compose não publica a porta), que exige o mesmo token de `data/painel-api.token`. Se o worker estiver fora do ar, a aba avisa e não deixa aprovar.
+
+### Mover na agenda
+
+Cada short com dia próprio e cada vídeo longo que ainda não saiu tem um 📆 na agenda (e "mover" na página da ficha). A página de mover mostra onde ele está agora e os próximos 28 dias no mesmo horário: **Mover para cá** num dia livre, **⇄ Trocar com #X** num dia que já tem short (o outro vai para o horário atual deste), ou dia e hora à mão.
+
+- **Ainda não aprovado:** o horário fica guardado e vale quando você aprovar (pelo Telegram ou pelo painel).
+- **Aprovado, ainda não subiu:** muda o horário do agendamento.
+- **Já agendado no YouTube:** reagenda lá (`videos.update`, continua privado até a hora). O Reel do Instagram segue o mesmo horário.
+- **Já publicado** ou **só no longo** (#5, #4 e #3): não dá para mover.
+- O horário precisa estar pelo menos `ANTECEDENCIA_MIN_HORAS` à frente. Cada mudança avisa no Telegram e entra no histórico da ficha.
+
+O horário escolhido fica no `kv` do worker (`mover:<id>` ou `mover:<semana>-longo`) e sobrevive a um refazer da ficha.
 
 ### Views
 

@@ -108,3 +108,7 @@ export const kv = {
   get: (k, padrao = null) => db.prepare("SELECT valor FROM kv WHERE chave = ?").get(k)?.valor ?? padrao,
   set: (k, v) => db.prepare("INSERT INTO kv (chave, valor) VALUES (?, ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor").run(k, String(v)),
 };
+
+/** Horário (ISO) escolhido à mão no painel para um short ("2026-w51-07") ou longo ("2026-w51-longo"), ou null. */
+export const movidoPara = (alvo) => kv.get(`mover:${alvo}`);
+
