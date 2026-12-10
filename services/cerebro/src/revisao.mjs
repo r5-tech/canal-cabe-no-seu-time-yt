@@ -40,6 +40,14 @@ export async function pendentes() {
   }
 }
 
+/** Move um short ("2026-w51-07") ou longo ("2026-w51-longo") para `quando` (ISO). Fica no histórico como "mover". */
+export async function mover({ alvo, quando, trocar }) {
+  const j = await worker("/mover", { alvo, quando, trocar: !!trocar });
+  db.prepare("INSERT INTO revisoes (alvo, acao, motivo, resultado) VALUES (?, ?, ?, ?)").run(alvo, "mover", null, j.texto ?? null);
+  log(`mover pelo painel: ${alvo} → ${quando}: ${j.texto}`);
+  return j;
+}
+
 /** acao: aprovar | refazer | aprovar_semana | aprovar_longo | refazer_longo */
 export async function revisar({ acao, id, semana, motivo }) {
   const j = await worker("/revisao", { acao, id, semana, motivo });

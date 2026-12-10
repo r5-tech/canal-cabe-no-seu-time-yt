@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { dentroDaJanela, diaDoShort, formatarLocal, horarioDoShort, proximoHorario } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
-import { kv, sh } from "./db.mjs";
+import { kv, movidoPara, sh } from "./db.mjs";
 import { caminhoPronto, caminhoVideo, duracaoSegundos, executar, garantirThumb, gerarThumb, hashArquivo, lerFicha, limparArquivos, preparar, renderizar } from "./etapas.mjs";
 import * as tg from "./telegram.mjs";
 import * as ig from "./instagram.mjs";
@@ -102,7 +102,7 @@ async function talvezResumoDaSemana(semana) {
   }
   const linhas = todos.map((s) => {
     const fi = lerFicha(s.arquivo);
-    const dia = diaDoShort({ ...s, publicarEm: fi.publicarEm });
+    const dia = diaDoShort({ ...s, publicarEm: fi.publicarEm, moverPara: movidoPara(s.id) });
     const quando = dia ? `sai ${dia.slice(8, 10)}/${dia.slice(5, 7)}` : "só no longo";
     return `#${s.posicao} ${esc(fi.jogador.nome)} (${esc(fi.jogador.clube)}) · ${quando} · ${s.status === "in_review" ? "👀" : s.status}`;
   });
@@ -169,7 +169,7 @@ export async function aprovar(id, messageId, { via } = {}) {
   const e = sh.get(id);
   if (!e || e.status !== "in_review") return `${id} não está em revisão (${e?.status ?? "inexistente"})`;
   const { publicarEm } = lerFicha(e.arquivo);
-  const publishAt = horarioDoShort({ ...e, publicarEm }, sh.publishAtsOcupados());
+  const publishAt = horarioDoShort({ ...e, publicarEm, moverPara: movidoPara(id) }, sh.publishAtsOcupados());
   if (!publishAt) {
     // modo diário: #5, #4 e #3 não viram short publicado, aparecem só no vídeo longo
     sh.atualizar(id, { status: "so_longo", publish_at: null, ig_status: null });

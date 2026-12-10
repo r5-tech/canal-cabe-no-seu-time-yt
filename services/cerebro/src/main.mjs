@@ -6,13 +6,15 @@ import * as auth from "./auth.mjs";
 import { importarProgramacaoInicial, pautas } from "./db.mjs";
 import { ficha } from "./fichas.mjs";
 import { esc, paginaEditar, paginaEntrar, paginaPautas } from "./html.mjs";
-import { paginaAgenda, paginaAprovar, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
+import { paginaAgenda, paginaAprovar, paginaMover, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
 import { num, situacao, talvezResumoDiario, textoResumo } from "./resumo.mjs";
 import * as tg from "./telegram.mjs";
 import { urlPainel, verificarTunel } from "./tunel.mjs";
 import { lerWorker } from "./worker.mjs";
 import { coletarStats, resumoViews } from "./youtube.mjs";
-import { arquivoMidia, historicoRevisoes, pendentes, revisar, servirArquivo, ultimasRevisoes } from "./revisao.mjs";
+import { arquivoMidia, historicoRevisoes, mover, pendentes, revisar, servirArquivo, ultimasRevisoes } from "./revisao.mjs";
+import { eventosEntre } from "./calendario.mjs";
+import { dataLocal, somarDias } from "./semanas.mjs";
 
 const INTERVALO_MS = 60_000;
 
@@ -106,7 +108,7 @@ const voltar = (res, destino, { msg, erro } = {}) => {
   const q = new URLSearchParams();
   if (msg) q.set("msg", msg);
   if (erro) q.set("erro", erro);
-  res.writeHead(303, { location: `${destino}${q.size ? `?${q}` : ""}` });
+  res.writeHead(303, { location: `${destino}${q.size ? `${destino.includes("?") ? "&" : "?"}${q}` : ""}` });
   res.end();
 };
 
@@ -116,6 +118,17 @@ const aplicar = (fn) => {
   ciclo();
   return r;
 };
+
+const RE_MOVER = /^\/mover\/(\d{4}-w\d{2}-(?:\d{2}|longo))$/;
+
+/** Evento atual do alvo e os próximos 28 dias com o que tem em cada um (para a página de mover). */
+function dadosMover(alvo) {
+  const hoje = dataLocal();
+  const todos = eventosEntre(somarDias(hoje, -7), somarDias(hoje, 180));
+  const ev = Object.values(todos).flat().find((e) => e.alvo === alvo) ?? null;
+  const dias = Array.from({ length: 28 }, (_, i) => somarDias(hoje, i)).map((d) => [d, todos[d] ?? []]);
+  return [ev, dias];
+}
 
 async function rotear(req, res) {
   const url = new URL(req.url, "http://cerebro");
@@ -162,7 +175,8 @@ async function rotear(req, res) {
   if (req.method === "GET") {
     const html = (h) => enviar(res, 200, "text/html", h);
     if (url.pathname === "/") return html(paginaHoje(situacao(), montarAgenda(), flash));
-    if (url.pathname === "/agenda") return html(paginaAgenda(url.searchParams.get("mes")));
+    if (url.pathname === "/agenda") return html(paginaAgenda(url.searchParams.get("mes"), flash));
+    if ((rota = m(RE_MOVER))) return html(paginaMover(rota[1], ...dadosMover(rota[1]), flash));
     if (url.pathname === "/pautas") return html(paginaPautas({ ...montarAgenda(), atualizadoEm: ultimaExportacao() }, pautas.historico(), flash));
     if (url.pathname === "/producao") return html(paginaProducao(lerWorker(), pautas));
     if (url.pathname === "/views") return html(paginaViews(resumoViews(), flash));
@@ -205,6 +219,18 @@ async function rotear(req, res) {
     }
   }
 
+  if ((rota = m(RE_MOVER))) {
+    const alvo = rota[1];
+    const { dia, hora, trocar } = dados;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia ?? "") || !/^\d{2}:\d{2}$/.test(hora ?? "")) return voltar(res, `/mover/${alvo}`, { erro: "escolha dia e hora" });
+    try {
+      const quando = new Date(`${dia}T${hora}:00${config.fusoOffset}`).toISOString();
+      const r = await mover({ alvo, quando, trocar: trocar === "1" });
+      return r.ok ? voltar(res, `/agenda?mes=${dia.slice(0, 7)}`, { msg: r.texto }) : voltar(res, `/mover/${alvo}`, { erro: r.texto });
+    } catch (e) {
+      return voltar(res, `/mover/${alvo}`, { erro: e.message });
+    }
+  }
   if (url.pathname === "/aprovar/acao") {
     const { acao, id, semana, motivo } = dados;
     if (!["aprovar", "refazer", "aprovar_semana", "aprovar_longo", "refazer_longo"].includes(acao)) return voltar(res, "/aprovar", { erro: "ação inválida" });

@@ -69,7 +69,8 @@ export function proximoHorario(ocupados, agora = new Date(), aPartirDe = null) {
 export const DIA_DA_POSICAO = { 10: 0, 9: 1, 8: 2, 7: 3, 6: 4, 1: 5, 2: 6 };
 
 /** Data (YYYY-MM-DD) prevista para o short, ou null se ele sai só no longo. */
-export function diaDoShort({ semana, posicao, publicarEm }) {
+export function diaDoShort({ semana, posicao, publicarEm, moverPara }) {
+  if (moverPara) return dataLocal(new Date(moverPara));
   if (publicarEm) return publicarEm;
   if (config.publicacao !== "diaria") return segundaDaSemana(semana);
   const off = DIA_DA_POSICAO[posicao];
@@ -78,13 +79,14 @@ export function diaDoShort({ semana, posicao, publicarEm }) {
 
 /**
  * Horário (ISO UTC) do short, ou null se ele sai só no longo.
+ * - `moverPara` (ISO, movido no painel) manda em tudo: dia e hora escolhidos à mão.
  * - `publicarEm` na ficha (YYYY-MM-DD) manda: serve para semanas fora do padrão.
  * - Modo diário (padrão): um short por dia no HORARIO_DIARIO, no dia de DIA_DA_POSICAO.
  * - Modo "segunda": os 10 na segunda, o #10 no primeiro horário e o #1 no último.
  * Se o horário já passou (aprovação atrasada) ou está ocupado, cai no próximo horário livre.
  */
-export function horarioDoShort({ semana, posicao, publicarEm }, ocupados, agora = new Date()) {
-  const dia = diaDoShort({ semana, posicao, publicarEm });
+export function horarioDoShort({ semana, posicao, publicarEm, moverPara }, ocupados, agora = new Date()) {
+  const dia = diaDoShort({ semana, posicao, publicarEm, moverPara });
   if (!dia) return null;
   let hora;
   if (publicarEm || config.publicacao === "diaria") hora = config.horarioDiario;
@@ -92,7 +94,7 @@ export function horarioDoShort({ semana, posicao, publicarEm }, ocupados, agora 
     const n = config.horarios.length;
     hora = config.horarios[Math.max(0, Math.min(n - 1, n - posicao))];
   }
-  const t = new Date(`${dia}T${hora}:00${config.fusoOffset}`);
+  const t = moverPara ? new Date(moverPara) : new Date(`${dia}T${hora}:00${config.fusoOffset}`);
   const livre = !ocupados.some((o) => new Date(o).getTime() === t.getTime());
   if (livre && t.getTime() >= agora.getTime() + config.antecedenciaMinHoras * 3_600_000) return t.toISOString();
   return proximoHorario(ocupados, agora, dia);
@@ -122,8 +124,10 @@ export function diaDoLongo(semana) {
  * Horário (ISO UTC) do vídeo longo: sexta 18h por padrão. Se a aprovação chegar tarde,
  * vai para o mesmo horário do próximo dia que não seja feriado.
  */
-export function horarioDoLongo(semana, agora = new Date()) {
+export function horarioDoLongo(semana, agora = new Date(), moverPara = null) {
   const minimo = agora.getTime() + config.antecedenciaMinHoras * 3_600_000;
+  // movido no painel: vale o horário escolhido, se ainda der tempo
+  if (moverPara && new Date(moverPara).getTime() >= minimo) return new Date(moverPara).toISOString();
   let d = diaDoLongo(semana);
   for (let i = 0; i < 30; i++, d = somarDias(d, 1)) {
     if (i > 0 && feriado(d)) continue;

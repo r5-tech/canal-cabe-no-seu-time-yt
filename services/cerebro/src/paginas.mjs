@@ -1,4 +1,4 @@
-import { eventosEntre, horaLocal } from "./calendario.mjs";
+import { diaPrevistoDoShort, eventosEntre, horaLocal } from "./calendario.mjs";
 import { config } from "./config.mjs";
 import { META_PALAVRAS, fichasDaSemana, semanasComFichas } from "./fichas.mjs";
 import { avisos, esc, formSugerir, pagina, ROTULO_STATUS } from "./html.mjs";
@@ -19,7 +19,8 @@ function linhaEvento(e) {
   return `<li><span class="hora">${e.hora ?? ""}</span><span>${icone} <a href="${e.link}">${esc(e.titulo)}</a>
     ${e.sub ? `<span class="data"> · ${esc(e.sub)}</span>` : ""}</span>
     ${badge(e.grupo, e.previsto ? `${e.rotulo} · previsto` : e.rotulo)}
-    ${e.youtube ? `<a href="${esc(e.youtube)}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}</li>`;
+    ${e.youtube ? `<a href="${esc(e.youtube)}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}
+    ${e.alvo ? `<a href="/mover/${esc(e.alvo)}">📆 mover</a>` : ""}</li>`;
 }
 
 // ───────────────────────── Hoje ─────────────────────────
@@ -67,7 +68,7 @@ export function paginaHoje(s, agenda, flash) {
 }
 
 // ───────────────────────── Agenda ─────────────────────────
-export function paginaAgenda(mesParam) {
+export function paginaAgenda(mesParam, flash) {
   const hoje = dataLocal();
   const [ano, mes] = /^\d{4}-\d{2}$/.test(mesParam ?? "") ? mesParam.split("-").map(Number) : hoje.split("-").map(Number).slice(0, 2);
   const primeiro = `${ano}-${String(mes).padStart(2, "0")}-01`;
@@ -83,7 +84,10 @@ export function paginaAgenda(mesParam) {
     const evs = eventos[d] ?? [];
     const cls = ["dia", d.slice(0, 7) !== primeiro.slice(0, 7) ? "fora" : "", d === hoje ? "hoje" : ""].join(" ");
     celulas.push(`<div class="${cls}"><div class="num">${Number(d.slice(8))}</div>${evs
-      .map((e) => `<a class="ev g-${e.grupo}${e.previsto ? " previsto" : ""}" href="${e.link}" title="${esc(`${e.hora ?? ""} ${e.titulo} · ${e.sub} · ${e.rotulo}${e.previsto ? " (previsto)" : ""}`)}">${e.tipo === "longo" ? "🎞 " : e.tipo === "pauta" ? "🧠 " : ""}${esc(e.titulo)}</a>`)
+      .map((e) => {
+        const ev = `<a class="ev g-${e.grupo}${e.previsto ? " previsto" : ""}" href="${e.link}" title="${esc(`${e.hora ?? ""} ${e.titulo} · ${e.sub} · ${e.rotulo}${e.previsto ? " (previsto)" : ""}${e.movido ? " · movido à mão" : ""}`)}">${e.tipo === "longo" ? "🎞 " : e.tipo === "pauta" ? "🧠 " : ""}${esc(e.titulo)}</a>`;
+        return e.alvo ? `<div class="evl">${ev}<a class="mv" href="/mover/${esc(e.alvo)}" title="mover para outro dia">📆</a></div>` : ev;
+      })
       .join("")}</div>`);
   }
   const lista = Object.keys(eventos)
@@ -98,9 +102,58 @@ export function paginaAgenda(mesParam) {
     "Agenda",
     `<div class="topo"><h1>Agenda · ${MESES[mes - 1]} de ${ano}</h1>
       <span class="acoes"><a class="botao sec" href="/agenda?mes=${mesAnt}">←</a><a class="botao sec" href="/agenda">hoje</a><a class="botao sec" href="/agenda?mes=${mesProx}">→</a></span></div>
-    <p class="sub">Shorts às ${config.horarioDiario}, vídeo longo ${DIAS_SEMANA[config.longoDia - 1].toLowerCase()} às ${config.longoHorario}. Em itálico: data prevista (ainda não aprovado). ${legenda}</p>
+    ${avisos(flash)}
+    <p class="sub">Shorts às ${config.horarioDiario}, vídeo longo ${DIAS_SEMANA[config.longoDia - 1].toLowerCase()} às ${config.longoHorario}. Em itálico: data prevista (ainda não aprovado). 📆 move para outro dia ou troca com outro short. ${legenda}</p>
     <div class="cal-grade"><div class="cal">${DIAS_SEMANA.map((d) => `<div class="cab">${d}</div>`).join("")}${celulas.join("")}</div></div>
     <div class="so-celular">${lista || `<p class="vazio">Nada neste mês.</p>`}</div>`,
+    "/agenda",
+  );
+}
+
+// ───────────────────────── Mover ─────────────────────────
+/**
+ * Mover um short ou o longo. `ev` é o evento atual (de eventosEntre), `dias` os próximos dias com o que já
+ * tem em cada um, para escolher com um clique ("mover para cá" ou "trocar com #X").
+ */
+export function paginaMover(alvo, ev, dias, flash) {
+  const longo = alvo.endsWith("-longo");
+  const voltarPara = ev ? `/agenda?mes=${dataLocal(new Date(ev.iso)).slice(0, 7)}` : "/agenda";
+  if (!ev)
+    return pagina("Mover", `<h1>Mover</h1>${avisos(flash)}<div class="msg erro">Não achei ${esc(alvo)} na agenda dos próximos meses (já publicado ou sem dia próprio?).</div><p><a href="/agenda">← agenda</a></p>`, "/agenda");
+  const hora = ev.hora;
+  const diaAtual = dataLocal(new Date(ev.iso));
+  const estado = ev.previsto ? (ev.movido ? "movido à mão, ainda não aprovado" : "previsto, ainda não aprovado") : ev.rotulo;
+  const formDia = (dia, rotulo, trocar = false) =>
+    `<form method="post" action="/mover/${esc(alvo)}"><input type="hidden" name="dia" value="${dia}"><input type="hidden" name="hora" value="${esc(hora)}">${trocar ? '<input type="hidden" name="trocar" value="1">' : ""}<button class="sec">${rotulo}</button></form>`;
+  const linhas = dias
+    .filter(([d]) => d !== diaAtual)
+    .map(([d, evs]) => {
+      const mesmos = evs.filter((x) => x.tipo === (longo ? "longo" : "short"));
+      const ocupante = !longo && mesmos.find((x) => x.hora === hora);
+      const acao = ocupante
+        ? ocupante.alvo
+          ? formDia(d, `⇄ Trocar com ${esc(ocupante.titulo.split(" ")[0])}`, true)
+          : `<span class="ocup">ocupado</span>`
+        : formDia(d, "Mover para cá");
+      const quem = evs.filter((x) => x.tipo === "short" || x.tipo === "longo").map((x) => `${x.tipo === "longo" ? "🎞 " : ""}${esc(x.titulo)}${x.previsto ? "*" : ""}`).join(", ");
+      return `<li><span class="hora" style="min-width:90px">${NOME_DIA(d)} ${formatarDia(d)}</span><span class="ocup">${quem || "livre"}</span>${acao}</li>`;
+    })
+    .join("");
+  return pagina(
+    `Mover ${ev.titulo}`,
+    `<p class="sub"><a href="${voltarPara}">← agenda</a></p>
+    <h1>📆 Mover ${longo ? `o vídeo longo de ${esc(alvo.slice(0, 8))}` : esc(ev.titulo)}</h1>
+    ${avisos(flash)}
+    <div class="card"><p>Agora: <b>${NOME_DIA(diaAtual)} ${formatarDia(diaAtual)}, ${esc(hora)}</b> · ${esc(estado)}</p>
+    <p class="desc">${ev.grupo === "ok" && !ev.previsto ? "Já está aprovado: o horário muda na hora e, se já subiu, é reagendado no YouTube (o Instagram vai junto)." : "Ainda não foi aprovado: quando você aprovar, ele é agendado no horário escolhido aqui."}</p>
+    <form class="mover-form" method="post" action="/mover/${esc(alvo)}">
+      <input type="date" name="dia" value="${diaAtual}" min="${dataLocal()}" required>
+      <input type="time" name="hora" value="${esc(hora)}" required>
+      ${longo ? "" : `<label><input type="checkbox" name="trocar" value="1"> trocar se o horário for de outro short</label>`}
+      <button>📆 Mover</button>
+    </form></div>
+    <h2>Próximos dias às ${esc(hora)}</h2>
+    <div class="card"><ul class="lista dias-livres">${linhas}</ul><p class="desc">* previsto (ainda não aprovado)</p></div>`,
     "/agenda",
   );
 }
@@ -196,7 +249,7 @@ export function paginaFicha(f, s, stats, revisoes = []) {
     <p class="sub">${esc(j.posicao)} · ${esc(j.clube)}${j.idade ? ` · ${j.idade} anos` : ""} · ${esc(f.tema)}${f.cor ? ` · cor ${esc(f.cor)}` : ""}</p>
     <div class="grade">
       <div class="card kpi"><div class="v"${fora ? ' style="color:var(--ambar)"' : ""}>${f.palavras}</div><div class="r">palavras na narração (meta ${META_PALAVRAS.join("–")})</div></div>
-      <div class="card kpi"><div class="v" style="font-size:18px">${s?.publish_at ? quando(s.publish_at) : s?.status === "so_longo" ? "só no longo" : f.publicarEm ? `${formatarDia(f.publicarEm)} (fixo)` : "—"}</div><div class="r">publicação</div></div>
+      <div class="card kpi"><div class="v" style="font-size:18px">${s?.publish_at ? quando(s.publish_at) : s?.status === "so_longo" ? "só no longo" : f.publicarEm ? `${formatarDia(f.publicarEm)} (fixo)` : "—"}</div><div class="r">publicação${s && !["published", "so_longo"].includes(s.status) && diaPrevistoDoShort(f) ? ` · <a href="/mover/${esc(f.id)}">📆 mover</a>` : ""}</div></div>
       <div class="card kpi"><div class="v">${stats ? num(stats.views) : "—"}</div><div class="r">views${stats ? ` · ${num(stats.likes)} likes · ${num(stats.comentarios)} comentários` : ""}</div></div>
     </div>
     ${s?.status === "in_review" ? `<div class="card alerta"><b>👀 Esperando sua aprovação</b><div class="acoes"><a class="botao" href="/aprovar">Assistir e aprovar</a></div></div>` : ""}

@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import { dentroDaJanela, diaDoLongo, formatarLocal, horarioDoLongo } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
-import { kv, lg, sh } from "./db.mjs";
+import { kv, lg, sh, movidoPara } from "./db.mjs";
 import {
   caminhoCapitulos,
   caminhoPronto,
@@ -105,7 +105,7 @@ export async function processarLongo({ forcar = false } = {}) {
     const thumb = await garantirThumb(caminhoProntoLongo(semana), `${semana}-longo`);
     const fichas = shorts.map((s) => lerFicha(fs.existsSync(caminhoPronto(s.id)) ? caminhoPronto(s.id) : s.arquivo));
     const capitulos = fs.existsSync(caminhoCapitulos(semana)) ? JSON.parse(fs.readFileSync(caminhoCapitulos(semana), "utf8")) : [];
-    const publishAt = horarioDoLongo(semana);
+    const publishAt = horarioDoLongo(semana, new Date(), movidoPara(`${semana}-longo`));
     let msg;
     if (config.dryRun) {
       const dur = await duracaoSegundos(caminhoVideoLongo(semana)).catch(() => 0);
@@ -139,7 +139,7 @@ export async function processarLongo({ forcar = false } = {}) {
 export async function aprovarLongo(semana, messageId, { via } = {}) {
   const e = lg.get(semana);
   if (!e || e.status !== "in_review") return `longo de ${semana} não está em revisão (${e?.status ?? "inexistente"})`;
-  const publishAt = horarioDoLongo(semana);
+  const publishAt = horarioDoLongo(semana, new Date(), movidoPara(`${semana}-longo`));
   lg.atualizar(semana, { status: "approved", publish_at: publishAt });
   const quando = formatarLocal(publishAt);
   if (messageId ?? e.telegram_msg_id) await tg.editarMensagem(messageId ?? e.telegram_msg_id, `✅ Vídeo longo de <b>${semana}</b> aprovado${via ? ` pelo ${via}` : ""} · publica em ${quando}`);
@@ -186,7 +186,7 @@ export async function publicarLongos() {
   for (const e of lg.porStatus("approved")) {
     try {
       let publishAt = e.publish_at;
-      if (new Date(publishAt).getTime() < Date.now() + 15 * 60_000) publishAt = horarioDoLongo(e.semana);
+      if (new Date(publishAt).getTime() < Date.now() + 15 * 60_000) publishAt = horarioDoLongo(e.semana, new Date(), movidoPara(`${e.semana}-longo`));
       const shorts = sh.daSemana(e.semana);
       const fichas = shorts.map((s) => lerFicha(s.arquivo));
       const capitulos = fs.existsSync(caminhoCapitulos(e.semana)) ? JSON.parse(fs.readFileSync(caminhoCapitulos(e.semana), "utf8")) : [];

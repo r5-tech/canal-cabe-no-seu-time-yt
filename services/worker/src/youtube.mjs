@@ -205,6 +205,19 @@ export async function definirThumb(videoId, arquivo) {
   }
 }
 
+/** Muda o horário de um vídeo já agendado (continua privado até `publishAt`). */
+export async function reagendar(videoId, publishAt) {
+  if (config.dryRun || videoId.startsWith("dry-")) {
+    log(`[youtube:dry] ${videoId} reagendado para ${publishAt}`);
+    return;
+  }
+  await api("PUT", "https://www.googleapis.com/youtube/v3/videos?part=status", {
+    id: videoId,
+    // o update troca a parte status inteira: repete o que o upload mandou
+    status: { privacyStatus: "private", publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: false },
+  });
+}
+
 /** Short: sobe e entra na playlist da semana. */
 export async function enviar(arquivo, f, publishAt) {
   const m = metadados(f);
