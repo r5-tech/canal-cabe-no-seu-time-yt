@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 import pronuncia
@@ -32,6 +34,7 @@ class Pedido(BaseModel):
     arquivo: str = Field(description="caminho relativo dentro de DATA_DIR, ex: audio/ep-001/cena-01.wav")
     voz: str = "narrador"
     velocidade: float = Field(1.15, ge=0.7, le=1.5)
+    motor: Literal["chatterbox", "kokoro", "gemini"] | None = Field(None, description="outro motor só nesta chamada (comparar vozes no painel)")
 
 
 @app.on_event("startup")
@@ -41,7 +44,7 @@ def carregar():
 
 @app.get("/saude")
 def saude():
-    return {"ok": True, "versao": versao(), "motor": tts.MOTOR}
+    return {"ok": True, "versao": versao(), "motor": tts.MOTOR, "gemini": tts.motor_gemini.configurado()}
 
 
 @app.get("/pronuncia")
@@ -56,7 +59,9 @@ def post_sintetizar(p: Pedido):
     if DATA_DIR not in destino.parents:
         raise HTTPException(400, "caminho fora de DATA_DIR")
     try:
-        r = tts.sintetizar(p.texto, destino, p.voz, p.velocidade)
+        r = tts.sintetizar(p.texto, destino, p.voz, p.velocidade, p.motor)
     except FileNotFoundError as e:
         raise HTTPException(503, str(e))
+    except RuntimeError as e:  # erro da API do Gemini: a mensagem dela vai para o painel
+        raise HTTPException(502, str(e))
     return {"arquivo": p.arquivo, "versao": versao(), **r}

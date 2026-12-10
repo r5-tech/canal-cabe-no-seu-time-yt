@@ -5,6 +5,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { config, log } from "./config.mjs";
 
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Palavra inteira, a mesma regra do serviço de voz (services/tts/pronuncia.py) e do voz.mjs. */
+const temNome = (texto, grafia) => new RegExp(`(?<![\\p{L}\\p{N}_])${escRe(grafia)}(?![\\p{L}\\p{N}_])`, "u").test(texto);
+
 const LEIA = "Como a voz fala cada nome (só o áudio; a legenda mantém a grafia). Editado pelo painel (Pronúncia) ou à mão.";
 
 /** { nomes: [{ grafia, fala, nota?, em? }] }, em ordem alfabética de grafia. */
@@ -67,26 +71,96 @@ const nomeTeste = (frase) => crypto.createHash("sha1").update(frase).digest("hex
 /** A frase do teste: o nome numa frase de narração, para ouvir a tônica no meio da fala. */
 export const fraseTeste = (grafia) => `E o destaque da rodada foi ${limpar(grafia, 60)}. Cabe no seu time?`;
 
-/** Gera (ou reaproveita, se o dicionário não mudou para esse nome) e devolve o nome do wav. */
-export async function ouvir(grafia) {
-  const frase = fraseTeste(grafia);
-  const entrada = ler().find((n) => n.grafia === limpar(grafia, 60));
-  const nome = nomeTeste(`${frase}|${entrada?.fala ?? ""}`);
-  const wav = path.join(PASTA_TESTE(), `${nome}.wav`);
-  if (fs.existsSync(wav)) return nome;
-  const r = await fetch(`${config.ttsUrl}/sintetizar`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ texto: frase, arquivo: `teste-pronuncia/${nome}.wav` }),
-    signal: AbortSignal.timeout(290_000), // o Chatterbox em CPU pode estar ocupado com um vídeo
-  }).catch((e) => {
-    throw new Error(e.name === "TimeoutError" ? "o serviço de voz está ocupado (renderizando?); tente daqui a pouco" : `serviço de voz fora do ar (${e.cause?.code ?? e.message})`);
-  });
-  if (!r.ok) throw new Error(`serviço de voz respondeu ${r.status}: ${(await r.text()).slice(0, 200)}`);
+/** Uma frase só com os nomes, separados por vírgula: ouvir a pronúncia de uma ficha (ou semana) de uma vez. */
+export const fraseNomes = (nomes) => `${nomes.map((n) => limpar(n, 60)).filter(Boolean).slice(0, 15).join(", ")}.`;
+
+/** 🔊 de um nome do dicionário: ele dentro de uma frase de narração. */
+export const ouvir = (grafia, motor) => sintetizarTeste(fraseTeste(grafia), motor);
+/** 🔊 dos nomes de uma ficha ou semana. */
+export const ouvirNomes = (nomes, motor) => sintetizarTeste(fraseNomes(nomes), motor);
+
+/**
+ * Gera `frase` no serviço de voz (ou reaproveita, se nem a frase nem o dicionário dos nomes dela mudaram)
+ * e devolve o nome do wav.
+ */
+async function sintetizarTeste(frase, motor) {
+  motor = motor === "gemini" ? "gemini" : undefined; // undefined: o motor da produção
+  const usados = ler().filter((n) => temNome(frase, n.grafia)).map((n) => `${n.grafia}=${n.fala}`).join(";");
+  const nome = nomeTeste(`${frase}|${usados}${motor ? `|${motor}` : ""}`);
+  if (fs.existsSync(path.join(PASTA_TESTE(), `${nome}.wav`))) return nome;
+  await pedirVoz({ texto: frase, arquivo: `teste-pronuncia/${nome}.wav`, ...(motor ? { motor } : {}) });
   // só os testes mais recentes ficam
   const velhos = fs.readdirSync(PASTA_TESTE()).filter((n) => n.endsWith(".wav")).map((n) => [n, fs.statSync(path.join(PASTA_TESTE(), n)).mtimeMs]).sort((a, b) => b[1] - a[1]).slice(30);
   for (const [n] of velhos) fs.rmSync(path.join(PASTA_TESTE(), n), { force: true });
   return nome;
+}
+
+/** POST /sintetizar no serviço de voz, com mensagens que fazem sentido no painel. */
+async function pedirVoz(corpo) {
+  const r = await fetch(`${config.ttsUrl}/sintetizar`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(corpo),
+    signal: AbortSignal.timeout(290_000), // o Chatterbox em CPU pode estar ocupado com um vídeo
+  }).catch((e) => {
+    throw new Error(e.name === "TimeoutError" ? "o serviço de voz está ocupado (renderizando?); tente daqui a pouco" : `serviço de voz fora do ar (${e.cause?.code ?? e.message})`);
+  });
+  if (!r.ok) {
+    const txt = await r.text();
+    let det = txt;
+    try {
+      det = JSON.parse(txt).detail ?? txt;
+    } catch {}
+    throw new Error(r.status === 422 && corpo.motor ? "o serviço de voz ainda não tem o motor Gemini (docker compose up -d --build tts)" : `serviço de voz respondeu ${r.status}: ${String(det).slice(0, 300)}`);
+  }
+  return r.json();
+}
+
+// ── 🎙 comparar: a narração de uma ficha no Gemini, cena a cena, ao lado da voz atual ──
+const PASTA_COMPARAR = (id) => path.join(config.dataDir, "public", "teste-voz", id);
+/** Nome do arquivo da cena no Gemini: muda quando a narração ou o dicionário dos nomes dela mudam. */
+function arquivoComparar(texto, cena, nomes) {
+  const usados = nomes.filter((n) => temNome(texto, n.grafia)).map((n) => `${n.grafia}=${n.fala}`).join(";");
+  return `gemini-${cena}-${nomeTeste(`${texto}|${usados}`).slice(0, 10)}.wav`;
+}
+
+/** As cenas da ficha que já têm a versão Gemini atual: Map cena -> nome do arquivo. */
+export function cenasGemini(id, narracoes, nomes = ler()) {
+  const out = new Map();
+  narracoes.forEach((t, i) => {
+    const cena = `cena-${String(i + 1).padStart(2, "0")}`;
+    const arq = arquivoComparar(t, cena, nomes);
+    if (fs.existsSync(path.join(PASTA_COMPARAR(id), arq))) out.set(cena, arq);
+  });
+  return out;
+}
+
+/** Gera no Gemini as cenas que faltam (ou todas, com `forcar`). Devolve o texto do aviso. */
+export async function compararGemini(id, narracoes, { forcar = false } = {}) {
+  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id)) throw new Error("ficha inválida");
+  const nomes = ler();
+  const pasta = PASTA_COMPARAR(id);
+  let feitas = 0;
+  const avisos = [];
+  for (const [i, texto] of narracoes.entries()) {
+    const cena = `cena-${String(i + 1).padStart(2, "0")}`;
+    const arq = arquivoComparar(texto, cena, nomes);
+    if (!forcar && fs.existsSync(path.join(pasta, arq))) continue;
+    const r = await pedirVoz({ texto, arquivo: `teste-voz/${id}/${arq}`, motor: "gemini" });
+    avisos.push(...(r.avisos ?? []));
+    // tira as versões antigas desta cena
+    for (const n of fs.readdirSync(pasta)) if (n.startsWith(`gemini-${cena}-`) && n !== arq) fs.rmSync(path.join(pasta, n), { force: true });
+    feitas++;
+  }
+  log(`comparar no Gemini: ${id}, ${feitas} cena(s)`);
+  const base = feitas ? `Narração no Gemini pronta (${feitas} cena${feitas > 1 ? "s" : ""}): ouça ao lado da voz atual em cada cena` : "As cenas já estavam geradas no Gemini";
+  return avisos.length ? `${base}. ⚠️ ${avisos.length} cena(s) com conferência fraca` : base;
+}
+
+export function arquivoComparacao(id, nome) {
+  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id) || !/^gemini-cena-\d{2}-[0-9a-f]{10}\.wav$/.test(nome)) return null;
+  const arq = path.join(PASTA_COMPARAR(id), nome);
+  return fs.existsSync(arq) ? arq : null;
 }
 
 export function arquivoTeste(nome) {
@@ -95,24 +169,62 @@ export function arquivoTeste(nome) {
   return fs.existsSync(arq) ? arq : null;
 }
 
-// ── no card do Aprovar: o que do dicionário a narração usa e os nomes próprios que ela tem ──
-const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** Palavra inteira, a mesma regra do serviço de voz (services/tts/pronuncia.py) e do voz.mjs. */
-const temNome = (texto, grafia) => new RegExp(`(?<![\\p{L}\\p{N}_])${escRe(grafia)}(?![\\p{L}\\p{N}_])`, "u").test(texto);
+// ── prévia da voz: o que do dicionário a narração usa e os nomes próprios que ela tem ──
 
 // palavras que abrem frase com maiúscula sem ser nome
 const COMUNS = new Set(
-  "ele ela eles elas mas com sem na no nas nos em por para pra pro quem que esse essa isso este esta isto agora hoje cabe seu sua seus suas foi são tem teve gol um uma uns umas os as aos até dos das pelo pela pelos pelas se não sim já ainda então aqui lá mais menos depois antes quando onde como também só nenhum ninguém todo toda tudo cada muito pouco qual quais vai vem era fez faz olha veja sabe pois porque enquanto contra entre sobre desde nessa nesse naquela naquele essa número top time jogador clube".split(" "),
+  "ele ela eles elas mas com sem na no nas nos em por para pra pro quem que esse essa isso este esta isto agora hoje cabe seu sua seus suas foi são tem teve gol um uma uns umas os as aos até dos das pelo pela pelos pelas se não sim já ainda então aqui lá mais menos depois antes quando onde como também só nenhum ninguém todo toda tudo cada muito pouco qual quais vai vem era fez faz olha veja sabe pois porque enquanto contra entre sobre desde nessa nesse naquela naquele essa número top time jogador clube série neste nesta nisso disso daí dali assim aí bem bom boa melhor pior grande primeiro primeira segundo segunda terceiro dois duas três quatro cinco seis sete oito nove dez".split(" "),
 );
 
-/** { usados: [{grafia, fala}], nomes: [palavras com maiúscula que parecem nome próprio] } */
+/** Grafia com cara de estrangeira: k/w/y, consoante dobrada (fora rr/ss), sch/th/ph/sh/gh/ck, ou final que o português não tem. */
+export const pareceEstrangeiro = (w) => /[kwy]|([bcdfgjlmnpqtvz])\1|sch|th|ph|sh|gh|ck|[^aeiouáéíóúâêôãõàsrlmzx]$/i.test(w);
+
+/**
+ * { usados: [{grafia, fala}], nomes: [nomes próprios fora do dicionário, os de cara estrangeira primeiro],
+ *   estrangeiros: [o subconjunto que mais vale conferir] }.
+ * Palavra com maiúscula que só aparece abrindo frase não conta (pode ser só a maiúscula da frase).
+ */
 export function infoDoTexto(texto, nomes = ler()) {
   const usados = nomes.filter((n) => temNome(texto, n.grafia)).map(({ grafia, fala }) => ({ grafia, fala }));
-  const proprios = new Set();
-  for (const [w] of texto.matchAll(/(?<![\p{L}\p{N}_])\p{Lu}[\p{Ll}'’-]{2,}(?![\p{L}\p{N}_])/gu)) {
+  const meio = new Set(); // aparece no meio da frase
+  const inicio = new Set();
+  for (const m of texto.matchAll(/(?<![\p{L}\p{N}_])\p{Lu}[\p{Ll}'’-]{2,}(?![\p{L}\p{N}_])/gu)) {
+    const w = m[0];
     const min = w.toLowerCase();
     if (COMUNS.has(min) || new RegExp(`(?<![\\p{L}])${escRe(min)}(?![\\p{L}])`, "u").test(texto)) continue; // aparece minúscula: palavra comum
-    proprios.add(w);
+    if (usados.some((u) => temNome(u.grafia, w))) continue; // já coberto por uma entrada ("Premier" de "Premier League")
+    const antes = texto.slice(0, m.index).trimEnd();
+    (antes === "" || /[.!?…:"“]$/.test(antes) ? inicio : meio).add(w);
   }
-  return { usados, nomes: [...proprios].slice(0, 24) };
+  const lista = [...meio, ...[...inicio].filter((w) => !meio.has(w) && pareceEstrangeiro(w))];
+  const estrangeiros = lista.filter(pareceEstrangeiro);
+  return { usados, nomes: [...estrangeiros, ...lista.filter((w) => !estrangeiros.includes(w))].slice(0, 30), estrangeiros };
+}
+
+/**
+ * A narração em pedaços, para a prévia: { t } texto comum, { t, fala } nome trocado pelo dicionário,
+ * { t, novo: true, estrangeiro } nome próprio que não está no dicionário (estrangeiro: vale conferir).
+ */
+export function marcarTexto(texto, nomes = ler()) {
+  const fora = new Set(infoDoTexto(texto, nomes).nomes);
+  const dic = new Map(nomes.map((n) => [n.grafia, n.fala]));
+  const alts = [...dic.keys(), ...fora].sort((a, b) => b.length - a.length).map(escRe);
+  if (!alts.length) return [{ t: texto }];
+  const rx = new RegExp(`(?<![\\p{L}\\p{N}_])(${alts.join("|")})(?![\\p{L}\\p{N}_])`, "gu");
+  const out = [];
+  let ult = 0;
+  for (const m of texto.matchAll(rx)) {
+    if (m.index > ult) out.push({ t: texto.slice(ult, m.index) });
+    out.push(dic.has(m[1]) ? { t: m[1], fala: dic.get(m[1]) } : { t: m[1], novo: true, estrangeiro: pareceEstrangeiro(m[1]) });
+    ult = m.index + m[1].length;
+  }
+  if (ult < texto.length) out.push({ t: texto.slice(ult) });
+  return out;
+}
+
+/** O áudio de uma cena já narrada (data/public/audio/<id>/cena-NN.wav), ou null. */
+export function arquivoCena(id, cena) {
+  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id) || !/^cena-\d{2}$/.test(cena)) return null;
+  const arq = path.join(config.dataDir, "public", "audio", id, `${cena}.wav`);
+  return fs.existsSync(arq) ? arq : null;
 }

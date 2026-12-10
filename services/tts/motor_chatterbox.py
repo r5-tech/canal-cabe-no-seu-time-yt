@@ -39,6 +39,7 @@ SUBIDA_MIN = 4.0  # semitons que uma pergunta precisa subir no fim
 ERRO_MAX = 0.15  # palavras a mais + faltando, sobre o total da frase
 
 _lock = threading.RLock()  # reentrante: sintetizar() segura a trava e chama modelo()
+_lock_asr = threading.Lock()
 _tts = None
 _asr = None
 _conds: dict[str, object] = {}
@@ -51,12 +52,22 @@ def modelo():
         if _tts is None:
             import torch
             from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-            from faster_whisper import WhisperModel
 
             torch.set_num_threads(int(os.environ.get("TTS_THREADS", os.cpu_count() or 2)))
             _tts = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
-            _asr = WhisperModel(WHISPER_MODELO, device="cpu", compute_type="int8")
+        _whisper()
     return _tts
+
+
+def _whisper():
+    """Só o Whisper (o motor Gemini usa para os tempos das palavras, sem carregar o Chatterbox)."""
+    global _asr
+    with _lock_asr:
+        if _asr is None:
+            from faster_whisper import WhisperModel
+
+            _asr = WhisperModel(WHISPER_MODELO, device="cpu", compute_type="int8")
+    return _asr
 
 
 def arquivo_referencia(voz: str) -> Path:
@@ -103,7 +114,7 @@ def _transcrever(audio: np.ndarray) -> list[tuple[str, float, float]]:
     import torchaudio
 
     x = torchaudio.functional.resample(torch.from_numpy(audio).unsqueeze(0), SR, 16000)[0].numpy()
-    segs, _ = _asr.transcribe(x, language="pt", beam_size=1, word_timestamps=True, condition_on_previous_text=False)
+    segs, _ = _whisper().transcribe(x, language="pt", beam_size=1, word_timestamps=True, condition_on_previous_text=False)
     # a palavra vem com o espaço da frente: "3" + ".657" junta de volta em "3.657"
     return [(w.word, w.start, w.end) for s in segs for w in (s.words or [])]
 
@@ -204,6 +215,13 @@ def _tempos(frase: str, asr: list[tuple[str, float, float]], dur: float) -> list
         out += distribuir(ws[i:j], a, max(b, a + 0.05 * (j - i)))
         i = j
     return out
+
+
+# peças que o motor Gemini reaproveita
+transcrever = _transcrever
+erro_transcricao = _erro
+tempos = _tempos
+acelerar = _acelerar
 
 
 # ------------------------------------------------------------------ síntese
