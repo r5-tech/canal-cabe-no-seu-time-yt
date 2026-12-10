@@ -75,32 +75,92 @@ export const fraseTeste = (grafia) => `E o destaque da rodada foi ${limpar(grafi
 export const fraseNomes = (nomes) => `${nomes.map((n) => limpar(n, 60)).filter(Boolean).slice(0, 15).join(", ")}.`;
 
 /** 🔊 de um nome do dicionário: ele dentro de uma frase de narração. */
-export const ouvir = (grafia) => sintetizarTeste(fraseTeste(grafia));
+export const ouvir = (grafia, motor) => sintetizarTeste(fraseTeste(grafia), motor);
 /** 🔊 dos nomes de uma ficha ou semana. */
-export const ouvirNomes = (nomes) => sintetizarTeste(fraseNomes(nomes));
+export const ouvirNomes = (nomes, motor) => sintetizarTeste(fraseNomes(nomes), motor);
 
 /**
  * Gera `frase` no serviço de voz (ou reaproveita, se nem a frase nem o dicionário dos nomes dela mudaram)
  * e devolve o nome do wav.
  */
-async function sintetizarTeste(frase) {
+async function sintetizarTeste(frase, motor) {
+  motor = motor === "gemini" ? "gemini" : undefined; // undefined: o motor da produção
   const usados = ler().filter((n) => temNome(frase, n.grafia)).map((n) => `${n.grafia}=${n.fala}`).join(";");
-  const nome = nomeTeste(`${frase}|${usados}`);
-  const wav = path.join(PASTA_TESTE(), `${nome}.wav`);
-  if (fs.existsSync(wav)) return nome;
-  const r = await fetch(`${config.ttsUrl}/sintetizar`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ texto: frase, arquivo: `teste-pronuncia/${nome}.wav` }),
-    signal: AbortSignal.timeout(290_000), // o Chatterbox em CPU pode estar ocupado com um vídeo
-  }).catch((e) => {
-    throw new Error(e.name === "TimeoutError" ? "o serviço de voz está ocupado (renderizando?); tente daqui a pouco" : `serviço de voz fora do ar (${e.cause?.code ?? e.message})`);
-  });
-  if (!r.ok) throw new Error(`serviço de voz respondeu ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const nome = nomeTeste(`${frase}|${usados}${motor ? `|${motor}` : ""}`);
+  if (fs.existsSync(path.join(PASTA_TESTE(), `${nome}.wav`))) return nome;
+  await pedirVoz({ texto: frase, arquivo: `teste-pronuncia/${nome}.wav`, ...(motor ? { motor } : {}) });
   // só os testes mais recentes ficam
   const velhos = fs.readdirSync(PASTA_TESTE()).filter((n) => n.endsWith(".wav")).map((n) => [n, fs.statSync(path.join(PASTA_TESTE(), n)).mtimeMs]).sort((a, b) => b[1] - a[1]).slice(30);
   for (const [n] of velhos) fs.rmSync(path.join(PASTA_TESTE(), n), { force: true });
   return nome;
+}
+
+/** POST /sintetizar no serviço de voz, com mensagens que fazem sentido no painel. */
+async function pedirVoz(corpo) {
+  const r = await fetch(`${config.ttsUrl}/sintetizar`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(corpo),
+    signal: AbortSignal.timeout(290_000), // o Chatterbox em CPU pode estar ocupado com um vídeo
+  }).catch((e) => {
+    throw new Error(e.name === "TimeoutError" ? "o serviço de voz está ocupado (renderizando?); tente daqui a pouco" : `serviço de voz fora do ar (${e.cause?.code ?? e.message})`);
+  });
+  if (!r.ok) {
+    const txt = await r.text();
+    let det = txt;
+    try {
+      det = JSON.parse(txt).detail ?? txt;
+    } catch {}
+    throw new Error(r.status === 422 && corpo.motor ? "o serviço de voz ainda não tem o motor Gemini (docker compose up -d --build tts)" : `serviço de voz respondeu ${r.status}: ${String(det).slice(0, 300)}`);
+  }
+  return r.json();
+}
+
+// ── 🎙 comparar: a narração de uma ficha no Gemini, cena a cena, ao lado da voz atual ──
+const PASTA_COMPARAR = (id) => path.join(config.dataDir, "public", "teste-voz", id);
+/** Nome do arquivo da cena no Gemini: muda quando a narração ou o dicionário dos nomes dela mudam. */
+function arquivoComparar(texto, cena, nomes) {
+  const usados = nomes.filter((n) => temNome(texto, n.grafia)).map((n) => `${n.grafia}=${n.fala}`).join(";");
+  return `gemini-${cena}-${nomeTeste(`${texto}|${usados}`).slice(0, 10)}.wav`;
+}
+
+/** As cenas da ficha que já têm a versão Gemini atual: Map cena -> nome do arquivo. */
+export function cenasGemini(id, narracoes, nomes = ler()) {
+  const out = new Map();
+  narracoes.forEach((t, i) => {
+    const cena = `cena-${String(i + 1).padStart(2, "0")}`;
+    const arq = arquivoComparar(t, cena, nomes);
+    if (fs.existsSync(path.join(PASTA_COMPARAR(id), arq))) out.set(cena, arq);
+  });
+  return out;
+}
+
+/** Gera no Gemini as cenas que faltam (ou todas, com `forcar`). Devolve o texto do aviso. */
+export async function compararGemini(id, narracoes, { forcar = false } = {}) {
+  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id)) throw new Error("ficha inválida");
+  const nomes = ler();
+  const pasta = PASTA_COMPARAR(id);
+  let feitas = 0;
+  const avisos = [];
+  for (const [i, texto] of narracoes.entries()) {
+    const cena = `cena-${String(i + 1).padStart(2, "0")}`;
+    const arq = arquivoComparar(texto, cena, nomes);
+    if (!forcar && fs.existsSync(path.join(pasta, arq))) continue;
+    const r = await pedirVoz({ texto, arquivo: `teste-voz/${id}/${arq}`, motor: "gemini" });
+    avisos.push(...(r.avisos ?? []));
+    // tira as versões antigas desta cena
+    for (const n of fs.readdirSync(pasta)) if (n.startsWith(`gemini-${cena}-`) && n !== arq) fs.rmSync(path.join(pasta, n), { force: true });
+    feitas++;
+  }
+  log(`comparar no Gemini: ${id}, ${feitas} cena(s)`);
+  const base = feitas ? `Narração no Gemini pronta (${feitas} cena${feitas > 1 ? "s" : ""}): ouça ao lado da voz atual em cada cena` : "As cenas já estavam geradas no Gemini";
+  return avisos.length ? `${base}. ⚠️ ${avisos.length} cena(s) com conferência fraca` : base;
+}
+
+export function arquivoComparacao(id, nome) {
+  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id) || !/^gemini-cena-\d{2}-[0-9a-f]{10}\.wav$/.test(nome)) return null;
+  const arq = path.join(PASTA_COMPARAR(id), nome);
+  return fs.existsSync(arq) ? arq : null;
 }
 
 export function arquivoTeste(nome) {

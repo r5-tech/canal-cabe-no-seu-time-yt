@@ -378,7 +378,7 @@ const playerTeste = (teste) =>
 /** Botão 🔊 que lê uma lista de nomes numa frase só. */
 const botaoOuvirNomes = (nomes, voltar, rotulo) =>
   nomes.length
-    ? `<form class="inline" method="post" action="/pronuncia/ouvir-nomes"><input type="hidden" name="nomes" value="${esc(nomes.join("|"))}"><input type="hidden" name="voltar" value="${esc(voltar)}"><button class="sec" title="gera uma frase só com os nomes (pode levar até 1 min)">${rotulo}</button></form>`
+    ? `<form class="inline" method="post" action="/pronuncia/ouvir-nomes"><input type="hidden" name="nomes" value="${esc(nomes.join("|"))}"><input type="hidden" name="voltar" value="${esc(voltar)}"><button class="sec" title="gera uma frase só com os nomes, na voz da produção (pode levar até 1 min)">${rotulo}</button><button class="sec" name="motor" value="gemini" title="a mesma frase no Gemini TTS, para comparar">🎙 no Gemini</button></form>`
     : "";
 
 /**
@@ -397,6 +397,8 @@ function blocoVoz(f, voz) {
     ${listaNovos(novos, voz.info.estrangeiros, esc)}
     ${playerTeste(voz.teste)}
     <div class="acoes">${botaoOuvirNomes(todos, `/ficha/${f.id}`, `🔊 Ouvir os ${todos.length} nomes`)}<a class="botao sec" href="/pronuncia">Dicionário</a></div>
+    <div class="acoes"><form class="inline" method="post" action="/voz/comparar/${esc(f.id)}"><button class="sec" title="gera cada cena da narração no Gemini TTS, para ouvir ao lado da voz atual (cerca de 1 min)">🎙 ${voz.gemini.size ? "Atualizar" : "Gerar"} a narração no Gemini</button>${voz.gemini.size ? `<button class="sec" name="forcar" value="1" title="gera de novo todas as cenas (ex.: trocou a GEMINI_VOZ)">refazer tudo</button>` : ""}</form>
+      ${voz.gemini.size ? `<span class="data">${voz.gemini.size} cena(s) no Gemini: ouça no roteiro abaixo</span>` : ""}</div>
     ${formPronuncia("id", f.id, null, { voltar: `/ficha/${f.id}`, refazer, aberto: voz.info.estrangeiros.length > 0 })}</div>`;
 }
 
@@ -425,7 +427,10 @@ export function paginaFicha(f, s, stats, revisoes = [], voz = null, flash = {}) 
       .map((c, i) => {
         const cena = `cena-${String(i + 1).padStart(2, "0")}`;
         const narr = voz ? narracaoMarcada(voz.partes[i] ?? [{ t: c.narracao ?? "" }]) : esc(c.narracao);
-        const audio = voz?.audios.has(cena) ? `<audio controls preload="none" src="/audio/${esc(f.id)}/${cena}.wav" style="width:100%;height:36px"></audio>` : "";
+        const player = (rot, src) => `<div class="voz-cena"><span class="data">${rot}</span><audio controls preload="none" src="${src}"></audio></div>`;
+        const audio =
+          (voz?.audios.has(cena) ? player(voz.gemini?.size ? "Voz atual" : "Áudio", `/audio/${esc(f.id)}/${cena}.wav`) : "") +
+          (voz?.gemini?.has(cena) ? player("Gemini", `/audio-gemini/${esc(f.id)}/${esc(voz.gemini.get(cena))}`) : "");
         return `<div class="cena"><div class="tipo">${esc(c.tipo)}</div><div>${(CAMPOS_CENA[c.tipo] ?? (() => ""))(c)}</div><p class="narr">“${narr}”</p>${audio}</div>`;
       })
       .join("")}</div>
@@ -630,7 +635,7 @@ export function paginaPronuncia(nomes, flash, { teste, editar, busca } = {}) {
   const b = String(busca ?? "").trim().toLowerCase();
   const lista = b ? nomes.filter((n) => `${n.grafia} ${n.fala} ${n.nota ?? ""}`.toLowerCase().includes(b)) : nomes;
   const linha = (n) => {
-    const ouvirBtn = `<form class="inline" method="post" action="/pronuncia/ouvir"><input type="hidden" name="grafia" value="${esc(n.grafia)}"><button class="sec" title="gera uma frase curta com a voz do canal (pode levar até 1 min)">🔊 Ouvir</button></form>`;
+    const ouvirBtn = `<form class="inline" method="post" action="/pronuncia/ouvir"><input type="hidden" name="grafia" value="${esc(n.grafia)}"><button class="sec" title="gera uma frase curta com a voz do canal (pode levar até 1 min)">🔊 Ouvir</button><button class="sec" name="motor" value="gemini" title="a mesma frase no Gemini TTS">🎙 Gemini</button></form>`;
     if (editar === n.grafia)
       return `<tr><td colspan="4"><form method="post" action="/pronuncia/salvar"><input type="hidden" name="original" value="${esc(n.grafia)}">
         <div class="grade"><div><label>Como está escrito</label><input type="text" name="grafia" value="${esc(n.grafia)}" required maxlength="60"></div>

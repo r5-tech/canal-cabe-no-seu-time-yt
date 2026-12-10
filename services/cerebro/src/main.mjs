@@ -152,7 +152,7 @@ function vozDaFicha(f, url) {
     const nomes = pron.ler();
     const narr = (f.cenas ?? []).map((c) => c.narracao ?? "");
     const audios = new Set(narr.map((_, i) => `cena-${String(i + 1).padStart(2, "0")}`).filter((c) => pron.arquivoCena(f.id, c)));
-    return { info: pron.infoDoTexto(narr.join(" "), nomes), partes: narr.map((t) => pron.marcarTexto(t, nomes)), audios, teste: testeDaUrl(url) };
+    return { info: pron.infoDoTexto(narr.join(" "), nomes), partes: narr.map((t) => pron.marcarTexto(t, nomes)), audios, gemini: pron.cenasGemini(f.id, narr, nomes), teste: testeDaUrl(url) };
   } catch (e) {
     log("prévia da voz:", e.message);
     return null;
@@ -292,6 +292,11 @@ async function rotear(req, res) {
       if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
       return servirArquivo(req, res, arq, SEGURANCA);
     }
+    if ((rota = m(/^\/audio-gemini\/([\w-]+)\/([\w.-]+\.wav)$/))) {
+      const arq = pron.arquivoComparacao(rota[1], rota[2]);
+      if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
+      return servirArquivo(req, res, arq, SEGURANCA);
+    }
     if ((rota = m(/^\/pronuncia\/teste\/([0-9a-f]{16})\.wav$/))) {
       const arq = pron.arquivoTeste(rota[1]);
       if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
@@ -398,12 +403,22 @@ async function rotear(req, res) {
       return voltar(res, "/pronuncia", { erro: e.message });
     }
   }
+  if ((rota = m(/^\/voz\/comparar\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/))) {
+    const f = ficha(rota[1]);
+    if (!f || f.erro) return voltar(res, "/producao", { erro: "ficha não encontrada" });
+    try {
+      const texto = await pron.compararGemini(f.id, (f.cenas ?? []).map((c) => c.narracao ?? ""), { forcar: dados.forcar === "1" });
+      return voltar(res, `/ficha/${f.id}`, { msg: texto });
+    } catch (e) {
+      return voltar(res, `/ficha/${f.id}`, { erro: e.message });
+    }
+  }
   if (url.pathname === "/pronuncia/ouvir-nomes") {
     const destino = voltarValido(dados.voltar) ?? "/pronuncia";
     const nomes = String(dados.nomes ?? "").split("|").map((n) => n.trim()).filter(Boolean);
     try {
       if (!nomes.length) throw new Error("nenhum nome para ouvir");
-      const nome = await pron.ouvirNomes(nomes);
+      const nome = await pron.ouvirNomes(nomes, dados.motor);
       return voltar(res, `${destino}?${new URLSearchParams({ ouvir: nome })}#voz`);
     } catch (e) {
       return voltar(res, destino, { erro: e.message });
@@ -412,7 +427,7 @@ async function rotear(req, res) {
   if (url.pathname === "/pronuncia/ouvir") {
     const g = String(dados.grafia ?? "").trim();
     try {
-      const nome = await pron.ouvir(g);
+      const nome = await pron.ouvir(g, dados.motor);
       return voltar(res, `/pronuncia?${new URLSearchParams({ ouvir: nome, g })}`);
     } catch (e) {
       return voltar(res, "/pronuncia", { erro: e.message });

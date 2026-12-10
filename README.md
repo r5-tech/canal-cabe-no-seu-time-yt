@@ -162,6 +162,16 @@ A voz sai de uma gravação sua em `data/vozes/narrador.wav` na VPS. **Nunca col
 
 O Chatterbox põe uma marca d'água inaudível (Perth) em todo áudio que gera, que identifica a voz como sintética.
 
+### Gemini TTS (para comparar)
+
+O serviço de voz também fala com o **Gemini TTS** (API do Google). Ele não substitui nada sozinho: serve para comparar.
+
+1. **Crie a sua voz no [Google AI Studio](https://aistudio.google.com)** (replicação de voz). O Google pede uma gravação de referência sua e uma gravação de consentimento, as duas com a sua voz. Copie o ID da voz (`voice_...`).
+2. Em `services/worker/.env`: `GEMINI_API_KEY` (a mesma da arte) e `GEMINI_VOZ=voice_...`. Opcionais: `GEMINI_TTS_MODELO` (padrão `gemini-3.8-flash-tts`), `GEMINI_TTS_ESTILO` (a instrução de narração) e `GEMINI_VELOCIDADE`. Sem `GEMINI_VOZ`, ele usa a voz pronta "Orus", só para testar.
+3. `docker compose up -d --build tts cerebro`.
+
+No painel, na página da ficha, **🎙 Gerar a narração no Gemini** gera cada cena no Gemini e põe o player ao lado do áudio atual. Os botões **🎙 Gemini** da página Pronúncia e da prévia da voz leem os nomes nele. O dicionário de pronúncia vale para os dois motores. Para usar o Gemini na produção inteira: `TTS_MOTOR=gemini` no `.env` da raiz e `docker compose up -d tts`. Como a voz muda, todos os áudios são refeitos. O Gemini cobra por áudio gerado, e o Google marca os áudios com uma marca d'água inaudível (SynthID).
+
 ### Custo de máquina
 | | Chatterbox (padrão) | Kokoro (reserva) |
 |---|---|---|
