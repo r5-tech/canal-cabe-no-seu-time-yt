@@ -39,7 +39,7 @@ canal-cabe-no-seu-time-yt/
 ├─ identidade/                        # avatar, banner, marca d'água, destaques e textos do canal
 ├─ services/tts/                      # voz: Chatterbox (voz clonada) + Whisper; Kokoro de reserva
 ├─ services/worker/                   # fila, Telegram, YouTube
-├─ services/cerebro/                  # pautas em SQLite + front mínimo (porta 8080, só no Tailscale)
+├─ services/cerebro/                  # painel web: agenda, pautas, produção, views, resumo no Telegram (HTTPS pelo Caddy, login no Telegram)
 └─ tools/
    ├─ validar-fichas.mjs              # valida as 10 fichas da semana antes do commit
    └─ gerar_sons.py                   # trilha scout-01 e efeitos (procedurais, sem direitos de terceiros)
@@ -219,11 +219,13 @@ O worker renova o token sozinho toda semana. Se a renovação falhar, ele avisa 
 Se o upload direto der erro no login do Instagram, a alternativa documentada pela Meta é o login do Facebook: conta do Instagram ligada a uma Página, token de Página e `IG_HOST=graph.facebook.com`.
 Limite da Meta: 100 posts via API por 24 h (o top 10 usa 10).
 
-Comandos no bot: `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/voz` (troca a voz do canal), `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/thumb 2026-w49-07` (ou a semana), `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
+Comandos no bot: `/hoje` (resumo do dia), `/views`, `/painel`, `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/voz` (troca a voz do canal), `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/thumb 2026-w49-07` (ou a semana), `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
 
-## Cérebro (pautas)
+## Painel e cérebro (pautas)
 
-O `services/cerebro` guarda as pautas num SQLite (`data/cerebro.db`) e mostra um front mínimo, feito para o celular: as próximas 10 semanas (com a pauta de cada uma ou o tema da rotação), o formulário para sugerir, a fila de sugestões e o histórico. Uma pauta anda sozinha: **sugerida → agendada → em produção** (quando as fichas da semana chegam no repositório) **→ publicada** (quando o worker publica os shorts da semana).
+O `services/cerebro` é o **painel de gestão** do canal: uma aplicação web aberta na internet (HTTPS e login com código no Telegram), que funciona no computador e no celular, com seis abas: **Hoje** (o que sai, o que espera aprovação, erros, semanas sem pauta), **Agenda** (calendário do mês com cada short e o longo), **Pautas**, **Produção** (as fichas de cada semana, o roteiro e o estado de cada short, sem abrir JSON), **Views** (YouTube) e **Telegram**. Ele também manda o resumo do dia no Telegram e responde, via worker, a `/hoje`, `/views` e `/painel`. Visão, configuração e próximos passos em [`docs/plataforma.md`](docs/plataforma.md).
+
+As pautas ficam num SQLite (`data/cerebro.db`): as próximas 10 semanas (com a pauta de cada uma ou o tema da rotação), o formulário para sugerir, a fila de sugestões e o histórico. Uma pauta anda sozinha: **sugerida → agendada → em produção** (quando as fichas da semana chegam no repositório) **→ publicada** (quando o worker publica os shorts da semana).
 
 A tarefa semanal do Claude roda na nuvem e só enxerga o repositório, então o cérebro exporta `cerebro/agenda.json` a cada mudança, e o `deploy/sincronizar-repo.sh` (cron de 10 em 10 min) faz commit e push dele. O pull continua pelo https público; o push vai por SSH com uma deploy key.
 
@@ -231,11 +233,12 @@ No primeiro start com o banco vazio, o cérebro carrega `cerebro/programacao-ini
 
 ### Configurar na VPS (uma vez)
 1. **Deploy key:** rode de novo `bash deploy/setup-vps.sh` (é idempotente). Ele troca o cron de `git pull` pelo `sincronizar-repo.sh` e gera `/root/.ssh/cabe_deploy`. Cadastre a chave pública que ele imprime em GitHub → *Settings → Deploy keys → Add deploy key*, marcando **Allow write access**.
-2. **Tailscale na VPS:** `curl -fsSL https://tailscale.com/install.sh | sh && tailscale up`, e pegue o IP com `tailscale ip -4` (algo como `100.x.y.z`).
-3. **Porta só no Tailscale:** crie (ou edite) o `.env` da raiz do repositório com `CEREBRO_BIND=100.x.y.z` e suba: `docker compose up -d --build cerebro worker`.
-4. **Celular:** instale o app do Tailscale com a mesma conta e abra `http://100.x.y.z:8080`. Dica: adicione à tela inicial.
+2. **Painel na internet:** com as portas 80 e 443 livres (o Deslogar, que dividia a VPS, está pausado), o `setup-vps.sh` põe `PAINEL_DOMINIO=$(hostname -f)` (o nome da VPS na Hostinger) no `.env` da raiz e sobe o Caddy, que tira o certificado HTTPS sozinho. O painel fica em `https://<nome da VPS>`. Detalhes e alternativas em [`docs/plataforma.md`](docs/plataforma.md#acesso-pela-internet).
+3. **`services/worker/.env`:** se quiser senha além do código do Telegram, `PAINEL_SENHA=...`.
 
-Sem `CEREBRO_BIND`, a porta abre só em `127.0.0.1` (nada exposto). Para conferir o export: `cat cerebro/agenda.json` e `git log -3 -- cerebro/agenda.json`.
+Para entrar, abra o endereço, (digite a senha, se houver) e peça o código: ele chega no chat do bot. Cada login novo avisa no Telegram, e a aba Telegram do painel lista os aparelhos conectados, com "sair de todos". A `/api/` do painel só responde ao worker, com o token de `data/painel-api.token` (criado sozinho).
+
+Na VPS, a porta do painel fica em `127.0.0.1:8090`; de fora, o único caminho é o HTTPS do Caddy. Para conferir o export: `cat cerebro/agenda.json` e `git log -3 -- cerebro/agenda.json`.
 
 ## Fontes de dados
 Sem scraping de Sofascore/Transfermarkt/FotMob (termos de uso). O cérebro usa matérias, sites de ligas e clubes, e cita tudo em `fontes`, que vai para a descrição do vídeo.

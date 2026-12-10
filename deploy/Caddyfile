@@ -1,0 +1,17 @@
+# HTTPS do painel (Let's Encrypt, automático). Precisa das portas 80 e 443 livres na VPS.
+# PAINEL_DOMINIO vem do .env da raiz: sem domínio próprio, o nome da VPS na Hostinger (hostname -f,
+# ex.: srv123456.hstgr.cloud), que já aponta para o IP dela. Com o Deslogar de volta, veja deploy/Caddyfile.deslogar.
+{$PAINEL_DOMINIO} {
+	encode zstd gzip
+
+	# a API é só para o worker, que fala direto com cerebro:8080 pela rede interna do Docker
+	@api path /api/*
+	respond @api 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	reverse_proxy cerebro:8080
+}

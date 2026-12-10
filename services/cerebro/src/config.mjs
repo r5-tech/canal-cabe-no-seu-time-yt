@@ -22,6 +22,33 @@ export const config = {
   /** quantas semanas a agenda mostra e exporta */
   semanasAFrente: Number(env.CEREBRO_SEMANAS ?? 10),
   fusoOffset: env.FUSO_OFFSET ?? "-03:00",
+
+  /** endereço público do painel (links do Telegram): PAINEL_URL ou, sem ele, https://PAINEL_DOMINIO (o do Caddy) */
+  painelUrl: (env.PAINEL_URL || (env.PAINEL_DOMINIO ? `https://${env.PAINEL_DOMINIO}` : "")).replace(/\/$/, ""),
+
+  // Calendário de publicação: as mesmas variáveis do worker (o compose passa o services/worker/.env)
+  publicacao: env.PUBLICACAO === "segunda" ? "segunda" : "diaria",
+  horarioDiario: env.HORARIO_DIARIO ?? "19:00",
+  longo: (env.LONGO ?? "1") === "1",
+  longoDia: Number(env.LONGO_DIA ?? 5),
+  longoHorario: env.LONGO_HORARIO ?? "18:00",
+  feriados: (env.FERIADOS ?? "12-25,01-01").split(",").map((s) => s.trim()).filter(Boolean),
+
+  // Telegram: o cérebro só ENVIA (avisos e resumo do dia). Quem escuta os comandos é o worker.
+  telegramToken: env.TELEGRAM_TOKEN ?? "",
+  telegramChatId: env.TELEGRAM_CHAT_ID ?? "",
+  /** hora (Brasília, 0-23) do resumo diário no Telegram; vazio ou "off" desliga */
+  resumoHora: env.RESUMO_HORA ?? "9",
+  /** avisa no Telegram quando uma das próximas N semanas está sem pauta */
+  alertaSemanasSemPauta: Number(env.ALERTA_SEMANAS_SEM_PAUTA ?? 3),
+
+  // YouTube: leitura de estatísticas (mesmo OAuth do worker; o escopo "youtube" já permite ler)
+  ytClientId: env.YT_CLIENT_ID ?? "",
+  ytClientSecret: env.YT_CLIENT_SECRET ?? "",
+  ytRefreshToken: env.YT_REFRESH_TOKEN ?? "",
+  /** de quantas em quantas horas coleta views, likes e comentários */
+  statsHoras: Number(env.STATS_HORAS ?? 3),
+  dryRun: env.DRY_RUN === "1",
 };
 
 export const log = (...a) => console.log(new Date().toISOString(), "[cerebro]", ...a);

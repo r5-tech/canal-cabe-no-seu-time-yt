@@ -1,0 +1,14 @@
+# Opção A: o painel atrás do Caddy do Deslogar (que já é o dono das portas 80/443 da VPS).
+# Põe o cérebro também na rede "edge" do Deslogar, com o apelido cabe-painel.
+#   docker compose -f docker-compose.yml -f deploy/compose.deslogar.yml up -d cerebro
+# Do lado do Deslogar, o bloco de site está em deploy/Caddyfile.deslogar (vai no /opt/deslogar/Caddyfile).
+services:
+  cerebro:
+    networks:
+      default: {}
+      deslogar_edge:
+        aliases: [cabe-painel]
+
+networks:
+  deslogar_edge:
+    external: true   # criada pelo compose do Deslogar (projeto "deslogar", rede "edge")

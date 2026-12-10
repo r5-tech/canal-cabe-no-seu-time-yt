@@ -37,22 +37,67 @@ services:
           cpus: "2"
           memory: 4g
 
-  # Cérebro: pautas em SQLite (data/cerebro.db) + front mínimo.
+  # Cérebro: o painel de gestão (Hoje, Agenda, Pautas, Produção, Views, Telegram) com pautas em SQLite (data/cerebro.db).
   # Exporta cerebro/agenda.json; o deploy/sincronizar-repo.sh faz commit e push.
-  # A porta só abre no IP do Tailscale: CEREBRO_BIND=100.x.y.z no .env da raiz.
+  # Na internet: pelo Caddy abaixo (perfil "publico", HTTPS no nome da VPS). Plano B sem as portas 80/443: túnel
+  # rápido da Cloudflare (perfil "tunel"). Com o Deslogar de volta na VPS: deploy/compose.deslogar.yml. Veja docs/plataforma.md.
   cerebro:
     build:
       context: .
       dockerfile: services/cerebro/Dockerfile
     restart: unless-stopped
+    # mesmo .env do worker: Telegram (avisos e resumo do dia), YouTube (views) e o calendário de publicação
+    env_file: services/worker/.env
+    environment:
+      PAINEL_DOMINIO: ${PAINEL_DOMINIO:-}   # endereço do Caddy: vira o link do painel nas mensagens
     volumes:
       - ./fichas:/repo/fichas:ro   # fichas da semana commitadas = pauta em produção
       - ./cerebro:/repo/cerebro    # agenda.json e programacao-inicial.json
       - ./data:/data               # cerebro.db; lê o worker.db (só leitura) para saber o que foi publicado
     ports:
-      - "${CEREBRO_BIND:-127.0.0.1}:${CEREBRO_PORTA:-8080}:8080"
+      # 8090 no host: o Keycloak do Deslogar já ocupa 127.0.0.1:8080 na mesma VPS
+      - "${CEREBRO_BIND:-127.0.0.1}:${CEREBRO_PORTA:-8090}:8080"
     deploy:
       resources:
         limits:
           cpus: "0.5"
           memory: 256m
+
+  # HTTPS do painel: docker compose --profile publico up -d
+  # PAINEL_DOMINIO no .env da raiz: o nome da VPS (hostname -f, ex.: srv123456.hstgr.cloud) ou um domínio seu.
+  # Precisa das portas 80 e 443 livres (o Deslogar, se voltar a rodar nesta VPS, tem o Caddy dele nelas).
+  caddy:
+    image: caddy:2-alpine
+    profiles: [publico]
+    restart: unless-stopped
+    depends_on: [cerebro]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PAINEL_DOMINIO: ${PAINEL_DOMINIO:-}   # obrigatório com o perfil publico
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy:/data   # certificados
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128m
+
+  # Plano B (portas 80/443 ocupadas): túnel rápido da Cloudflare (https://<palavras>.trycloudflare.com).
+  # Não abre porta na VPS. docker compose --profile tunel up -d
+  # O endereço muda quando este container reinicia; o cérebro descobre o novo (métricas, porta 2000
+  # só na rede interna) e manda no Telegram.
+  tunel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunel]
+    restart: unless-stopped
+    depends_on: [cerebro]
+    command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 --url http://cerebro:8080
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128m

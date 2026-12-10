@@ -342,9 +342,17 @@ export function statusTexto() {
 
 /** Cérebro (services/cerebro): fila de pautas e agenda das próximas semanas. */
 async function cerebro(caminho, corpo) {
+  // token da API interna: o painel cria data/painel-api.token na primeira subida (o ./data é compartilhado)
+  let token = "";
+  try {
+    token = fs.readFileSync(path.join(config.dataDir, "painel-api.token"), "utf8").trim();
+  } catch {
+    /* painel ainda não subiu: ele responde 401 e o comando avisa */
+  }
   const r = await fetch(`${config.cerebroUrl}${caminho}`, {
     method: corpo ? "POST" : "GET",
-    ...(corpo ? { headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) } : {}),
+    headers: { "x-painel-token": token, ...(corpo ? { "content-type": "application/json" } : {}) },
+    ...(corpo ? { body: JSON.stringify(corpo) } : {}),
     signal: AbortSignal.timeout(10_000),
   });
   const j = await r.json();
@@ -434,6 +442,16 @@ export async function receberAudio(fileId, legenda, mime) {
   }
 }
 
+/** Textos prontos do painel (services/cerebro): /hoje, /views e /painel. */
+async function doPainel(caminho) {
+  try {
+    const j = await cerebro(caminho);
+    return j.texto ?? (j.url ? `🖥 Painel: ${j.url}` : "🖥 O painel ainda não tem endereço público: defina PAINEL_DOMINIO no .env da raiz e suba o Caddy (docker compose --profile publico up -d).");
+  } catch (e) {
+    return `⚠️ Não consegui falar com o painel: ${esc(e.message)}`;
+  }
+}
+
 export async function comando(texto) {
   const [cmd, arg] = texto.split(/\s+/);
   switch (cmd) {
@@ -441,6 +459,12 @@ export async function comando(texto) {
       return sugerirPauta(texto.slice(cmd.length).trim());
     case "/agenda":
       return agendaTexto();
+    case "/hoje":
+      return doPainel("/api/hoje");
+    case "/views":
+      return doPainel("/api/views");
+    case "/painel":
+      return doPainel("/api/painel");
     case "/voz":
       return pedirVoz();
     case "/status":
@@ -493,6 +517,6 @@ export async function comando(texto) {
       return txt ? `<code>${esc(txt.slice(0, 3500))}</code>` : "sem erro registrado";
     }
     default:
-      return "Comandos: /pauta sua ideia · /agenda · /voz (trocar a voz do canal) · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 /arte 2026-w48-07 (arte do jogador na capa) · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
+      return "Comandos: /hoje · /views · /painel · /pauta sua ideia · /agenda · /voz (trocar a voz do canal) · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 /arte 2026-w48-07 (arte do jogador na capa) · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
   }
 }

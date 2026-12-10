@@ -30,7 +30,7 @@ export function segundaDaSemana(semana) {
   return seg.toISOString().slice(0, 10);
 }
 
-const somarDias = (ymd, n) => new Date(Date.parse(`${ymd}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+export const somarDias = (ymd, n) => new Date(Date.parse(`${ymd}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /**
  * As próximas N semanas de lançamento, a partir da próxima segunda

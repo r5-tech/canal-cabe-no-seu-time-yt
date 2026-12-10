@@ -2,8 +2,16 @@ import fs from "node:fs";
 import http from "node:http";
 import { exportar, montarAgenda, sincronizarStatus } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
+import * as auth from "./auth.mjs";
 import { importarProgramacaoInicial, pautas } from "./db.mjs";
-import { paginaEditar, paginaInicial } from "./html.mjs";
+import { ficha } from "./fichas.mjs";
+import { esc, paginaEditar, paginaEntrar, paginaPautas } from "./html.mjs";
+import { paginaAgenda, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
+import { num, situacao, talvezResumoDiario, textoResumo } from "./resumo.mjs";
+import * as tg from "./telegram.mjs";
+import { urlPainel, verificarTunel } from "./tunel.mjs";
+import { lerWorker } from "./worker.mjs";
+import { coletarStats, resumoViews } from "./youtube.mjs";
 
 const INTERVALO_MS = 60_000;
 
@@ -14,6 +22,47 @@ function ciclo() {
   } catch (e) {
     log("erro no ciclo:", e.message);
   }
+}
+
+/** Tarefas que falam com a rede (views do YouTube, resumo no Telegram): não travam o ciclo das pautas. */
+let ocupadoRede = false;
+async function cicloRede() {
+  if (ocupadoRede) return;
+  ocupadoRede = true;
+  try {
+    await verificarTunel();
+    await coletarStats();
+    await talvezResumoDiario();
+  } catch (e) {
+    log("erro no ciclo de rede:", e.message);
+  } finally {
+    ocupadoRede = false;
+  }
+}
+
+/** Views por ficha (id) ou semana (longo), para as páginas de produção. */
+const statsPorRef = () => new Map(resumoViews().videos.map((v) => [v.ref, v]));
+
+/** Texto do /views no Telegram. */
+function textoViews() {
+  const v = resumoViews();
+  if (!v.configurado) return "📊 Views: o YouTube não está configurado no painel (YT_* em services/worker/.env).";
+  if (!v.canal && !v.videos.length) return "📊 Views: ainda sem coleta. Ela roda a cada " + config.statsHoras + " h.";
+  const top = v.videos.slice(0, 7).map((x) => `• ${esc(x.titulo ?? x.ref)}: <b>${num(x.views)}</b>${x.ganho24h ? ` (+${num(x.ganho24h)} em 24 h)` : ""}`);
+  const sem = v.semanas.slice(0, 3).map((s) => `• ${s.semana}: ${num(s.total)} (shorts ${num(s.shorts)} · longo ${num(s.longo)})`);
+  return [
+    "📊 <b>Views</b>",
+    v.canal ? `Canal: ${num(v.canal.views)} no total${v.ganhoCanal24h != null ? ` · +${num(v.ganhoCanal24h)} em 24 h` : ""}${v.ganhoCanal7d != null ? ` · +${num(v.ganhoCanal7d)} em 7 dias` : ""}` : "",
+    v.canal?.inscritos != null ? `Inscritos: ${num(v.canal.inscritos)}` : "",
+    "",
+    "<b>Mais vistos</b>",
+    ...top,
+    sem.length ? "\n<b>Por semana</b>" : "",
+    ...sem,
+    tg.linkPainel("/views", "\nVer tudo no painel"),
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 importarProgramacaoInicial();
@@ -39,8 +88,16 @@ async function corpo(req) {
   return Object.fromEntries(new URLSearchParams(dados));
 }
 
+/** Cabeçalhos de segurança: o painel pode estar aberto na internet. Nada de script; CSS inline. */
+const SEGURANCA = {
+  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "same-origin",
+  "x-robots-tag": "noindex, nofollow",
+};
 const enviar = (res, status, tipo, conteudo) => {
-  res.writeHead(status, { "content-type": `${tipo}; charset=utf-8`, "cache-control": "no-store" });
+  res.writeHead(status, { "content-type": `${tipo}; charset=utf-8`, "cache-control": "no-store", ...SEGURANCA });
   res.end(conteudo);
 };
 const json = (res, status, obj) => enviar(res, status, "application/json", JSON.stringify(obj, null, 2));
@@ -65,16 +122,68 @@ async function rotear(req, res) {
   const m = (re) => url.pathname.match(re);
   let rota;
 
-  if (req.method === "GET" && url.pathname === "/") {
-    return enviar(res, 200, "text/html", paginaInicial({ ...montarAgenda(), atualizadoEm: ultimaExportacao() }, pautas.historico(), flash));
+  if (url.pathname === "/saude") return json(res, 200, { ok: true });
+  if (req.method === "POST" && auth.origemEstranha(req)) return enviar(res, 403, "text/plain", "origem não permitida");
+
+  // ── login ──
+  if (url.pathname === "/entrar" || url.pathname === "/entrar/codigo") {
+    const tela = (extra) =>
+      enviar(res, 200, "text/html", paginaEntrar({ senha: auth.senhaConfigurada(), telegram: tg.telegramConfigurado(), ...extra }));
+    if (!auth.loginPossivel()) return tela({ erro: "Login indisponível: configure o Telegram (TELEGRAM_TOKEN e TELEGRAM_CHAT_ID) ou PAINEL_SENHA." });
+    if (req.method === "GET") return tela({ etapa: url.pathname === "/entrar/codigo" ? "codigo" : "inicio" });
+    const dados = await corpo(req);
+    if (url.pathname === "/entrar") {
+      const r = await auth.pedirCodigo(req, res, dados.senha);
+      if (r.erro) return tela({ erro: r.erro });
+      return voltar(res, r.entrou ? "/" : "/entrar/codigo");
+    }
+    const r = await auth.conferirCodigo(req, res, dados.codigo);
+    return r.erro ? tela({ etapa: "codigo", erro: r.erro }) : voltar(res, "/");
   }
-  if (req.method === "GET" && (rota = m(/^\/pauta\/(\d+)$/))) {
-    const p = pautas.get(rota[1]);
-    if (!p) return voltar(res, "/", { erro: "pauta não encontrada" });
-    return enviar(res, 200, "text/html", paginaEditar(p, flash));
+  if (req.method === "POST" && url.pathname === "/sair") {
+    auth.sair(req, res);
+    return voltar(res, "/entrar");
+  }
+
+  // ── daqui para baixo, só com sessão ──
+  // a API interna (o worker) entra com o token de data/painel-api.token; o navegador, com a sessão
+  const apiInterna = url.pathname.startsWith("/api/") && auth.tokenApiValido(req);
+  if (auth.authLigada() && !apiInterna && !auth.sessaoValida(req)) {
+    if (url.pathname.startsWith("/api/")) return json(res, 401, { erro: "não autenticado" });
+    return voltar(res, "/entrar");
+  }
+  if (req.method === "POST" && url.pathname === "/sair-de-todos") {
+    auth.sairDeTodas();
+    auth.sair(req, res);
+    return voltar(res, "/entrar");
+  }
+
+  if (req.method === "GET") {
+    const html = (h) => enviar(res, 200, "text/html", h);
+    if (url.pathname === "/") return html(paginaHoje(situacao(), montarAgenda(), flash));
+    if (url.pathname === "/agenda") return html(paginaAgenda(url.searchParams.get("mes")));
+    if (url.pathname === "/pautas") return html(paginaPautas({ ...montarAgenda(), atualizadoEm: ultimaExportacao() }, pautas.historico(), flash));
+    if (url.pathname === "/producao") return html(paginaProducao(lerWorker(), pautas));
+    if (url.pathname === "/views") return html(paginaViews(resumoViews(), flash));
+    if (url.pathname === "/telegram") return html(paginaTelegram(flash, auth.sessoesAtivas()));
+    if ((rota = m(/^\/semana\/(\d{4}-w\d{2})$/))) return html(paginaSemana(rota[1], lerWorker(), pautas.daSemana(rota[1]), statsPorRef()));
+    if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2})(\.json)?$/))) {
+      const f = ficha(rota[1]);
+      if (!f) return voltar(res, "/producao", { erro: "ficha não encontrada" });
+      if (rota[2]) return enviar(res, 200, "application/json", fs.readFileSync(f.arquivo, "utf8"));
+      return html(paginaFicha(f, lerWorker().shorts.find((s) => s.id === f.id), statsPorRef().get(f.id)));
+    }
+    if ((rota = m(/^\/pauta\/(\d+)$/))) {
+      const p = pautas.get(rota[1]);
+      if (!p) return voltar(res, "/pautas", { erro: "pauta não encontrada" });
+      return html(paginaEditar(p, flash));
+    }
   }
   if (req.method === "GET" && url.pathname === "/api/agenda") return json(res, 200, montarAgenda());
-  if (req.method === "GET" && url.pathname === "/saude") return json(res, 200, { ok: true });
+  // textos prontos (HTML do Telegram) para os comandos /hoje e /views do worker
+  if (req.method === "GET" && url.pathname === "/api/hoje") return json(res, 200, { texto: textoResumo() });
+  if (req.method === "GET" && url.pathname === "/api/views") return json(res, 200, { texto: textoViews() });
+  if (req.method === "GET" && url.pathname === "/api/painel") return json(res, 200, { url: urlPainel() || null });
 
   if (req.method !== "POST") return enviar(res, 404, "text/plain", "não encontrado");
   const dados = await corpo(req);
@@ -89,6 +198,15 @@ async function rotear(req, res) {
     }
   }
 
+  if (url.pathname === "/views/coletar") {
+    const r = await coletarStats({ forcar: true });
+    return voltar(res, "/views", r.ok ? { msg: `Views atualizadas (${r.videos} vídeos)` } : { erro: r.motivo });
+  }
+  if (url.pathname === "/telegram/resumo") {
+    const r = await tg.enviar(textoResumo());
+    return voltar(res, "/telegram", r ? { msg: "Resumo enviado no Telegram" } : { erro: "não consegui enviar (veja os logs do cérebro)" });
+  }
+
   try {
     if (url.pathname === "/pautas") {
       const p = aplicar(() => {
@@ -96,11 +214,14 @@ async function rotear(req, res) {
         if (dados.semana) pautas.agendar(nova.id, dados.semana);
         return nova;
       });
-      return voltar(res, "/", { msg: dados.semana ? `Pauta #${p.id} agendada` : `Pauta #${p.id} na fila` });
+      tg.enviar(`🧠 Pauta #${p.id} ${dados.semana ? `agendada para ${esc(dados.semana)}` : "na fila"} pelo painel:\n<b>${esc(p.titulo)}</b>\n${tg.linkPainel(`/pauta/${p.id}`)}`);
+      return voltar(res, "/pautas", { msg: dados.semana ? `Pauta #${p.id} agendada` : `Pauta #${p.id} na fila` });
     }
     if (url.pathname === "/agendar") {
       aplicar(() => pautas.agendar(dados.id, dados.semana));
-      return voltar(res, "/", { msg: "Pauta agendada" });
+      const p = pautas.get(dados.id);
+      tg.enviar(`📅 Pauta #${p.id} agendada para ${esc(dados.semana)}:\n<b>${esc(p.titulo)}</b>`);
+      return voltar(res, "/pautas", { msg: "Pauta agendada" });
     }
     if ((rota = m(/^\/pautas\/(\d+)\/(liberar|descartar|editar)$/))) {
       const [, id, acao] = rota;
@@ -111,10 +232,10 @@ async function rotear(req, res) {
         if (!p || !["sugerida", "agendada"].includes(p.status)) throw new Error("só dá para editar pautas sugeridas ou agendadas");
         aplicar(() => pautas.editar(id, dados));
       }
-      return voltar(res, "/", { msg: { liberar: "Semana liberada; a pauta voltou para a fila", descartar: "Pauta descartada", editar: "Pauta salva" }[acao] });
+      return voltar(res, "/pautas", { msg: { liberar: "Semana liberada; a pauta voltou para a fila", descartar: "Pauta descartada", editar: "Pauta salva" }[acao] });
     }
   } catch (e) {
-    return voltar(res, "/", { erro: e.message });
+    return voltar(res, "/pautas", { erro: e.message });
   }
   return enviar(res, 404, "text/plain", "não encontrado");
 }
@@ -126,6 +247,10 @@ http
       if (!res.headersSent) enviar(res, 500, "text/plain", "erro interno");
     }),
   )
-  .listen(config.porta, config.host, () => log(`front em http://${config.host}:${config.porta}`));
+  .listen(config.porta, config.host, () =>
+    log(`painel em http://${config.host}:${config.porta} · YouTube ${config.ytRefreshToken ? "ligado" : "desligado"} · Telegram ${tg.telegramConfigurado() ? "ligado" : "desligado"}`),
+  );
 
 setInterval(ciclo, INTERVALO_MS);
+cicloRede();
+setInterval(cicloRede, INTERVALO_MS);

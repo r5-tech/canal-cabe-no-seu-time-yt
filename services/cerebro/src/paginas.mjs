@@ -1,0 +1,313 @@
+import { eventosEntre, horaLocal } from "./calendario.mjs";
+import { config } from "./config.mjs";
+import { META_PALAVRAS, fichasDaSemana, semanasComFichas } from "./fichas.mjs";
+import { avisos, esc, formSugerir, pagina, ROTULO_STATUS } from "./html.mjs";
+import { num } from "./resumo.mjs";
+import { TEMAS, dataLocal, formatarDia, segundaDaSemana, somarDias } from "./semanas.mjs";
+import { telegramConfigurado } from "./telegram.mjs";
+import { urlPainel } from "./tunel.mjs";
+import { ESTADO_SHORT } from "./worker.mjs";
+
+const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+const NOME_DIA = (ymd) => DIAS_SEMANA[(new Date(`${ymd}T12:00:00Z`).getUTCDay() + 6) % 7];
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const quando = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }) : "—");
+const badge = (grupo, rotulo) => `<span class="badge b-${grupo}">${esc(rotulo)}</span>`;
+
+function linhaEvento(e) {
+  const icone = { short: "📱", longo: "🎞", pauta: "🧠", livre: "·" }[e.tipo];
+  return `<li><span class="hora">${e.hora ?? ""}</span><span>${icone} <a href="${e.link}">${esc(e.titulo)}</a>
+    ${e.sub ? `<span class="data"> · ${esc(e.sub)}</span>` : ""}</span>
+    ${badge(e.grupo, e.previsto ? `${e.rotulo} · previsto` : e.rotulo)}
+    ${e.youtube ? `<a href="${esc(e.youtube)}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}</li>`;
+}
+
+// ───────────────────────── Hoje ─────────────────────────
+export function paginaHoje(s, agenda, flash) {
+  const v = s.views;
+  const dias = Array.from({ length: 7 }, (_, i) => somarDias(s.hoje, i));
+  const alertas = [];
+  if (s.emRevisao.length)
+    alertas.push(`<div class="card alerta"><b>👀 ${s.emRevisao.length} short(s) esperando sua aprovação</b>
+      <p class="desc">${s.emRevisao.map((x) => `<a href="/ficha/${x.id}">#${x.posicao} ${x.id}</a>`).join(" · ")}<br>Aprove pelos botões no Telegram (ou /aprovar_semana).</p></div>`);
+  for (const l of s.longosRevisao)
+    alertas.push(`<div class="card alerta"><b>🎞 Vídeo longo de ${l.semana} esperando aprovação</b><p class="desc">/aprovar_longo ${l.semana} no Telegram.</p></div>`);
+  for (const e of s.erros)
+    alertas.push(`<div class="card alerta erro"><b>⚠️ ${esc(e.id)}</b> <span class="badge b-erro">${e.tipo}</span><p class="desc">${esc((e.msg ?? "").slice(0, 300))}</p></div>`);
+  for (const sem of s.semPauta)
+    alertas.push(`<div class="card alerta"><b>🧠 Semana de ${formatarDia(sem.segunda)} sem pauta</b>
+      <p class="desc">A tarefa de sábado vai escolher sozinha (rotação: ${esc(sem.temaDaRotacaoNome)}). <a href="/pautas">Agendar uma pauta</a></p></div>`);
+  if (s.pausado) alertas.push(`<div class="card alerta"><b>⏸ Render pausado</b><p class="desc">Mande /retomar no Telegram.</p></div>`);
+  if (!s.workerOk) alertas.push(`<div class="card alerta erro"><b>Sem dados do worker</b><p class="desc">Não achei ou não consegui ler <code>data/worker.db</code>.</p></div>`);
+
+  const kpis = [
+    [num(s.emRevisao.length + s.longosRevisao.length), "esperando aprovação"],
+    [num(s.filaRender), "na fila de render"],
+    [num(s.filaSugestoes), "pautas na fila de sugestões"],
+    v.canal ? [num(v.ganhoCanal7d), "views do canal em 7 dias"] : [v.configurado ? "—" : "off", "views (YouTube)"],
+  ];
+  const livres = agenda.semanas.filter((x) => !x.pauta);
+  return pagina(
+    "Hoje",
+    `<h1>${NOME_DIA(s.hoje)}, ${formatarDia(s.hoje)}</h1><p class="sub">Tudo o que precisa da sua atenção no canal.</p>
+    ${avisos(flash)}
+    <div class="grade">${kpis.map(([n, r]) => `<div class="card kpi"><div class="v">${n}</div><div class="r">${r}</div></div>`).join("")}</div>
+    <h2>Pendências</h2>${alertas.length ? alertas.join("") : `<p class="vazio">Nada pendente. ✅</p>`}
+    <h2>Próximos 7 dias</h2>
+    <div class="card"><ul class="lista">${dias
+      .map((d) => {
+        const evs = s.eventos[d] ?? [];
+        return `<li style="display:block"><b>${NOME_DIA(d)} ${formatarDia(d)}</b>${d === s.hoje ? ' <span class="badge b-pauta">hoje</span>' : ""}
+          ${evs.length ? `<ul class="lista">${evs.map(linhaEvento).join("")}</ul>` : `<div class="vazio">nada publica</div>`}</li>`;
+      })
+      .join("")}</ul></div>
+    <h2>Ideia nova?</h2>${formSugerir(livres)}`,
+    "/",
+  );
+}
+
+// ───────────────────────── Agenda ─────────────────────────
+export function paginaAgenda(mesParam) {
+  const hoje = dataLocal();
+  const [ano, mes] = /^\d{4}-\d{2}$/.test(mesParam ?? "") ? mesParam.split("-").map(Number) : hoje.split("-").map(Number).slice(0, 2);
+  const primeiro = `${ano}-${String(mes).padStart(2, "0")}-01`;
+  const ultimo = new Date(Date.UTC(ano, mes, 0)).toISOString().slice(0, 10);
+  const inicio = somarDias(primeiro, -((new Date(`${primeiro}T12:00:00Z`).getUTCDay() + 6) % 7));
+  const fim = somarDias(ultimo, (7 - new Date(`${ultimo}T12:00:00Z`).getUTCDay()) % 7);
+  const eventos = eventosEntre(inicio, fim);
+  const mesAnt = new Date(Date.UTC(ano, mes - 2, 1)).toISOString().slice(0, 7);
+  const mesProx = new Date(Date.UTC(ano, mes, 1)).toISOString().slice(0, 7);
+
+  const celulas = [];
+  for (let d = inicio; d <= fim; d = somarDias(d, 1)) {
+    const evs = eventos[d] ?? [];
+    const cls = ["dia", d.slice(0, 7) !== primeiro.slice(0, 7) ? "fora" : "", d === hoje ? "hoje" : ""].join(" ");
+    celulas.push(`<div class="${cls}"><div class="num">${Number(d.slice(8))}</div>${evs
+      .map((e) => `<a class="ev g-${e.grupo}${e.previsto ? " previsto" : ""}" href="${e.link}" title="${esc(`${e.hora ?? ""} ${e.titulo} · ${e.sub} · ${e.rotulo}${e.previsto ? " (previsto)" : ""}`)}">${e.tipo === "longo" ? "🎞 " : e.tipo === "pauta" ? "🧠 " : ""}${esc(e.titulo)}</a>`)
+      .join("")}</div>`);
+  }
+  const lista = Object.keys(eventos)
+    .filter((d) => d.slice(0, 7) === primeiro.slice(0, 7))
+    .sort()
+    .map((d) => `<div class="card"><b>${NOME_DIA(d)} ${formatarDia(d)}</b>${d === hoje ? ' <span class="badge b-pauta">hoje</span>' : ""}<ul class="lista">${eventos[d].map(linhaEvento).join("")}</ul></div>`)
+    .join("");
+  const legenda = [["revisao", "esperando você"], ["ok", "aprovado/agendado"], ["pub", "publicado"], ["erro", "erro"], ["pauta", "pauta sem fichas"], ["fila", "em produção"]]
+    .map(([g, t]) => badge(g, t))
+    .join(" ");
+  return pagina(
+    "Agenda",
+    `<div class="topo"><h1>Agenda · ${MESES[mes - 1]} de ${ano}</h1>
+      <span class="acoes"><a class="botao sec" href="/agenda?mes=${mesAnt}">←</a><a class="botao sec" href="/agenda">hoje</a><a class="botao sec" href="/agenda?mes=${mesProx}">→</a></span></div>
+    <p class="sub">Shorts às ${config.horarioDiario}, vídeo longo ${DIAS_SEMANA[config.longoDia - 1].toLowerCase()} às ${config.longoHorario}. Em itálico: data prevista (ainda não aprovado). ${legenda}</p>
+    <div class="cal-grade"><div class="cal">${DIAS_SEMANA.map((d) => `<div class="cab">${d}</div>`).join("")}${celulas.join("")}</div></div>
+    <div class="so-celular">${lista || `<p class="vazio">Nada neste mês.</p>`}</div>`,
+    "/agenda",
+  );
+}
+
+// ───────────────────────── Produção ─────────────────────────
+function contagem(shortsDaSemana) {
+  const c = {};
+  for (const s of shortsDaSemana) {
+    const [rot, g] = ESTADO_SHORT[s.status] ?? [s.status, "fila"];
+    c[g] = (c[g] ?? 0) + 1;
+  }
+  return c;
+}
+
+export function paginaProducao(w, pautas) {
+  const semanas = semanasComFichas();
+  const linhas = semanas.map((sem) => {
+    const fichas = fichasDaSemana(sem);
+    const shorts = w.shorts.filter((s) => s.semana === sem);
+    const c = contagem(shorts);
+    const l = w.longos.find((x) => x.semana === sem);
+    const p = pautas.daSemana(sem);
+    const resumo = [
+      c.revisao && badge("revisao", `${c.revisao} esperando você`),
+      c.erro && badge("erro", `${c.erro} com erro`),
+      c.fila && badge("fila", `${c.fila} na fila`),
+      c.ok && badge("ok", `${c.ok} aprovados`),
+      c.pub && badge("pub", `${c.pub} publicados`),
+      !shorts.length && badge("fila", "o worker ainda não leu"),
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return `<div class="card"><div class="topo"><span><a class="sem" href="/semana/${sem}">${sem}</a> <span class="data">· segunda ${formatarDia(segundaDaSemana(sem))}</span></span>
+      ${l ? badge(l.status === "published" ? "pub" : l.status === "in_review" ? "revisao" : l.status === "erro" ? "erro" : "ok", `longo: ${l.status}`) : ""}</div>
+      <div class="tit">${esc(p?.titulo ?? fichas.find((f) => f.tema)?.tema ?? "")}</div>
+      <p class="desc">${fichas.length} ficha(s) · ${fichas.filter((f) => f.erro).length ? `<span style="color:var(--erro)">${fichas.filter((f) => f.erro).length} com JSON inválido</span> · ` : ""}${resumo}</p></div>`;
+  });
+  return pagina(
+    "Produção",
+    `<h1>Produção</h1><p class="sub">Cada semana com as fichas que o cérebro de sábado entregou e o estado de cada short no worker.</p>
+    ${linhas.join("") || `<p class="vazio">Nenhuma semana em fichas/.</p>`}`,
+    "/producao",
+  );
+}
+
+export function paginaSemana(sem, w, pauta, statsPorRef) {
+  const fichas = fichasDaSemana(sem);
+  const shorts = new Map(w.shorts.filter((s) => s.semana === sem).map((s) => [s.id, s]));
+  const l = w.longos.find((x) => x.semana === sem);
+  const linhas = fichas.map((f) => {
+    if (f.erro) return `<tr><td colspan="7"><b>${esc(f.id)}</b>: JSON inválido · <code>${esc(f.erro)}</code></td></tr>`;
+    const s = shorts.get(f.id);
+    const [rot, g] = s ? ESTADO_SHORT[s.status] ?? [s.status, "fila"] : ["worker ainda não leu", "fila"];
+    const fora = f.palavras < META_PALAVRAS[0] || f.palavras > META_PALAVRAS[1];
+    const views = statsPorRef.get(f.id);
+    return `<tr><td>#${f.posicao}</td><td><a href="/ficha/${f.id}">${esc(f.jogador?.nome)}</a><div class="data">${esc(f.jogador?.posicao)} · ${esc(f.jogador?.clube)}</div></td>
+      <td>${badge(g, rot)}</td><td>${s?.publish_at ? quando(s.publish_at) : s?.status === "so_longo" ? "só no longo" : "—"}</td>
+      <td class="n"${fora ? ' style="color:var(--ambar)"' : ""}>${f.palavras}</td>
+      <td class="n">${views ? num(views.views) : "—"}</td>
+      <td>${s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `<a href="https://youtube.com/shorts/${s.youtube_id}" target="_blank" rel="noopener">↗</a>` : ""}</td></tr>`;
+  });
+  const vl = l?.youtube_id ? statsPorRef.get(sem) : null;
+  return pagina(
+    sem,
+    `<h1>${sem}</h1><p class="sub"><a href="/producao">← produção</a> · segunda ${formatarDia(segundaDaSemana(sem))}${pauta ? ` · pauta <a href="/pauta/${pauta.id}">#${pauta.id}</a> (${ROTULO_STATUS[pauta.status]})` : ""}</p>
+    ${pauta ? `<div class="card"><div class="tit">${esc(pauta.titulo)}</div><p class="desc">${esc(TEMAS[pauta.tema] ?? pauta.tema)}${pauta.descricao ? ` · ${esc(pauta.descricao)}` : ""}</p></div>` : ""}
+    <div class="card"><h3>🎞 Vídeo longo</h3><p class="desc">${l ? `${esc(l.status)}${l.publish_at ? ` · ${quando(l.publish_at)}` : ""}${l.youtube_id && !l.youtube_id.startsWith("dry-") ? ` · <a href="https://youtu.be/${l.youtube_id}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}${vl ? ` · ${num(vl.views)} views` : ""}${l.erro ? `<br><span style="color:var(--erro)">${esc(l.erro.slice(0, 300))}</span>` : ""}` : "entra na fila quando os shorts da semana estiverem aprovados"}</p></div>
+    <h2>Fichas (${fichas.length})</h2>
+    ${fichas.length ? `<div class="card rolar"><table><thead><tr><th>#</th><th>Jogador</th><th>Estado</th><th>Publica</th><th class="n" title="meta ${META_PALAVRAS.join("–")}">Palavras</th><th class="n">Views</th><th></th></tr></thead><tbody>${linhas.join("")}</tbody></table></div>` : `<p class="vazio">Ainda sem fichas: a tarefa de sábado entrega em fichas/${sem}/.</p>`}`,
+    "/producao",
+  );
+}
+
+const CAMPOS_CENA = {
+  gancho: (c) => `<b>${esc(c.numero)}</b> ${esc(c.rotulo)} · ${esc(c.sub)}${c.alerta ? ` · ⚠️ ${esc(c.alerta)}` : ""}`,
+  linhaDoTempo: (c) => (c.itens ?? []).map((i) => `<b>${esc(i.ano)}</b> ${esc(i.linha1)} ${esc(i.linha2 ?? "")}`).join("<br>"),
+  numero: (c) => `<b>${esc(c.prefixo ?? "")}${esc(c.valor)}${esc(c.sufixo ?? "")}</b> ${esc(c.rotulo)} · ${esc(c.sub ?? "")}`,
+  barras: (c) => `${esc(c.titulo)}<br>${(c.barras ?? []).map((b) => `${b.destaque ? "<b>" : ""}${esc(b.nome)}: ${esc(b.valor)}${b.destaque ? "</b>" : ""}`).join(" · ")}`,
+  destaque: (c) => `${esc(c.topo)} · <b>${esc(c.grande)}</b> · ${esc(c.linha)}${c.nota ? ` · ${esc(c.nota)}` : ""}`,
+  pontoFraco: (c) => (c.itens ?? []).map(esc).join(" · "),
+  veredito: (c) => `${esc(c.topo)} · <b>${esc(c.preco)}</b>${c.conversao ? ` (${esc(c.conversao)})` : ""} · ${esc(c.tag ?? "")} · ${esc(c.pergunta)}`,
+};
+
+export function paginaFicha(f, s, stats) {
+  if (f.erro) return pagina(f.id, `<h1>${esc(f.id)}</h1><div class="msg erro">JSON inválido: ${esc(f.erro)}</div>`, "/producao");
+  const [rot, g] = s ? ESTADO_SHORT[s.status] ?? [s.status, "fila"] : ["worker ainda não leu", "fila"];
+  const fora = f.palavras < META_PALAVRAS[0] || f.palavras > META_PALAVRAS[1];
+  const j = f.jogador ?? {};
+  return pagina(
+    `#${f.posicao} ${j.nome}`,
+    `<p class="sub"><a href="/semana/${f.semana}">← ${f.semana}</a></p>
+    <div class="topo"><h1>#${f.posicao} ${esc(j.nome)}</h1>${badge(g, rot)}</div>
+    <p class="sub">${esc(j.posicao)} · ${esc(j.clube)}${j.idade ? ` · ${j.idade} anos` : ""} · ${esc(f.tema)}${f.cor ? ` · cor ${esc(f.cor)}` : ""}</p>
+    <div class="grade">
+      <div class="card kpi"><div class="v"${fora ? ' style="color:var(--ambar)"' : ""}>${f.palavras}</div><div class="r">palavras na narração (meta ${META_PALAVRAS.join("–")})</div></div>
+      <div class="card kpi"><div class="v" style="font-size:18px">${s?.publish_at ? quando(s.publish_at) : s?.status === "so_longo" ? "só no longo" : f.publicarEm ? `${formatarDia(f.publicarEm)} (fixo)` : "—"}</div><div class="r">publicação</div></div>
+      <div class="card kpi"><div class="v">${stats ? num(stats.views) : "—"}</div><div class="r">views${stats ? ` · ${num(stats.likes)} likes · ${num(stats.comentarios)} comentários` : ""}</div></div>
+    </div>
+    ${s?.erro ? `<div class="msg erro">${esc(s.erro.slice(0, 800))}</div>` : ""}
+    ${s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `<p><a class="botao sec" href="https://youtube.com/shorts/${s.youtube_id}" target="_blank" rel="noopener">Abrir no YouTube ↗</a></p>` : ""}
+    <h2>Roteiro</h2>
+    <div class="card">${(f.cenas ?? [])
+      .map((c) => `<div class="cena"><div class="tipo">${esc(c.tipo)}</div><div>${(CAMPOS_CENA[c.tipo] ?? (() => ""))(c)}</div><p class="narr">“${esc(c.narracao)}”</p></div>`)
+      .join("")}</div>
+    <h2>Fontes</h2><div class="card"><ul class="lista">${(f.fontes ?? []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titulo)}</a></li>`).join("")}</ul></div>
+    <p class="sub">Arquivo: <code>fichas/${esc(f.semana)}/${esc(f.id)}.json</code> · <a href="/ficha/${esc(f.id)}.json">ver JSON</a></p>`,
+    "/producao",
+  );
+}
+
+// ───────────────────────── Views ─────────────────────────
+/** Barras verticais de uma série só (views por dia). A cor é a do canal; o valor aparece no hover. */
+function graficoBarras(dados) {
+  if (!dados.length) return `<p class="vazio">O gráfico aparece depois de dois dias de coleta.</p>`;
+  const L = 720, A = 200, base = 176, topo = 14, esq = 4;
+  const max = Math.max(1, ...dados.map((d) => d.views));
+  const passo = (L - esq) / dados.length;
+  const larg = Math.max(2, passo - 2); // 2px de respiro entre as barras
+  const barras = dados
+    .map((d, i) => {
+      const h = Math.max(1, (Math.max(0, d.views) / max) * (base - topo));
+      const x = esq + i * passo;
+      return `<g><rect class="barra" x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${larg.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, larg / 2)}"><title>${formatarDia(d.dia)}: ${num(d.views)} views</title></rect></g>`;
+    })
+    .join("");
+  const rotulos = dados
+    .map((d, i) => (i % Math.ceil(dados.length / 8) === 0 || i === dados.length - 1 ? `<text class="rot" x="${(esq + i * passo + larg / 2).toFixed(1)}" y="${A - 6}" text-anchor="middle">${formatarDia(d.dia)}</text>` : ""))
+    .join("");
+  return `<div class="grafico"><svg viewBox="0 0 ${L} ${A}" role="img" aria-label="Views do canal por dia">
+    <line x1="0" x2="${L}" y1="${base}" y2="${base}"/><text class="rot" x="${L}" y="${topo - 2}" text-anchor="end">máx. ${num(max)}</text>${barras}${rotulos}</svg></div>`;
+}
+
+export function paginaViews(v, flash) {
+  if (!v.configurado && !v.canal && !v.videos.length)
+    return pagina(
+      "Views",
+      `<h1>Views</h1>${avisos(flash)}<div class="card alerta"><b>YouTube não configurado no painel</b>
+      <p class="desc">O painel usa o mesmo OAuth do worker. No <code>docker-compose.yml</code> o cérebro já lê <code>services/worker/.env</code>: confira <code>YT_CLIENT_ID</code>, <code>YT_CLIENT_SECRET</code> e <code>YT_REFRESH_TOKEN</code> e rode <code>docker compose up -d cerebro</code>.</p></div>`,
+      "/views",
+    );
+  const c = v.canal;
+  const kpis = [
+    [num(c?.inscritos), `inscritos${v.inscritos7d != null ? ` · ${v.inscritos7d >= 0 ? "+" : ""}${num(v.inscritos7d)} em 7 dias` : ""}`],
+    [num(c?.views), "views do canal (total)"],
+    [v.ganhoCanal24h != null ? `+${num(v.ganhoCanal24h)}` : "—", "views nas últimas 24 h"],
+    [v.ganhoCanal7d != null ? `+${num(v.ganhoCanal7d)}` : "—", "views nos últimos 7 dias"],
+  ];
+  const maxSem = Math.max(1, ...v.semanas.map((s) => s.total));
+  return pagina(
+    "Views",
+    `<div class="topo"><h1>Views</h1><form class="inline" method="post" action="/views/coletar"><button class="sec">Atualizar agora</button></form></div>
+    <p class="sub">Coleta a cada ${config.statsHoras} h${v.ultimaColeta ? ` · última em ${quando(v.ultimaColeta)}` : " · ainda sem coleta"}.</p>
+    ${avisos(flash)}${v.configurado ? "" : `<div class="msg erro">YouTube não configurado: mostrando a última coleta guardada.</div>`}${v.erro ? `<div class="msg erro">Última coleta falhou: ${esc(v.erro)}</div>` : ""}
+    <div class="grade">${kpis.map(([n, r]) => `<div class="card kpi"><div class="v">${n}</div><div class="r">${r}</div></div>`).join("")}</div>
+    <h2>Views do canal por dia</h2><div class="card">${graficoBarras(v.viewsPorDia)}</div>
+    <h2>Por semana (top 10)</h2>
+    <div class="card rolar"><table><thead><tr><th>Semana</th><th class="n">Shorts</th><th class="n">Longo</th><th class="n">Total</th><th style="width:35%"></th></tr></thead><tbody>
+    ${v.semanas.map((s) => `<tr><td><a href="/semana/${s.semana}">${s.semana}</a></td><td class="n">${num(s.shorts)}</td><td class="n">${num(s.longo)}</td><td class="n"><b>${num(s.total)}</b></td>
+      <td><div style="height:10px;border-radius:0 4px 4px 0;background:var(--verde);width:${((s.total / maxSem) * 100).toFixed(1)}%" title="${num(s.total)} views"></div></td></tr>`).join("") || `<tr><td colspan="5" class="vazio">Sem vídeos publicados ainda.</td></tr>`}
+    </tbody></table></div>
+    <h2>Vídeos</h2>
+    <div class="card rolar"><table><thead><tr><th>Vídeo</th><th>Publicado</th><th class="n">Views</th><th class="n">24 h</th><th class="n">7 dias</th><th class="n">Likes</th><th class="n">Coment.</th></tr></thead><tbody>
+    ${v.videos.map((x) => `<tr><td>${x.tipo === "longo" ? "🎞 " : ""}<a href="${x.tipo === "longo" ? `/semana/${x.ref}` : `/ficha/${x.ref}`}">${esc(x.titulo ?? x.ref)}</a> <a href="https://youtu.be/${x.video_id}" target="_blank" rel="noopener">↗</a></td>
+      <td>${x.publicado_em ? quando(x.publicado_em) : "—"}</td><td class="n"><b>${num(x.views)}</b></td><td class="n">${x.ganho24h != null ? `+${num(x.ganho24h)}` : "—"}</td><td class="n">${x.ganho7d != null ? `+${num(x.ganho7d)}` : "—"}</td>
+      <td class="n">${num(x.likes)}</td><td class="n">${num(x.comentarios)}</td></tr>`).join("") || `<tr><td colspan="7" class="vazio">Sem vídeos publicados ainda.</td></tr>`}
+    </tbody></table></div>`,
+    "/views",
+  );
+}
+
+// ───────────────────────── Telegram ─────────────────────────
+export function paginaTelegram(flash, sessoes = []) {
+  const ok = telegramConfigurado();
+  const comandos = [
+    ["/hoje", "o resumo do dia (o mesmo das 9h)"],
+    ["/views", "views do canal e dos vídeos da semana"],
+    ["/painel", "link para este painel"],
+    ["/pauta sua ideia", "manda uma pauta para a fila"],
+    ["/agenda", "as próximas semanas e as pautas"],
+    ["/status · /fila", "estado do worker"],
+    ["/aprovar_semana 2026-w50", "aprova os shorts em revisão da semana"],
+    ["/retentar · /erro · /thumb", "consertar um short"],
+    ["/arte 2026-w50-07", "arte do jogador em quadrinho na capa"],
+    ["/longo · /aprovar_longo", "vídeo longo"],
+    ["/voz", "trocar a voz do canal"],
+    ["/render · /pausar · /retomar", "controle do render"],
+  ];
+  const avisos_ = [
+    ["Resumo diário", `todo dia às ${config.resumoHora}h: o que sai hoje e amanhã, aprovações pendentes, erros, semanas sem pauta e views`],
+    ["Pauta nova pelo painel", "confirma no Telegram, com o link"],
+    ["Semana sem pauta", `entra no resumo quando uma das próximas ${config.alertaSemanasSemPauta} semanas está sem pauta`],
+    ["Vídeos para aprovar, uploads, erros", "continuam vindo do worker, com os botões ✅ / 🔁"],
+  ];
+  return pagina(
+    "Telegram",
+    `<h1>Telegram</h1><p class="sub">O braço de comunicação: o worker manda os vídeos com os botões de aprovação e responde aos comandos; o painel manda o resumo do dia e os avisos.</p>
+    ${avisos(flash)}
+    <div class="card ${ok ? "" : "alerta erro"}"><b>${ok ? "✅ Conectado" : "⚠️ Telegram não configurado no painel"}</b>
+      <p class="desc">${ok ? `Chat ${esc(config.telegramChatId)}.${urlPainel() ? ` Endereço público: ${esc(urlPainel())}${config.painelUrl ? "" : " (túnel rápido; muda se o túnel reiniciar, e o novo chega no Telegram)"}.` : " Sem endereço público ainda: suba o túnel (perfil tunel do compose)."}` : "O painel lê TELEGRAM_TOKEN e TELEGRAM_CHAT_ID de services/worker/.env (o mesmo bot do worker)."}</p>
+      <div class="acoes"><form class="inline" method="post" action="/telegram/resumo"><button${ok ? "" : " disabled"}>Mandar o resumo agora</button></form></div></div>
+    <h2>Avisos automáticos</h2><div class="card"><ul class="lista">${avisos_.map(([a, b]) => `<li><b>${a}</b><span class="data">${b}</span></li>`).join("")}</ul></div>
+    <h2>Comandos do bot</h2><div class="card"><ul class="lista">${comandos.map(([a, b]) => `<li><code>${esc(a)}</code><span class="data">${b}</span></li>`).join("")}</ul></div>
+    <h2>Acesso ao painel</h2><div class="card"><p class="desc">Login com código no Telegram${process.env.PAINEL_SENHA ? " depois da senha" : ""}. Cada novo login avisa no Telegram.</p>
+      <div class="rolar"><table><thead><tr><th>Entrou em</th><th>Expira</th><th>IP</th><th>Navegador</th></tr></thead><tbody>
+      ${sessoes.map((x) => `<tr><td>${quando(`${x.criado_em.replace(" ", "T")}Z`)}</td><td>${quando(`${x.expira_em.replace(" ", "T")}Z`)}</td><td>${esc(x.ip)}</td><td class="data">${esc((x.agente ?? "").slice(0, 80))}</td></tr>`).join("") || `<tr><td colspan="4" class="vazio">Login desligado (PAINEL_AUTH=0).</td></tr>`}
+      </tbody></table></div>
+      <div class="acoes"><form class="inline" method="post" action="/sair-de-todos"><button class="perigo">Sair de todos os aparelhos</button></form></div></div>`,
+    "/telegram",
+  );
+}
