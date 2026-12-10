@@ -18,10 +18,23 @@ import json
 import mimetypes
 import os
 import sys
+import http.client
+import time
 import urllib.error
 import urllib.request
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
+TENTATIVAS = 3
+
+
+def listar_modelos(chave: str) -> None:
+    """Imprime os modelos da API que geram imagem (para achar o id certo do Nano Banana)."""
+    url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000"
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"x-goog-api-key": chave}), timeout=60) as r:
+        for m in json.load(r).get("models", []):
+            nome = m["name"].removeprefix("models/")
+            if "image" in nome or "banana" in nome or "image" in m.get("description", "").lower():
+                print(f"{nome}  ·  {m.get('displayName', '')}")
 
 PROMPT = """Redraw the person in the reference photo(s) as an ORIGINAL stylized cartoon portrait.
 Use the photos ONLY to capture the person's likeness, and keep it faithful:
@@ -84,11 +97,26 @@ def gerar(fotos: list[str], cor: str, modelo: str, chave: str, estilo_ref: str |
         data=json.dumps(corpo).encode(),
         headers={"Content-Type": "application/json", "x-goog-api-key": chave},
     )
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            resp = json.load(r)
-    except urllib.error.HTTPError as e:
-        sys.exit(f"erro da API ({e.code}): {e.read().decode()[:500]}")
+    resp = None
+    for tentativa in range(1, TENTATIVAS + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                resp = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            corpo_erro = e.read().decode()[:500]
+            if e.code == 404:
+                sys.exit(f"modelo '{modelo}' não existe nesta API (404). Veja os ids válidos com:\n  python3 {sys.argv[0]} --modelos")
+            if e.code not in (429, 500, 502, 503, 504) or tentativa == TENTATIVAS:
+                sys.exit(f"erro da API ({e.code}): {corpo_erro}")
+            erro = f"HTTP {e.code}"
+        except (ConnectionError, TimeoutError, urllib.error.URLError, http.client.HTTPException) as e:
+            if tentativa == TENTATIVAS:
+                sys.exit(f"a conexão com a API caiu {TENTATIVAS}x ({e!r}); tente de novo mais tarde")
+            erro = repr(e)
+        espera = 10 * tentativa
+        print(f"tentativa {tentativa} falhou ({erro}); de novo em {espera} s", file=sys.stderr)
+        time.sleep(espera)
     for cand in resp.get("candidates", []):
         for p in cand.get("content", {}).get("parts", []):
             dado = p.get("inlineData") or p.get("inline_data")
@@ -139,6 +167,9 @@ def tirar_fundo(png: bytes, tolerancia: int = 60) -> bytes:
 
 
 if __name__ == "__main__":
+    if "--modelos" in sys.argv:
+        listar_modelos(os.environ.get("GEMINI_API_KEY") or sys.exit("defina GEMINI_API_KEY"))
+        sys.exit(0)
     ap = argparse.ArgumentParser()
     ap.add_argument("fotos", nargs="+", help="1 a 3 fotos do jogador (só como referência de rosto)")
     ap.add_argument("-o", "--saida", required=True)
