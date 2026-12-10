@@ -94,6 +94,8 @@ th{color:var(--sec);font-weight:500;border-top:0}td.n,th.n{text-align:right;font
 .capa{width:64px;border-radius:6px;border:1px solid var(--linha)}
 .revisoes .acoes form,.revisoes .acoes button{flex:1}
 details.refazer textarea{min-height:64px;margin-top:6px}
+mark.dic{background:#173b2e;color:var(--menta);border-radius:4px;padding:0 3px;font-style:normal}mark.dic small{opacity:.75;font-size:12px}
+mark.novo{background:transparent;color:inherit;border-bottom:1px dotted var(--sec)}mark.novo.est{background:#3a2f14;color:var(--ambar);border-radius:4px;padding:0 3px;font-style:normal;border-bottom:1px dashed var(--ambar)}
 code{background:#141917;border:1px solid var(--linha);border-radius:6px;padding:1px 5px;font-size:13px}
 `;
 

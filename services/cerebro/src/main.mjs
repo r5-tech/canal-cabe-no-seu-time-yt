@@ -4,7 +4,7 @@ import { exportar, montarAgenda, sincronizarStatus } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
 import * as auth from "./auth.mjs";
 import { importarProgramacaoInicial, pautas } from "./db.mjs";
-import { ficha } from "./fichas.mjs";
+import { ficha, fichasDaSemana } from "./fichas.mjs";
 import { esc, paginaEditar, paginaEntrar, paginaPautas } from "./html.mjs";
 import { paginaAgenda, paginaAprovar, paginaArte, paginaMover, paginaPautaDia, paginaFicha, paginaHoje, paginaProducao, paginaPronuncia, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
 import * as pron from "./pronuncia.mjs";
@@ -136,6 +136,43 @@ function comPronuncia(p) {
   return p;
 }
 
+/** Para onde um formulário de pronúncia pode voltar: só páginas conhecidas do painel. */
+const voltarValido = (v) => (/^\/(aprovar|pronuncia|ficha\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})|semana\/\d{4}-w\d{2})$/.test(String(v ?? "")) ? v : null);
+
+/** O último 🔊 ouvir (?ouvir=...), se o arquivo ainda existe. */
+const testeDaUrl = (url) => {
+  const n = url.searchParams.get("ouvir");
+  return n && pron.arquivoTeste(n) ? { nome: n } : null;
+};
+
+/** Prévia da voz da ficha: narração marcada por cena, nomes, áudios já gerados e o último teste. */
+function vozDaFicha(f, url) {
+  if (f.erro) return null;
+  try {
+    const nomes = pron.ler();
+    const narr = (f.cenas ?? []).map((c) => c.narracao ?? "");
+    const audios = new Set(narr.map((_, i) => `cena-${String(i + 1).padStart(2, "0")}`).filter((c) => pron.arquivoCena(f.id, c)));
+    return { info: pron.infoDoTexto(narr.join(" "), nomes), partes: narr.map((t) => pron.marcarTexto(t, nomes)), audios, teste: testeDaUrl(url) };
+  } catch (e) {
+    log("prévia da voz:", e.message);
+    return null;
+  }
+}
+
+/** Os nomes de todas as fichas da semana. */
+function vozDaSemana(sem, url) {
+  try {
+    const nomes = pron.ler();
+    const porFicha = fichasDaSemana(sem)
+      .filter((f) => !f.erro)
+      .map((f) => ({ f, info: pron.infoDoTexto((f.cenas ?? []).map((c) => c.narracao ?? "").join(" "), nomes) }));
+    return { porFicha, teste: testeDaUrl(url) };
+  } catch (e) {
+    log("pronúncia da semana:", e.message);
+    return null;
+  }
+}
+
 const RE_ID_SHORT = "(\\d{4}-w\\d{2}-\\d{2}|avulso-\\d{4}-\\d{2}-\\d{2})";
 const RE_ARTE = new RegExp(`^/arte/${RE_ID_SHORT}$`);
 const RE_ARTE_FOTO = new RegExp(`^/arte/${RE_ID_SHORT}/foto$`);
@@ -250,6 +287,11 @@ async function rotear(req, res) {
       const teste = ouvir && g && pron.arquivoTeste(ouvir) ? { grafia: g, nome: ouvir, frase: pron.fraseTeste(g) } : null;
       return html(paginaPronuncia(nomes, flash, { teste, editar: url.searchParams.get("editar"), busca: url.searchParams.get("busca") }));
     }
+    if ((rota = m(/^\/audio\/([\w-]+)\/(cena-\d{2})\.wav$/))) {
+      const arq = pron.arquivoCena(rota[1], rota[2]);
+      if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
+      return servirArquivo(req, res, arq, SEGURANCA);
+    }
     if ((rota = m(/^\/pronuncia\/teste\/([0-9a-f]{16})\.wav$/))) {
       const arq = pron.arquivoTeste(rota[1]);
       if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
@@ -267,12 +309,12 @@ async function rotear(req, res) {
       return servirArquivo(req, res, arq, SEGURANCA);
     }
     if (url.pathname === "/telegram") return html(paginaTelegram(flash, auth.sessoesAtivas()));
-    if ((rota = m(/^\/semana\/(\d{4}-w\d{2})$/))) return html(paginaSemana(rota[1], lerWorker(), pautas.daSemana(rota[1]), statsPorRef()));
+    if ((rota = m(/^\/semana\/(\d{4}-w\d{2})$/))) return html(paginaSemana(rota[1], lerWorker(), pautas.daSemana(rota[1]), statsPorRef(), vozDaSemana(rota[1], url), flash));
     if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})(\.json)?$/))) {
       const f = ficha(rota[1]);
       if (!f) return voltar(res, "/producao", { erro: "ficha não encontrada" });
       if (rota[2]) return enviar(res, 200, "application/json", fs.readFileSync(f.arquivo, "utf8"));
-      return html(paginaFicha(f, lerWorker().shorts.find((s) => s.id === f.id), statsPorRef().get(f.id), historicoRevisoes(f.id)));
+      return html(paginaFicha(f, lerWorker().shorts.find((s) => s.id === f.id), statsPorRef().get(f.id), historicoRevisoes(f.id), vozDaFicha(f, url), flash));
     }
     if ((rota = m(/^\/pauta\/(\d+)$/))) {
       const p = pautas.get(rota[1]);
@@ -334,7 +376,7 @@ async function rotear(req, res) {
     }
   }
   if (url.pathname === "/pronuncia/salvar") {
-    const voltarPara = dados.voltar === "/aprovar" ? "/aprovar" : "/pronuncia";
+    const voltarPara = voltarValido(dados.voltar) ?? "/pronuncia";
     try {
       const texto = pron.salvar(dados);
       if (dados.refazer !== "1" || !(dados.id || dados.semana)) return voltar(res, voltarPara, { msg: texto });
@@ -354,6 +396,17 @@ async function rotear(req, res) {
       return voltar(res, "/pronuncia", { msg: pron.remover(String(dados.grafia ?? "")) });
     } catch (e) {
       return voltar(res, "/pronuncia", { erro: e.message });
+    }
+  }
+  if (url.pathname === "/pronuncia/ouvir-nomes") {
+    const destino = voltarValido(dados.voltar) ?? "/pronuncia";
+    const nomes = String(dados.nomes ?? "").split("|").map((n) => n.trim()).filter(Boolean);
+    try {
+      if (!nomes.length) throw new Error("nenhum nome para ouvir");
+      const nome = await pron.ouvirNomes(nomes);
+      return voltar(res, `${destino}?${new URLSearchParams({ ouvir: nome })}#voz`);
+    } catch (e) {
+      return voltar(res, destino, { erro: e.message });
     }
   }
   if (url.pathname === "/pronuncia/ouvir") {

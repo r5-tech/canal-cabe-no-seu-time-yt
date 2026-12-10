@@ -291,7 +291,27 @@ export function paginaPautaDia(dia, existente, flash) {
   );
 }
 
-export function paginaSemana(sem, w, pauta, statsPorRef) {
+/** 🗣 Pronúncia da semana: os nomes de todas as fichas, para conferir de uma vez antes de o worker narrar. */
+function blocoVozSemana(sem, vozSemana) {
+  if (!vozSemana?.porFicha.length) return "";
+  const novos = new Map(); // nome -> fichas
+  const usados = new Map();
+  const estrangeiros = new Set(vozSemana.porFicha.flatMap(({ info }) => info.estrangeiros));
+  for (const { f, info } of vozSemana.porFicha) {
+    for (const n of info.nomes) if (!info.usados.some((u) => u.grafia === n)) novos.set(n, [...(novos.get(n) ?? []), f]);
+    for (const u of info.usados) usados.set(u.grafia, u.fala);
+  }
+  const todos = [...[...novos.keys()].sort((a, b) => estrangeiros.has(b) - estrangeiros.has(a)), ...usados.keys()];
+  const chip = ([n, fs]) => `${esc(n)} <span class="data">(${fs.map((f) => `<a href="/ficha/${f.id}#voz">#${f.posicao}</a>`).join(" ")})</span>`;
+  return `<div class="card${estrangeiros.size ? " alerta" : ""}" id="voz"><h3>🗣 Pronúncia da semana</h3>
+    ${listaNovos([...novos.keys()], [...estrangeiros], (n) => chip([n, novos.get(n)]))}
+    ${usados.size ? `<details><summary>${usados.size} nomes já no dicionário</summary><p class="desc">${[...usados].map(([g, f]) => `<b>${esc(g)}</b> → ${esc(f)}`).join(" · ")}</p></details>` : ""}
+    ${playerTeste(vozSemana.teste)}
+    <div class="acoes">${botaoOuvirNomes(todos.slice(0, 15), `/semana/${sem}`, `🔊 Ouvir ${Math.min(todos.length, 15)} nomes`)}<a class="botao sec" href="/pronuncia">Ajustar no dicionário</a></div>
+    ${todos.length > 15 ? `<p class="desc">O 🔊 lê os 15 primeiros (os de grafia estrangeira primeiro). Os outros, na página de cada ficha.</p>` : ""}</div>`;
+}
+
+export function paginaSemana(sem, w, pauta, statsPorRef, vozSemana = null, flash = {}) {
   const fichas = fichasDaSemana(sem);
   const shorts = new Map(w.shorts.filter((s) => s.semana === sem).map((s) => [s.id, s]));
   const l = w.longos.find((x) => x.semana === sem);
@@ -313,6 +333,7 @@ export function paginaSemana(sem, w, pauta, statsPorRef) {
     `<h1>${sem}</h1><p class="sub"><a href="/producao">← produção</a> · segunda ${formatarDia(segundaDaSemana(sem))}${pauta ? ` · pauta <a href="/pauta/${pauta.id}">#${pauta.id}</a> (${ROTULO_STATUS[pauta.status]})` : ""}</p>
     ${pauta ? `<div class="card"><div class="tit">${esc(pauta.titulo)}</div><p class="desc">${esc(TEMAS[pauta.tema] ?? pauta.tema)}${pauta.descricao ? ` · ${esc(pauta.descricao)}` : ""}</p></div>` : ""}
     <div class="card"><h3>🎞 Vídeo longo</h3><p class="desc">${l ? `${esc(l.status)}${l.publish_at ? ` · ${quando(l.publish_at)}` : ""}${l.youtube_id && !l.youtube_id.startsWith("dry-") ? ` · <a href="https://youtu.be/${l.youtube_id}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}${vl ? ` · ${num(vl.views)} views` : ""}${l.erro ? `<br><span style="color:var(--erro)">${esc(l.erro.slice(0, 300))}</span>` : ""}` : "entra na fila quando os shorts da semana estiverem aprovados"}</p></div>
+    ${avisos(flash)}${blocoVozSemana(sem, vozSemana)}
     <h2>Fichas (${fichas.length})</h2>
     ${fichas.length ? `<div class="card rolar"><table><thead><tr><th>#</th><th>Jogador</th><th>Estado</th><th>Publica</th><th class="n" title="meta ${META_PALAVRAS.join("–")}">Palavras</th><th class="n">Views</th><th></th></tr></thead><tbody>${linhas.join("")}</tbody></table></div>` : `<p class="vazio">Ainda sem fichas: a tarefa de sábado entrega em fichas/${sem}/.</p>`}`,
     "/producao",
@@ -329,7 +350,57 @@ const CAMPOS_CENA = {
   veredito: (c) => `${esc(c.topo)} · <b>${esc(c.preco)}</b>${c.conversao ? ` (${esc(c.conversao)})` : ""} · ${esc(c.tag ?? "")} · ${esc(c.pergunta)}`,
 };
 
-export function paginaFicha(f, s, stats, revisoes = []) {
+/** A narração com os nomes marcados: verde = o dicionário troca, âmbar = grafia estrangeira fora do dicionário, sublinhado = outros nomes. */
+const narracaoMarcada = (partes) =>
+  partes
+    .map((p) =>
+      p.fala
+        ? `<mark class="dic" title="a voz lê: ${esc(p.fala)}">${esc(p.t)}<small> ${esc(p.fala)}</small></mark>`
+        : p.novo
+          ? `<mark class="novo${p.estrangeiro ? " est" : ""}" title="fora do dicionário${p.estrangeiro ? ": grafia estrangeira, confira como a voz fala" : ""}">${esc(p.t)}</mark>`
+          : esc(p.t),
+    )
+    .join("");
+
+/** Nomes fora do dicionário: os de cara estrangeira em destaque (é onde a voz costuma errar), os outros discretos. */
+function listaNovos(novos, estrangeiros, fmt) {
+  if (!novos.length) return `<p class="desc">Nenhum nome próprio fora do dicionário.</p>`;
+  const est = novos.filter((n) => estrangeiros.includes(n));
+  const outros = novos.filter((n) => !estrangeiros.includes(n));
+  return `${est.length ? `<p class="desc" style="color:var(--ambar)">⚠️ Confira (grafia estrangeira, fora do dicionário): ${est.map(fmt).join(" · ")}</p>` : ""}
+    ${outros.length ? `<p class="desc">Outros nomes (a voz costuma acertar): ${outros.map(fmt).join(" · ")}</p>` : ""}`;
+}
+
+/** Player do último 🔊 ouvir (?ouvir=...), se o arquivo ainda existe. */
+const playerTeste = (teste) =>
+  teste ? `<audio controls autoplay src="/pronuncia/teste/${esc(teste.nome)}.wav" style="width:100%;margin:6px 0"></audio>` : "";
+
+/** Botão 🔊 que lê uma lista de nomes numa frase só. */
+const botaoOuvirNomes = (nomes, voltar, rotulo) =>
+  nomes.length
+    ? `<form class="inline" method="post" action="/pronuncia/ouvir-nomes"><input type="hidden" name="nomes" value="${esc(nomes.join("|"))}"><input type="hidden" name="voltar" value="${esc(voltar)}"><button class="sec" title="gera uma frase só com os nomes (pode levar até 1 min)">${rotulo}</button></form>`
+    : "";
+
+/**
+ * 🗣 Prévia da voz de uma ficha: nomes do dicionário e nomes novos, 🔊 para ouvir todos de uma vez e o ajuste.
+ * `voz`: { info: {usados, nomes}, teste, s } (s = estado no worker).
+ */
+function blocoVoz(f, voz) {
+  const { usados, nomes } = voz.info;
+  const novos = nomes.filter((n) => !usados.some((u) => u.grafia === n));
+  const todos = [...novos, ...usados.map((u) => u.grafia)];
+  const refazer = ["in_review", "rejected", "erro", "rendered", "audio_ok"].includes(voz.s?.status);
+  const narrado = voz.s && !["draft"].includes(voz.s.status);
+  return `<div class="card${voz.info.estrangeiros.length ? " alerta" : ""}" id="voz"><h3>🗣 Prévia da voz</h3>
+    <p class="desc">${narrado ? "A narração já foi gerada: ouça cada cena no roteiro abaixo, sem precisar do vídeo." : "A voz ainda não foi gerada: o que você ajustar agora já sai certo no vídeo."}</p>
+    ${usados.length ? `<p class="desc">No dicionário: ${usados.map((u) => `<b>${esc(u.grafia)}</b> → ${esc(u.fala)}`).join(" · ")}</p>` : ""}
+    ${listaNovos(novos, voz.info.estrangeiros, esc)}
+    ${playerTeste(voz.teste)}
+    <div class="acoes">${botaoOuvirNomes(todos, `/ficha/${f.id}`, `🔊 Ouvir os ${todos.length} nomes`)}<a class="botao sec" href="/pronuncia">Dicionário</a></div>
+    ${formPronuncia("id", f.id, null, { voltar: `/ficha/${f.id}`, refazer, aberto: voz.info.estrangeiros.length > 0 })}</div>`;
+}
+
+export function paginaFicha(f, s, stats, revisoes = [], voz = null, flash = {}) {
   if (f.erro) return pagina(f.id, `<h1>${esc(f.id)}</h1><div class="msg erro">JSON inválido: ${esc(f.erro)}</div>`, "/producao");
   const [rot, g] = s ? ESTADO_SHORT[s.status] ?? [s.status, "fila"] : ["worker ainda não leu", "fila"];
   const fora = f.palavras < META_PALAVRAS[0] || f.palavras > META_PALAVRAS[1];
@@ -337,7 +408,7 @@ export function paginaFicha(f, s, stats, revisoes = []) {
   return pagina(
     `${rotuloFicha(f)} ${j.nome}`,
     `<p class="sub">${f.avulso ? `<a href="/producao">← produção</a> · short avulso de ${formatarDia(f.publicarEm ?? "")}` : `<a href="/semana/${f.semana}">← ${f.semana}</a>`}</p>
-    <div class="topo"><h1>${rotuloFicha(f)} ${esc(j.nome)}</h1>${badge(g, rot)}</div>
+    <div class="topo"><h1>${rotuloFicha(f)} ${esc(j.nome)}</h1>${badge(g, rot)}</div>${avisos(flash)}
     <p class="sub">${esc(j.posicao)} · ${esc(j.clube)}${j.idade ? ` · ${j.idade} anos` : ""} · ${esc(f.tema)}${f.cor ? ` · cor ${esc(f.cor)}` : ""}</p>
     <div class="grade">
       <div class="card kpi"><div class="v"${fora ? ' style="color:var(--ambar)"' : ""}>${f.palavras}</div><div class="r">palavras na narração (meta ${META_PALAVRAS.join("–")})</div></div>
@@ -348,9 +419,15 @@ export function paginaFicha(f, s, stats, revisoes = []) {
     ${s?.erro ? `<div class="msg erro">${esc(s.erro.slice(0, 800))}</div>` : ""}
     ${revisoes.length ? `<div class="card"><h3>Revisões pelo painel</h3><ul class="lista">${revisoes.map((r) => `<li><span class="hora" style="min-width:110px">${quando(`${r.em.replace(" ", "T")}Z`)}</span><span>${esc(r.acao.replace("_", " "))}${r.motivo ? ` · <i>${esc(r.motivo)}</i>` : ""}</span></li>`).join("")}</ul></div>` : ""}
     <p class="acoes">${s ? `<a class="botao sec" href="/arte/${esc(f.id)}">🎨 Arte na capa</a>` : ""}${s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `<a class="botao sec" href="https://youtube.com/shorts/${s.youtube_id}" target="_blank" rel="noopener">Abrir no YouTube ↗</a>` : ""}</p>
+    ${voz ? blocoVoz(f, { ...voz, s }) : ""}
     <h2>Roteiro</h2>
     <div class="card">${(f.cenas ?? [])
-      .map((c) => `<div class="cena"><div class="tipo">${esc(c.tipo)}</div><div>${(CAMPOS_CENA[c.tipo] ?? (() => ""))(c)}</div><p class="narr">“${esc(c.narracao)}”</p></div>`)
+      .map((c, i) => {
+        const cena = `cena-${String(i + 1).padStart(2, "0")}`;
+        const narr = voz ? narracaoMarcada(voz.partes[i] ?? [{ t: c.narracao ?? "" }]) : esc(c.narracao);
+        const audio = voz?.audios.has(cena) ? `<audio controls preload="none" src="/audio/${esc(f.id)}/${cena}.wav" style="width:100%;height:36px"></audio>` : "";
+        return `<div class="cena"><div class="tipo">${esc(c.tipo)}</div><div>${(CAMPOS_CENA[c.tipo] ?? (() => ""))(c)}</div><p class="narr">“${narr}”</p>${audio}</div>`;
+      })
       .join("")}</div>
     <h2>Fontes</h2><div class="card"><ul class="lista">${(f.fontes ?? []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titulo)}</a></li>`).join("")}</ul></div>
     <p class="sub">Arquivo: <code>${f.avulso ? `fichas/avulsos/${esc(f.publicarEm)}.json` : `fichas/${esc(f.semana)}/${esc(f.id)}.json`}</code> · <a href="/ficha/${esc(f.id)}.json">ver JSON</a></p>`,
@@ -480,27 +557,28 @@ function cardShort(s) {
     <p class="desc">⏱ <span${fora ? ' style="color:var(--ambar)"' : ""}>${duracaoTxt(s.duracao)}${fora ? ` (meta ${min}–${max} s)` : ""}</span> · ${s.quando ? `📅 ${esc(s.quando)}` : "🎞 só no vídeo longo"}</p>
     <p class="desc" title="Título no YouTube"><b>${esc(s.titulo)}</b></p>
     <details><summary>Descrição e capa</summary>${s.thumb ? `<p><img class="capa" style="width:120px" src="/midia/${s.id}.thumb.jpg" alt="capa"></p>` : ""}<p class="desc">${esc(s.descricao)}</p></details>
-    <p class="desc"><a href="/ficha/${s.id}">roteiro e fontes</a> · <a href="/arte/${s.id}">🎨 arte na capa</a></p>
+    <p class="desc"><a href="/ficha/${s.id}">roteiro e fontes</a> · <a href="/arte/${s.id}">🎨 arte na capa</a> · <a href="/ficha/${s.id}#voz">🗣 prévia da voz</a></p>
     <div class="acoes" style="margin-top:auto"><form method="post" action="/aprovar/acao"><input type="hidden" name="acao" value="aprovar"><input type="hidden" name="id" value="${s.id}"><button style="width:100%">✅ Aprovar</button></form></div>
     ${formPronuncia("id", s.id, s.pronuncia)}
     ${formRefazer("refazer", "id", s.id)}</div>`;
 }
 
 /**
- * 🗣 no card do Aprovar: corrige um nome no dicionário e, marcado, devolve o vídeo para a fila só para refazer a voz.
+ * 🗣 corrige um nome no dicionário e, marcado, devolve o vídeo para a fila só para refazer a voz.
  * `info`: { usados: [{grafia, fala}], nomes: [palavras com maiúscula na narração] } (só nos shorts).
+ * `voltar`: página para onde volta; `refazer`: false quando o vídeo ainda nem foi narrado (não há o que refazer).
  */
-function formPronuncia(campo, valor, info) {
+function formPronuncia(campo, valor, info, { voltar = "/aprovar", refazer = true, aberto = false } = {}) {
   const usados = info?.usados ?? [];
   const nomes = (info?.nomes ?? []).filter((n) => !usados.some((u) => u.grafia === n));
-  return `<details class="refazer"><summary>🗣 Ajustar pronúncia</summary>
+  return `<details class="refazer"${aberto ? " open" : ""}><summary>🗣 Ajustar pronúncia</summary>
     ${usados.length ? `<p class="desc" style="margin-top:6px">No dicionário: ${usados.map((u) => `<b>${esc(u.grafia)}</b> → ${esc(u.fala)}`).join(" · ")}</p>` : ""}
     ${nomes.length ? `<p class="desc">Nomes na narração: ${nomes.map(esc).join(" · ")}</p>` : ""}
-    <form method="post" action="/pronuncia/salvar"><input type="hidden" name="${campo}" value="${esc(valor)}"><input type="hidden" name="voltar" value="/aprovar">
+    <form method="post" action="/pronuncia/salvar"><input type="hidden" name="${campo}" value="${esc(valor)}"><input type="hidden" name="voltar" value="${esc(voltar)}">
       <label>Como está escrito</label><input type="text" name="grafia" required maxlength="60" placeholder="Perotti" autocomplete="off">
       <label>Como a voz deve falar</label><input type="text" name="fala" required maxlength="80" placeholder="Perótti" autocomplete="off">
-      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="refazer" value="1" checked style="min-height:0"> refazer a voz deste vídeo agora</label>
-      <p class="desc">Marque acento na sílaba forte (Perótti, Ínter, Mônaco). Vale para todos os vídeos daqui em diante; desmarque se ainda vai corrigir outro nome. Só a legenda fica com a grafia real.</p>
+      ${refazer ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="refazer" value="1" checked style="min-height:0"> refazer a voz deste vídeo agora</label>` : ""}
+      <p class="desc">Marque acento na sílaba forte (Perótti, Ínter, Mônaco). Vale para todos os vídeos daqui em diante${refazer ? "; desmarque se ainda vai corrigir outro nome" : ""}. Só a legenda fica com a grafia real.</p>
       <div class="acoes"><button>Salvar pronúncia</button></div></form></details>`;
 }
 
