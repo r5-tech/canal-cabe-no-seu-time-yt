@@ -6,7 +6,8 @@ import * as auth from "./auth.mjs";
 import { importarProgramacaoInicial, pautas } from "./db.mjs";
 import { ficha } from "./fichas.mjs";
 import { esc, paginaEditar, paginaEntrar, paginaPautas } from "./html.mjs";
-import { paginaAgenda, paginaAprovar, paginaArte, paginaMover, paginaPautaDia, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
+import { paginaAgenda, paginaAprovar, paginaArte, paginaMover, paginaPautaDia, paginaFicha, paginaHoje, paginaProducao, paginaPronuncia, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
+import * as pron from "./pronuncia.mjs";
 import { num, situacao, talvezResumoDiario, textoResumo } from "./resumo.mjs";
 import * as tg from "./telegram.mjs";
 import { urlPainel, verificarTunel } from "./tunel.mjs";
@@ -120,6 +121,21 @@ const aplicar = (fn) => {
   return r;
 };
 
+/** Cada short do Aprovar ganha o que do dicionário a narração usa e os nomes próprios dela (🗣 no card). */
+function comPronuncia(p) {
+  let nomes;
+  try {
+    nomes = pron.ler();
+  } catch {
+    return p;
+  }
+  for (const s of p.shorts ?? []) {
+    const f = ficha(s.id);
+    if (f && !f.erro) s.pronuncia = pron.infoDoTexto((f.cenas ?? []).map((c) => c.narracao ?? "").join(" "), nomes);
+  }
+  return p;
+}
+
 const RE_ID_SHORT = "(\\d{4}-w\\d{2}-\\d{2}|avulso-\\d{4}-\\d{2}-\\d{2})";
 const RE_ARTE = new RegExp(`^/arte/${RE_ID_SHORT}$`);
 const RE_ARTE_FOTO = new RegExp(`^/arte/${RE_ID_SHORT}/foto$`);
@@ -221,7 +237,24 @@ async function rotear(req, res) {
     if (url.pathname === "/pautas") return html(paginaPautas({ ...montarAgenda(), atualizadoEm: ultimaExportacao() }, pautas.historico(), flash));
     if (url.pathname === "/producao") return html(paginaProducao(lerWorker(), pautas));
     if (url.pathname === "/views") return html(paginaViews(resumoViews(), flash));
-    if (url.pathname === "/aprovar") return html(paginaAprovar(await pendentes(), ultimasRevisoes(), flash));
+    if (url.pathname === "/aprovar") return html(paginaAprovar(comPronuncia(await pendentes()), ultimasRevisoes(), flash));
+    if (url.pathname === "/pronuncia") {
+      let nomes = [];
+      try {
+        nomes = pron.ler();
+      } catch (e) {
+        flash.erro = e.message;
+      }
+      const g = url.searchParams.get("g");
+      const ouvir = url.searchParams.get("ouvir");
+      const teste = ouvir && g && pron.arquivoTeste(ouvir) ? { grafia: g, nome: ouvir, frase: pron.fraseTeste(g) } : null;
+      return html(paginaPronuncia(nomes, flash, { teste, editar: url.searchParams.get("editar"), busca: url.searchParams.get("busca") }));
+    }
+    if ((rota = m(/^\/pronuncia\/teste\/([0-9a-f]{16})\.wav$/))) {
+      const arq = pron.arquivoTeste(rota[1]);
+      if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
+      return servirArquivo(req, res, arq, SEGURANCA);
+    }
     if ((rota = m(/^\/midia\/([\w.-]+)$/))) {
       const arq = arquivoMidia(rota[1]);
       if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
@@ -298,6 +331,38 @@ async function rotear(req, res) {
       return r.ok ? voltar(res, `/agenda?mes=${dia.slice(0, 7)}`, { msg: r.texto }) : voltar(res, `/mover/${alvo}`, { erro: r.texto });
     } catch (e) {
       return voltar(res, `/mover/${alvo}`, { erro: e.message });
+    }
+  }
+  if (url.pathname === "/pronuncia/salvar") {
+    const voltarPara = dados.voltar === "/aprovar" ? "/aprovar" : "/pronuncia";
+    try {
+      const texto = pron.salvar(dados);
+      if (dados.refazer !== "1" || !(dados.id || dados.semana)) return voltar(res, voltarPara, { msg: texto });
+      const acao = dados.id ? "refazer_voz" : "refazer_voz_longo";
+      try {
+        const r = await revisar({ acao, id: dados.id || undefined, semana: dados.semana || undefined, motivo: `pronúncia: ${String(dados.grafia).trim()} → ${String(dados.fala).trim()}` });
+        return voltar(res, voltarPara, r.ok ? { msg: `${texto}. ${r.texto}` } : { msg: texto, erro: r.texto });
+      } catch (e) {
+        return voltar(res, voltarPara, { msg: texto, erro: `não consegui mandar refazer a voz (${e.cause?.code ?? e.message}); a pronúncia ficou salva` });
+      }
+    } catch (e) {
+      return voltar(res, voltarPara, { erro: e.message });
+    }
+  }
+  if (url.pathname === "/pronuncia/remover") {
+    try {
+      return voltar(res, "/pronuncia", { msg: pron.remover(String(dados.grafia ?? "")) });
+    } catch (e) {
+      return voltar(res, "/pronuncia", { erro: e.message });
+    }
+  }
+  if (url.pathname === "/pronuncia/ouvir") {
+    const g = String(dados.grafia ?? "").trim();
+    try {
+      const nome = await pron.ouvir(g);
+      return voltar(res, `/pronuncia?${new URLSearchParams({ ouvir: nome, g })}`);
+    } catch (e) {
+      return voltar(res, "/pronuncia", { erro: e.message });
     }
   }
   if (url.pathname === "/aprovar/acao") {

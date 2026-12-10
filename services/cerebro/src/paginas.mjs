@@ -482,7 +482,26 @@ function cardShort(s) {
     <details><summary>Descrição e capa</summary>${s.thumb ? `<p><img class="capa" style="width:120px" src="/midia/${s.id}.thumb.jpg" alt="capa"></p>` : ""}<p class="desc">${esc(s.descricao)}</p></details>
     <p class="desc"><a href="/ficha/${s.id}">roteiro e fontes</a> · <a href="/arte/${s.id}">🎨 arte na capa</a></p>
     <div class="acoes" style="margin-top:auto"><form method="post" action="/aprovar/acao"><input type="hidden" name="acao" value="aprovar"><input type="hidden" name="id" value="${s.id}"><button style="width:100%">✅ Aprovar</button></form></div>
+    ${formPronuncia("id", s.id, s.pronuncia)}
     ${formRefazer("refazer", "id", s.id)}</div>`;
+}
+
+/**
+ * 🗣 no card do Aprovar: corrige um nome no dicionário e, marcado, devolve o vídeo para a fila só para refazer a voz.
+ * `info`: { usados: [{grafia, fala}], nomes: [palavras com maiúscula na narração] } (só nos shorts).
+ */
+function formPronuncia(campo, valor, info) {
+  const usados = info?.usados ?? [];
+  const nomes = (info?.nomes ?? []).filter((n) => !usados.some((u) => u.grafia === n));
+  return `<details class="refazer"><summary>🗣 Ajustar pronúncia</summary>
+    ${usados.length ? `<p class="desc" style="margin-top:6px">No dicionário: ${usados.map((u) => `<b>${esc(u.grafia)}</b> → ${esc(u.fala)}`).join(" · ")}</p>` : ""}
+    ${nomes.length ? `<p class="desc">Nomes na narração: ${nomes.map(esc).join(" · ")}</p>` : ""}
+    <form method="post" action="/pronuncia/salvar"><input type="hidden" name="${campo}" value="${esc(valor)}"><input type="hidden" name="voltar" value="/aprovar">
+      <label>Como está escrito</label><input type="text" name="grafia" required maxlength="60" placeholder="Perotti" autocomplete="off">
+      <label>Como a voz deve falar</label><input type="text" name="fala" required maxlength="80" placeholder="Perótti" autocomplete="off">
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="refazer" value="1" checked style="min-height:0"> refazer a voz deste vídeo agora</label>
+      <p class="desc">Marque acento na sílaba forte (Perótti, Ínter, Mônaco). Vale para todos os vídeos daqui em diante; desmarque se ainda vai corrigir outro nome. Só a legenda fica com a grafia real.</p>
+      <div class="acoes"><button>Salvar pronúncia</button></div></form></details>`;
 }
 
 export function paginaAprovar(p, ultimas, flash) {
@@ -508,11 +527,12 @@ export function paginaAprovar(p, ultimas, flash) {
         <p class="desc" style="margin-top:10px">📅 publica ${esc(l.quando)}${l.previa ? " · prévia em 640×360" : ""}</p>
         ${l.capitulos.length ? `<details><summary>Capítulos (${l.capitulos.length})</summary><ul class="lista">${l.capitulos.map((c) => `<li><span class="hora">${duracaoTxt(c.seg)}</span>${esc(c.titulo)}</li>`).join("")}</ul></details>` : ""}
         <div class="acoes"><form method="post" action="/aprovar/acao"><input type="hidden" name="acao" value="aprovar_longo"><input type="hidden" name="semana" value="${l.semana}"><button>✅ Aprovar o longo</button></form></div>
+        ${formPronuncia("semana", l.semana)}
         ${formRefazer("refazer_longo", "semana", l.semana)}</div>`,
     )
     .join("");
   const vazio = !p.shorts.length && !p.longos.length;
-  const rotAcao = { aprovar: "✅ aprovado", refazer: "🔁 refazer", aprovar_semana: "✅ semana aprovada", aprovar_longo: "✅ longo aprovado", refazer_longo: "🔁 refazer longo" };
+  const rotAcao = { aprovar: "✅ aprovado", refazer: "🔁 refazer", aprovar_semana: "✅ semana aprovada", aprovar_longo: "✅ longo aprovado", refazer_longo: "🔁 refazer longo", refazer_voz: "🗣 refazer a voz", refazer_voz_longo: "🗣 refazer a voz do longo" };
   return pagina(
     "Aprovar",
     `<h1>Aprovar</h1><p class="sub">Os vídeos que o worker renderizou e esperam você. Aprovar aqui é o mesmo que o ✅ do Telegram: agenda no YouTube e a mensagem de lá é atualizada.</p>
@@ -523,5 +543,41 @@ export function paginaAprovar(p, ultimas, flash) {
       .map((r) => `<li><span class="hora" style="min-width:110px">${quando(`${r.em.replace(" ", "T")}Z`)}</span><span><b>${esc(r.alvo)}</b> ${rotAcao[r.acao] ?? esc(r.acao)}${r.motivo ? ` · <i>${esc(r.motivo)}</i>` : ""}</span></li>`)
       .join("")}</ul></div>` : ""}`,
     "/aprovar",
+  );
+}
+
+// ───────────────────────── Pronúncia ─────────────────────────
+/** `teste`: { grafia, nome } do último 🔊 ouvir; `editar`: a grafia aberta para edição. */
+export function paginaPronuncia(nomes, flash, { teste, editar, busca } = {}) {
+  const b = String(busca ?? "").trim().toLowerCase();
+  const lista = b ? nomes.filter((n) => `${n.grafia} ${n.fala} ${n.nota ?? ""}`.toLowerCase().includes(b)) : nomes;
+  const linha = (n) => {
+    const ouvirBtn = `<form class="inline" method="post" action="/pronuncia/ouvir"><input type="hidden" name="grafia" value="${esc(n.grafia)}"><button class="sec" title="gera uma frase curta com a voz do canal (pode levar até 1 min)">🔊 Ouvir</button></form>`;
+    if (editar === n.grafia)
+      return `<tr><td colspan="4"><form method="post" action="/pronuncia/salvar"><input type="hidden" name="original" value="${esc(n.grafia)}">
+        <div class="grade"><div><label>Como está escrito</label><input type="text" name="grafia" value="${esc(n.grafia)}" required maxlength="60"></div>
+        <div><label>Como a voz deve falar</label><input type="text" name="fala" value="${esc(n.fala)}" required maxlength="80"></div>
+        <div><label>Nota (opcional)</label><input type="text" name="nota" value="${esc(n.nota ?? "")}" maxlength="200"></div></div>
+        <div class="acoes"><button>Salvar</button><a class="botao sec" href="/pronuncia">Cancelar</a></div></form></td></tr>`;
+    return `<tr><td><b>${esc(n.grafia)}</b></td><td>${esc(n.fala)}</td><td class="data">${esc(n.nota ?? "")}${n.em ? `${n.nota ? " · " : ""}${esc(n.em.split("-").reverse().join("/"))}` : ""}</td>
+      <td><div class="acoes" style="margin:0;justify-content:flex-end">${ouvirBtn}<a class="botao sec" href="/pronuncia?editar=${encodeURIComponent(n.grafia)}">Editar</a>
+      <form class="inline" method="post" action="/pronuncia/remover"><input type="hidden" name="grafia" value="${esc(n.grafia)}"><button class="perigo">Remover</button></form></div></td></tr>`;
+  };
+  const player = teste
+    ? `<div class="card alerta"><b>🔊 ${esc(teste.grafia)}</b><p class="desc">"${esc(teste.frase)}"</p><audio controls autoplay src="/pronuncia/teste/${esc(teste.nome)}.wav" style="width:100%"></audio></div>`
+    : "";
+  return pagina(
+    "Pronúncia",
+    `<h1>Pronúncia</h1><p class="sub">Como a voz fala os nomes que ela lê errado. Só muda o áudio: legenda e tela mantêm a grafia real. Vale na hora para os próximos vídeos; um vídeo já pronto só muda se você mandar refazer a voz (no Aprovar, "🗣 Ajustar pronúncia"), e aí só as cenas com o nome são refeitas. A grafia precisa bater com a da narração (maiúsculas e acentos), palavra inteira. Fica em <code>cerebro/pronuncia.json</code>, que vai para o repositório.</p>
+    ${avisos(flash)}${player}
+    <div class="card"><h3>Novo nome</h3><form method="post" action="/pronuncia/salvar">
+      <div class="grade"><div><label>Como está escrito</label><input type="text" name="grafia" required maxlength="60" placeholder="Perotti" autocomplete="off"></div>
+      <div><label>Como a voz deve falar</label><input type="text" name="fala" required maxlength="80" placeholder="Perótti" autocomplete="off"></div>
+      <div><label>Nota (opcional)</label><input type="text" name="nota" maxlength="200" placeholder="tônica no ró" autocomplete="off"></div></div>
+      <div class="acoes"><button>Adicionar</button></div></form>
+      <p class="desc" style="margin-top:8px">Dicas: acento na sílaba forte (Calleri → <i>Caléri</i>, Inter → <i>Ínter</i>); som de letra estrangeira escrito em português (Boschilia → <i>Boskília</i>, Joinville → <i>Joinvíli</i>). Siglas e números a voz já converte sozinha.</p></div>
+    <div class="topo"><h2>${nomes.length} nomes no dicionário</h2><form class="inline" method="get" action="/pronuncia"><input type="text" name="busca" value="${esc(busca ?? "")}" placeholder="buscar" style="width:180px"><button class="sec">Buscar</button></form></div>
+    <div class="card rolar"><table><tr><th>Escrito</th><th>Falado</th><th>Nota</th><th></th></tr>${lista.map(linha).join("") || `<tr><td colspan="4" class="vazio">Nada encontrado.</td></tr>`}</table></div>`,
+    "/pronuncia",
   );
 }

@@ -16,6 +16,8 @@ export const config = {
   fichasDir: path.join(REPO_DIR, "fichas"),
   /** arquivo que a tarefa semanal do Claude lê; o sincronizar-repo.sh faz commit e push dele */
   agendaPath: path.join(REPO_DIR, "cerebro", "agenda.json"),
+  /** dicionário de pronúncia: o painel edita, o serviço de voz lê, o sincronizar-repo.sh faz commit e push */
+  pronunciaPath: path.join(REPO_DIR, "cerebro", "pronuncia.json"),
   programacaoInicial: path.join(REPO_DIR, "cerebro", "programacao-inicial.json"),
   host: env.CEREBRO_HOST ?? "0.0.0.0",
   porta: Number(env.CEREBRO_PORTA ?? 8080),
@@ -50,6 +52,8 @@ export const config = {
   statsHoras: Number(env.STATS_HORAS ?? 3),
   dryRun: env.DRY_RUN === "1",
   /** porta interna do worker (aprovar e refazer pelo painel) */
+  /** serviço de voz (🔊 ouvir na página Pronúncia) */
+  ttsUrl: (env.TTS_URL ?? "http://tts:8000").replace(/\/$/, ""),
   workerUrl: (env.WORKER_PAINEL_URL ?? "http://worker:8081").replace(/\/$/, ""),
 };
 

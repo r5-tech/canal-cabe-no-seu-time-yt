@@ -1,0 +1,82 @@
+{
+  "_leia": "Como a voz fala cada nome (só o áudio; a legenda mantém a grafia). Editado pelo painel (Pronúncia) ou à mão.",
+  "nomes": [
+    {
+      "grafia": "Bianconi",
+      "fala": "Biancôni"
+    },
+    {
+      "grafia": "Boschilia",
+      "fala": "Boskília"
+    },
+    {
+      "grafia": "Calleri",
+      "fala": "Caléri"
+    },
+    {
+      "grafia": "Chrystian",
+      "fala": "Crístian"
+    },
+    {
+      "grafia": "Corinthians",
+      "fala": "Corínthians"
+    },
+    {
+      "grafia": "Crystopher",
+      "fala": "Crístofer",
+      "nota": "CRÍS-to-fer, \"o\" fechado"
+    },
+    {
+      "grafia": "Helo",
+      "fala": "Helô"
+    },
+    {
+      "grafia": "Inter",
+      "fala": "Ínter"
+    },
+    {
+      "grafia": "Joinville",
+      "fala": "Joinvíli"
+    },
+    {
+      "grafia": "Kaique",
+      "fala": "Kaíque"
+    },
+    {
+      "grafia": "Mailton",
+      "fala": "Máilton"
+    },
+    {
+      "grafia": "Monaco",
+      "fala": "Mônaco"
+    },
+    {
+      "grafia": "Negueba",
+      "fala": "Neguéba"
+    },
+    {
+      "grafia": "Paysandu",
+      "fala": "Paissandu"
+    },
+    {
+      "grafia": "Perotti",
+      "fala": "Perótti"
+    },
+    {
+      "grafia": "Premier League",
+      "fala": "Prêmier Lígue"
+    },
+    {
+      "grafia": "Sofascore",
+      "fala": "Sófaskór"
+    },
+    {
+      "grafia": "SportyNet",
+      "fala": "Spórtinet"
+    },
+    {
+      "grafia": "Standard",
+      "fala": "Stândard"
+    }
+  ]
+}

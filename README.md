@@ -148,7 +148,7 @@ A narração é a voz do canal clonada pelo **Chatterbox Multilingual** (open so
 3. em pergunta, gera 3 versões e fica a que mais sobe no fim (entonação de pergunta); se nenhuma subir, o Praat levanta o tom do final;
 4. devolve o tempo real de cada palavra (o Whisper marca), que sincroniza a legenda.
 
-Siglas (CRB → "cê érre bê"), algarismos e os nomes de `services/tts/pronuncia.py` são convertidos só no áudio; a legenda mantém a grafia real. Frases que não passaram na conferência aparecem como `⚠️ voz:` no log do preparo.
+Siglas (CRB → "cê érre bê"), algarismos e os nomes do dicionário `cerebro/pronuncia.json` são convertidos só no áudio; a legenda mantém a grafia real. O dicionário é editado no painel (página **Pronúncia**, com 🔊 para ouvir, ou **🗣 Ajustar pronúncia** no card do Aprovar, que já devolve o vídeo para a fila refazendo só as cenas com aquele nome) e o serviço de voz relê o arquivo sozinho. Frases que não passaram na conferência aparecem como `⚠️ voz:` no log do preparo.
 
 ### Gravação de referência (uma vez)
 A voz sai de uma gravação sua em `data/vozes/narrador.wav` na VPS. **Nunca coloque essa gravação no repositório** (ele é público: qualquer um clonaria a voz).

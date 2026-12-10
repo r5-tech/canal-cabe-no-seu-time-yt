@@ -208,6 +208,24 @@ export async function rejeitar(id, messageId, { via, motivo } = {}) {
   return `🔁 ${id} marcado para refazer`;
 }
 
+/**
+ * Pronúncia ajustada no painel: o short volta para a fila sem mexer na ficha. O preparo refaz só as cenas
+ * com os nomes que mudaram (o cache de cada cena leva as entradas do dicionário que ela usa) e renderiza de novo.
+ */
+export async function refazerVoz(id, { via, motivo } = {}) {
+  const e = sh.get(id);
+  if (!e || !["in_review", "rejected", "erro"].includes(e.status)) return `${id} não está em revisão (${e?.status ?? "inexistente"})`;
+  sh.atualizar(id, { status: "draft", tentativas: 0, erro: null });
+  kv.set(`resumo:${e.semana}`, "");
+  if (e.telegram_msg_id && e.status === "in_review")
+    await tg.editarLegenda(
+      e.telegram_msg_id,
+      `🗣 <b>${rotulo(e)}</b> ${esc(id)} voltou para a fila para refazer a voz${via ? ` (pelo ${via})` : ""}.${motivo ? `\n<i>${esc(motivo)}</i>` : ""}\nO vídeo novo chega aqui quando ficar pronto.`,
+    );
+  log(`[${id}] de volta para a fila: refazer a voz${motivo ? ` (${motivo})` : ""}`);
+  return `🗣 ${id} de volta para a fila: a voz é refeita e o vídeo novo volta para aprovação`;
+}
+
 /** Sobe para o YouTube os aprovados (privado + publishAt). */
 export async function publicarAprovados() {
   for (const e of sh.porStatus("approved")) {

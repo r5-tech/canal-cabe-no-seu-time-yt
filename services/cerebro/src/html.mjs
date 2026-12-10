@@ -103,6 +103,7 @@ const NAV = [
   ["/agenda", "Agenda"],
   ["/pautas", "Pautas"],
   ["/producao", "Produção"],
+  ["/pronuncia", "Pronúncia"],
   ["/views", "Views"],
   ["/telegram", "Telegram"],
 ];

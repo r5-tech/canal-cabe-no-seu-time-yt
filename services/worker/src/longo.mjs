@@ -159,6 +159,20 @@ export async function rejeitarLongo(semana, messageId, { via, motivo } = {}) {
   return `🔁 longo de ${semana} marcado para refazer`;
 }
 
+/** Pronúncia ajustada no painel: o longo volta para a fila (abertura e ranking refazem só as falas afetadas). */
+export async function refazerVozLongo(semana, { via, motivo } = {}) {
+  const e = lg.get(semana);
+  if (!e || !["in_review", "rejected", "erro"].includes(e.status)) return `longo de ${semana} não está em revisão (${e?.status ?? "inexistente"})`;
+  lg.atualizar(semana, { status: "draft", tentativas: 0, erro: null });
+  if (e.telegram_msg_id && e.status === "in_review")
+    await tg.editarMensagem(
+      e.telegram_msg_id,
+      `🗣 Vídeo longo de <b>${semana}</b> voltou para a fila para refazer a voz${via ? ` (pelo ${via})` : ""}.${motivo ? `\n<i>${esc(motivo)}</i>` : ""}`,
+    );
+  log(`[${semana}-longo] de volta para a fila: refazer a voz${motivo ? ` (${motivo})` : ""}`);
+  return `🗣 longo de ${semana} de volta para a fila: a voz é refeita e o vídeo novo volta para aprovação`;
+}
+
 /** Põe a thumb no longo já enviado; falha aqui não derruba o upload (reaplique com /thumb <semana>). */
 async function aplicarThumbLongo(semana, youtubeId) {
   try {

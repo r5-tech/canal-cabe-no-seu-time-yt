@@ -108,7 +108,7 @@ export function arquivoMidia(nome) {
 /** Serve um arquivo com suporte a Range (o <video> do navegador pede em pedaços). */
 export function servirArquivo(req, res, arq, cabecalhos = {}) {
   const tamanho = fs.statSync(arq).size;
-  const tipo = arq.endsWith(".mp4") ? "video/mp4" : "image/jpeg";
+  const tipo = arq.endsWith(".mp4") ? "video/mp4" : arq.endsWith(".wav") ? "audio/wav" : "image/jpeg";
   const base = { "content-type": tipo, "accept-ranges": "bytes", "cache-control": "private, max-age=300", ...cabecalhos };
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
   if (range && (range[1] || range[2])) {
