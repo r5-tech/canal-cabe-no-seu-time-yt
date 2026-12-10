@@ -13,6 +13,7 @@ import { lg, movidoPara, sh } from "./db.mjs";
 import { caminhoCapitulos, caminhoPrevia, caminhoPronto, caminhoThumb, caminhoVideo, caminhoVideoLongo, lerFicha } from "./etapas.mjs";
 import { aprovarLongo, rejeitarLongo } from "./longo.mjs";
 import { moverLongo, moverShort } from "./mover.mjs";
+import { acaoArtePainel, arteDoPainel, fotoDoPainel } from "./arte.mjs";
 import * as yt from "./youtube.mjs";
 
 const PORTA = Number(process.env.WORKER_PAINEL_PORTA ?? 8081);
@@ -80,7 +81,7 @@ function pendentes() {
   return { shorts, longos };
 }
 
-const RE_ID = /^\d{4}-w\d{2}-\d{2}$/;
+const RE_ID = /^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/;
 const RE_SEMANA = /^\d{4}-w\d{2}$/;
 
 async function rotear(req, res, aoAprovar) {
@@ -91,6 +92,37 @@ async function rotear(req, res, aoAprovar) {
   if (!autorizado(req)) return responder(401, { erro: "não autorizado" });
   const url = new URL(req.url, "http://worker");
   if (req.method === "GET" && url.pathname === "/pendentes") return responder(200, pendentes());
+  // arte do jogador na capa (🎨 no painel)
+  const arte = url.pathname.match(/^\/arte\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})(\/foto|\/acao)?$/);
+  if (arte) {
+    const [, id, sub] = arte;
+    if (req.method === "GET" && !sub) {
+      const a = arteDoPainel(id);
+      return a ? responder(200, a) : responder(404, { erro: "short não encontrado" });
+    }
+    if (req.method === "POST" && sub === "/foto") {
+      const partes = [];
+      let tam = 0;
+      for await (const p of req) {
+        tam += p.length;
+        if (tam > 15 * 1024 * 1024) return responder(413, { erro: "foto grande demais (máx. 15 MB)" });
+        partes.push(p);
+      }
+      const r = fotoDoPainel(id, Buffer.concat(partes));
+      return responder(r.ok ? 200 : 409, r);
+    }
+    if (req.method === "POST" && sub === "/acao") {
+      let corpo = "";
+      for await (const p of req) {
+        corpo += p;
+        if (corpo.length > 1000) return responder(413, { erro: "grande demais" });
+      }
+      const r = await acaoArtePainel(JSON.parse(corpo || "{}").acao, id);
+      log(`[painel] arte ${id}: ${r.texto}`);
+      return responder(r.ok ? 200 : 409, r);
+    }
+    return responder(404, { erro: "não encontrado" });
+  }
   if (req.method !== "POST" || !["/revisao", "/mover"].includes(url.pathname)) return responder(404, { erro: "não encontrado" });
 
   let corpo = "";

@@ -110,12 +110,17 @@ export const cenaSchema = z.discriminatedUnion("tipo", [gancho, linhaDoTempo, nu
 
 export const fichaSchema = z
   .object({
-    /** ex.: 2026-w48-07 */
-    id: z.string().regex(/^\d{4}-w\d{2}-\d{2}$/),
+    /** ex.: 2026-w48-07; short avulso: avulso-2026-12-12 */
+    id: z.string().regex(/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/),
     /** semana ISO do lançamento, ex.: 2026-w48 */
     semana: z.string().regex(/^\d{4}-w\d{2}$/),
-    /** colocação no top 10 (o #10 abre, o #1 fecha) */
-    posicao: z.number().int().min(1).max(10),
+    /**
+     * Short avulso: um jogador num dia sem short do top 10 (pauta do dia no painel). Fica em
+     * fichas/avulsos/<dia>.json, não tem posição (#N), não entra no vídeo longo nem na playlist da semana.
+     */
+    avulso: z.boolean().optional(),
+    /** colocação no top 10 (o #10 abre, o #1 fecha); 0 no short avulso */
+    posicao: z.number().int().min(0).max(10).default(0),
     /** título da série da semana, ex.: "Barganhas de fim de contrato" */
     tema: z.string().max(40),
     /**
@@ -149,11 +154,20 @@ export const fichaSchema = z
     arte: z.string().optional(),
   })
   .superRefine((f, ctx) => {
-    if (!f.id.startsWith(f.semana)) ctx.addIssue({ code: "custom", message: "id precisa começar pela semana" });
+    if (f.avulso) {
+      if (!f.publicarEm) ctx.addIssue({ code: "custom", message: "short avulso precisa de publicarEm (o dia)" });
+      else if (f.id !== `avulso-${f.publicarEm}`) ctx.addIssue({ code: "custom", message: `id do avulso precisa ser avulso-${f.publicarEm}` });
+    } else {
+      if (!f.id.startsWith(f.semana)) ctx.addIssue({ code: "custom", message: "id precisa começar pela semana" });
+      if (f.posicao < 1) ctx.addIssue({ code: "custom", message: "falta a posição no top 10 (1 a 10)" });
+    }
     if (f.cenas[0].tipo !== "gancho") ctx.addIssue({ code: "custom", message: "a primeira cena precisa ser o gancho" });
     if (f.cenas.at(-1)!.tipo !== "veredito") ctx.addIssue({ code: "custom", message: "a última cena precisa ser o veredito" });
     if (!f.cenas.some((c) => c.tipo === "pontoFraco")) ctx.addIssue({ code: "custom", message: "falta a cena de ponto fraco" });
-  });
+  })
+  // avulso: posição sempre 0. O Remotion mistura as props padrão da composição (uma ficha de exemplo, com
+  // posição) nas da ficha, então a posição que vier junto é ignorada aqui; o validador cobra o campo ausente.
+  .transform((f) => (f.avulso ? { ...f, posicao: 0 } : f));
 
 export type Ficha = z.infer<typeof fichaSchema>;
 export type Cena = z.infer<typeof cenaSchema>;

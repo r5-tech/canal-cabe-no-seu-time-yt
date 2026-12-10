@@ -76,7 +76,9 @@ th{color:var(--sec);font-weight:500;border-top:0}td.n,th.n{text-align:right;font
 .evl{display:flex;align-items:center;gap:2px}.evl .ev{flex:1;min-width:0}
 .mv{margin-top:3px;padding:2px 4px;border-radius:6px;text-decoration:none;color:var(--sec);font-size:11px}.mv:hover{color:var(--menta);background:#222a26}
 .mover-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mover-form label{display:flex;gap:6px;align-items:center}
-.dias-livres li form{margin-left:auto}.dias-livres .ocup{color:var(--sec)}
+.dias-livres li form{margin-left:auto}
+.arte-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.arte-grade img{width:100%;border-radius:10px;border:1px solid var(--linha);display:block}
+.mais{display:block;margin-top:4px;padding:2px 5px;border:1px dashed var(--linha);border-radius:6px;color:var(--sec);text-decoration:none;font-size:11px}.mais:hover{color:var(--menta);border-color:var(--menta)}.dias-livres .ocup{color:var(--sec)}
 .so-celular{display:none}
 @media (max-width:720px){.cal-grade{display:none}.so-celular{display:block}}
 .cena{border-left:3px solid var(--linha);padding:6px 10px;margin:8px 0}.cena .tipo{font-size:12px;color:var(--menta);text-transform:uppercase;letter-spacing:.06em}
@@ -112,11 +114,12 @@ function contador() {
   return n ? ` <span class="conta-badge">${n}</span>` : "";
 }
 
-const cabeca = (titulo) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+const cabeca = (titulo, recarregar) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">${recarregar ? `<meta http-equiv="refresh" content="${Number(recarregar)}">` : ""}
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e1210"><meta name="robots" content="noindex,nofollow">
 <title>${esc(titulo)} · Cabe No Seu Time</title><style>${CSS}</style></head>`;
 
-export const pagina = (titulo, corpo, ativo = "/") => `${cabeca(titulo)}
+/** `recarregar`: segundos para a página se recarregar sozinha (sem script; usado enquanto a arte é gerada). */
+export const pagina = (titulo, corpo, ativo = "/", { recarregar } = {}) => `${cabeca(titulo, recarregar)}
 <body class="app"><header><div class="in"><div class="marca">CABE NO SEU TIME<small>painel do canal</small></div>
 <nav>${NAV.map(([h, t]) => `<a href="${h}"${h === ativo ? ' class="on"' : ""}>${t}${h === "/aprovar" ? contador() : ""}</a>`).join("")}</nav>
 <div class="conta"><form method="post" action="/sair"><button class="sec" style="width:100%">Sair</button></form></div></div></header>
@@ -215,6 +218,14 @@ export function paginaPautas(agenda, historico, flash) {
     ${formSugerir(livres)}
     <h2>Próximas semanas</h2>
     ${agenda.semanas.map((s) => cardSemana(s, agenda.fila)).join("")}
+    <h2>Pautas do dia (shorts avulsos)</h2>
+    ${(agenda.avulsos ?? []).length
+      ? (agenda.avulsos ?? [])
+          .map((a) => `<div class="card"><div class="topo"><span><b>${formatarDia(a.dia)}</b> · ${esc(a.pauta.titulo)}</span><span class="badge b-${a.pauta.status}">${ROTULO_STATUS[a.pauta.status]}</span></div>
+          <p class="desc">${a.fichaNoRepositorio ? `ficha em <code>${esc(a.arquivo)}</code>` : "esperando a rodada do cérebro"} · <a href="/pauta/${a.pauta.id}">editar</a></p></div>`)
+          .join("")
+      : `<p class="vazio">Nenhuma. Nos dias sem short, a agenda mostra "+ pauta do dia".</p>`}
+    <form class="card mover-form" method="get" action="/pauta-do-dia"><span>Pauta para um dia:</span><input type="date" name="dia" required><button class="sec">Propor</button></form>
     <h2>Fila de sugestões (${agenda.fila.length})</h2>
     ${agenda.fila.length ? agenda.fila.map((f) => cardFila(f, livres)).join("") : `<p class="vazio">Fila vazia. Sugira pelo formulário ou pelo Telegram: /pauta sua ideia</p>`}
     <h2>Histórico</h2>${hist}`,
@@ -225,14 +236,15 @@ export function paginaPautas(agenda, historico, flash) {
 export function paginaEditar(p, flash) {
   return pagina(
     `Pauta #${p.id}`,
-    `<h1>Pauta #${p.id}</h1><p class="sub"><a href="/pautas">← pautas</a> · ${ROTULO_STATUS[p.status]}${p.semana ? ` · <a href="/semana/${p.semana}">${p.semana}</a>` : ""}</p>
+    `<h1>Pauta #${p.id}</h1><p class="sub"><a href="/pautas">← pautas</a> · ${ROTULO_STATUS[p.status]}${p.semana ? ` · <a href="/semana/${p.semana}">${p.semana}</a>` : ""}${p.dia ? ` · pauta do dia ${formatarDia(p.dia)} (short avulso)` : ""}</p>
     ${avisos(flash)}
     <form class="card" method="post" action="/pautas/${p.id}/editar">
       <label for="titulo">Pauta</label><input type="text" id="titulo" name="titulo" required maxlength="120" value="${esc(p.titulo)}">
       <label for="tema">Tema</label><select id="tema" name="tema">${opcoesTema(p.tema)}</select>
       <label for="descricao">Detalhes para o cérebro</label><textarea id="descricao" name="descricao" maxlength="1000">${esc(p.descricao)}</textarea>
       <div class="acoes"><button>Salvar</button></div>
-    </form>`,
+    </form>
+    ${p.dia && p.status === "agendada" ? `<form method="post" action="/pautas/${p.id}/descartar"><button class="perigo">Descartar a pauta do dia</button></form>` : ""}`,
     "/pautas",
   );
 }

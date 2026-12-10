@@ -1,12 +1,62 @@
 // Valida as fichas de uma semana contra o schema do vídeo, antes do commit.
 // Uso: node tools/validar-fichas.mjs fichas/2026-w49
+//      node tools/validar-fichas.mjs fichas/avulsos/2026-12-12.json   (short avulso; ou a pasta fichas/avulsos)
 // (precisa de `npm install` em packages/video, de onde vem o zod)
 import fs from "node:fs";
 import path from "node:path";
 import { CORES_SERIE, corDaSemana, fichaSchema } from "../packages/video/src/schema.ts";
 
 const dir = process.argv[2];
-if (!dir) throw new Error("uso: node tools/validar-fichas.mjs fichas/2026-w49");
+if (!dir) throw new Error("uso: node tools/validar-fichas.mjs fichas/2026-w49 (ou fichas/avulsos/2026-12-12.json)");
+
+/** Semana ISO ("2026-w50") de uma data YYYY-MM-DD. */
+function semanaIso(ymd) {
+  const t = new Date(`${ymd}T12:00:00Z`);
+  const dia = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - dia);
+  const ano = t.getUTCFullYear();
+  const sem = Math.ceil(((t - Date.UTC(ano, 0, 1)) / 86_400_000 + 1) / 7);
+  return `${ano}-w${String(sem).padStart(2, "0")}`;
+}
+
+// short avulso: um arquivo por dia em fichas/avulsos/, validado sozinho (sem contagem, sem série)
+if (dir.endsWith(".json") || path.basename(path.resolve(dir)) === "avulsos") {
+  const lista = dir.endsWith(".json") ? [dir] : fs.readdirSync(dir).filter((n) => n.endsWith(".json")).sort().map((n) => path.join(dir, n));
+  let ruins = 0;
+  for (const arq of lista) {
+    const nome = path.basename(arq);
+    const problemas = [];
+    let json;
+    try {
+      json = JSON.parse(fs.readFileSync(arq, "utf8"));
+    } catch (e) {
+      console.log(`✗ ${nome}: JSON inválido (${e.message})`);
+      ruins++;
+      continue;
+    }
+    const r = fichaSchema.safeParse(json);
+    if (!r.success) {
+      ruins++;
+      console.log(`✗ ${nome}`);
+      for (const i of r.error.issues) console.log(`   ${i.path.join(".") || "(raiz)"}: ${i.message}`);
+      continue;
+    }
+    const f = r.data;
+    if (!f.avulso) problemas.push('falta "avulso": true (fichas do top 10 ficam na pasta da semana)');
+    if ("posicao" in json) problemas.push("short avulso não tem posição (tire o campo posicao)");
+    if (f.publicarEm && nome !== `${f.publicarEm}.json`) problemas.push(`nome do arquivo deveria ser ${f.publicarEm}.json`);
+    if (f.publicarEm && f.semana !== semanaIso(f.publicarEm)) problemas.push(`semana deveria ser ${semanaIso(f.publicarEm)} (a do dia ${f.publicarEm})`);
+    const palavras = f.cenas.reduce((a, c) => a + c.narracao.split(/\s+/).length, 0);
+    if (palavras < 140 || palavras > 150) problemas.push(`narração com ${palavras} palavras; use de 140 a 150 para o short ficar entre 60 e 65 s`);
+    if (!f.cor) problemas.push(`falta a cor ("cor": um de ${CORES_SERIE.join(", ")})`);
+    if (problemas.length) {
+      ruins++;
+      console.log(`✗ ${nome}\n   ${problemas.join("\n   ")}`);
+    } else console.log(`✓ ${nome}  avulso ${f.jogador.nome} · ${f.publicarEm} · ${palavras} palavras`);
+  }
+  console.log(ruins ? `\n${ruins} problema(s)` : `\nok: ${lista.length} avulso(s) válido(s)`);
+  process.exit(ruins ? 1 : 0);
+}
 
 const arquivos = fs.readdirSync(dir).filter((n) => n.endsWith(".json")).sort();
 const semana = path.basename(path.resolve(dir));

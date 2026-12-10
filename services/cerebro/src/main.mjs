@@ -6,12 +6,13 @@ import * as auth from "./auth.mjs";
 import { importarProgramacaoInicial, pautas } from "./db.mjs";
 import { ficha } from "./fichas.mjs";
 import { esc, paginaEditar, paginaEntrar, paginaPautas } from "./html.mjs";
-import { paginaAgenda, paginaAprovar, paginaMover, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
+import { paginaAgenda, paginaAprovar, paginaArte, paginaMover, paginaPautaDia, paginaFicha, paginaHoje, paginaProducao, paginaSemana, paginaTelegram, paginaViews } from "./paginas.mjs";
 import { num, situacao, talvezResumoDiario, textoResumo } from "./resumo.mjs";
 import * as tg from "./telegram.mjs";
 import { urlPainel, verificarTunel } from "./tunel.mjs";
 import { lerWorker } from "./worker.mjs";
 import { coletarStats, resumoViews } from "./youtube.mjs";
+import { acaoArte, arquivoPreviaArte, enviarFotoArte, estadoArte } from "./revisao.mjs";
 import { arquivoMidia, historicoRevisoes, mover, pendentes, revisar, servirArquivo, ultimasRevisoes } from "./revisao.mjs";
 import { eventosEntre } from "./calendario.mjs";
 import { dataLocal, somarDias } from "./semanas.mjs";
@@ -119,7 +120,43 @@ const aplicar = (fn) => {
   return r;
 };
 
-const RE_MOVER = /^\/mover\/(\d{4}-w\d{2}-(?:\d{2}|longo))$/;
+const RE_ID_SHORT = "(\\d{4}-w\\d{2}-\\d{2}|avulso-\\d{4}-\\d{2}-\\d{2})";
+const RE_ARTE = new RegExp(`^/arte/${RE_ID_SHORT}$`);
+const RE_ARTE_FOTO = new RegExp(`^/arte/${RE_ID_SHORT}/foto$`);
+const RE_ARTE_ACAO = new RegExp(`^/arte/${RE_ID_SHORT}/acao$`);
+
+/** A foto de um formulário multipart/form-data (campo "foto"), sem dependências. */
+async function lerFoto(req, max = 15 * 1024 * 1024) {
+  const m = /boundary=(?:"([^"]+)"|([^;\s]+))/i.exec(req.headers["content-type"] ?? "");
+  if (!m) throw new Error("envio inválido (o formulário precisa ser multipart)");
+  const fronteira = Buffer.from(`--${m[1] ?? m[2]}`);
+  const partes = [];
+  let tam = 0;
+  for await (const p of req) {
+    tam += p.length;
+    if (tam > max + 64 * 1024) throw new Error("foto grande demais (máx. 15 MB)");
+    partes.push(p);
+  }
+  const corpo = Buffer.concat(partes);
+  for (let i = corpo.indexOf(fronteira); i !== -1; ) {
+    const ini = i + fronteira.length;
+    const prox = corpo.indexOf(fronteira, ini);
+    if (prox === -1) break;
+    const parte = corpo.subarray(ini, prox);
+    const sep = parte.indexOf("\r\n\r\n");
+    if (sep !== -1 && /name="foto"/.test(parte.subarray(0, sep).toString("utf8"))) return parte.subarray(sep + 4, parte.length - 2); // tira o \r\n antes da fronteira
+    i = prox;
+  }
+  throw new Error("nenhuma foto no envio");
+}
+
+/** Versão (mtime) da capa em data/out, para a página de arte não mostrar a capa antiga do cache. */
+const versaoCapa = (id) => {
+  const arq = arquivoMidia(`${id}.thumb.jpg`);
+  return arq ? Math.round(fs.statSync(arq).mtimeMs) : null;
+};
+
+const RE_MOVER = /^\/mover\/(\d{4}-w\d{2}-(?:\d{2}|longo)|avulso-\d{4}-\d{2}-\d{2})$/;
 
 /** Evento atual do alvo e os próximos 28 dias com o que tem em cada um (para a página de mover). */
 function dadosMover(alvo) {
@@ -176,6 +213,10 @@ async function rotear(req, res) {
     const html = (h) => enviar(res, 200, "text/html", h);
     if (url.pathname === "/") return html(paginaHoje(situacao(), montarAgenda(), flash));
     if (url.pathname === "/agenda") return html(paginaAgenda(url.searchParams.get("mes"), flash));
+    if (url.pathname === "/pauta-do-dia") {
+      const dia = url.searchParams.get("dia");
+      return html(paginaPautaDia(dia, /^\d{4}-\d{2}-\d{2}$/.test(dia ?? "") ? pautas.doDia(dia) : null, flash));
+    }
     if ((rota = m(RE_MOVER))) return html(paginaMover(rota[1], ...dadosMover(rota[1]), flash));
     if (url.pathname === "/pautas") return html(paginaPautas({ ...montarAgenda(), atualizadoEm: ultimaExportacao() }, pautas.historico(), flash));
     if (url.pathname === "/producao") return html(paginaProducao(lerWorker(), pautas));
@@ -186,9 +227,15 @@ async function rotear(req, res) {
       if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
       return servirArquivo(req, res, arq, SEGURANCA);
     }
+    if ((rota = m(RE_ARTE))) return html(paginaArte(rota[1], await estadoArte(rota[1]), versaoCapa(rota[1]), flash));
+    if ((rota = m(/^\/arte-previa\/([\w-]+)\.jpg$/))) {
+      const arq = arquivoPreviaArte(rota[1]);
+      if (!arq) return enviar(res, 404, "text/plain", "não encontrado");
+      return servirArquivo(req, res, arq, SEGURANCA);
+    }
     if (url.pathname === "/telegram") return html(paginaTelegram(flash, auth.sessoesAtivas()));
     if ((rota = m(/^\/semana\/(\d{4}-w\d{2})$/))) return html(paginaSemana(rota[1], lerWorker(), pautas.daSemana(rota[1]), statsPorRef()));
-    if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2})(\.json)?$/))) {
+    if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})(\.json)?$/))) {
       const f = ficha(rota[1]);
       if (!f) return voltar(res, "/producao", { erro: "ficha não encontrada" });
       if (rota[2]) return enviar(res, 200, "application/json", fs.readFileSync(f.arquivo, "utf8"));
@@ -207,7 +254,29 @@ async function rotear(req, res) {
   if (req.method === "GET" && url.pathname === "/api/painel") return json(res, 200, { url: urlPainel() || null });
 
   if (req.method !== "POST") return enviar(res, 404, "text/plain", "não encontrado");
+  // a foto da arte chega em multipart (binário): lida antes do corpo de formulário comum
+  if ((rota = m(RE_ARTE_FOTO))) {
+    const id = rota[1];
+    try {
+      const foto = await lerFoto(req);
+      if (!foto.length) throw new Error("escolha uma foto");
+      const r = await enviarFotoArte(id, foto);
+      return voltar(res, `/arte/${id}`, r.ok ? { msg: r.texto } : { erro: r.texto });
+    } catch (e) {
+      return voltar(res, `/arte/${id}`, { erro: e.message });
+    }
+  }
   const dados = await corpo(req);
+  if ((rota = m(RE_ARTE_ACAO))) {
+    const id = rota[1];
+    if (!["usar", "outra", "sem", "tirar"].includes(dados.acao)) return voltar(res, `/arte/${id}`, { erro: "ação inválida" });
+    try {
+      const r = await acaoArte(id, dados.acao);
+      return voltar(res, `/arte/${id}`, r.ok ? { msg: r.texto } : { erro: r.texto });
+    } catch (e) {
+      return voltar(res, `/arte/${id}`, { erro: e.message });
+    }
+  }
 
   // API usada pelo worker (/pauta no Telegram)
   if (url.pathname === "/api/pautas") {
@@ -248,6 +317,29 @@ async function rotear(req, res) {
   if (url.pathname === "/telegram/resumo") {
     const r = await tg.enviar(textoResumo());
     return voltar(res, "/telegram", r ? { msg: "Resumo enviado no Telegram" } : { erro: "não consegui enviar (veja os logs do cérebro)" });
+  }
+
+  if (url.pathname === "/pautas/dia") {
+    const dia = String(dados.dia ?? "");
+    try {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || dia <= dataLocal()) throw new Error("escolha um dia a partir de amanhã");
+      const ocupada = pautas.doDia(dia);
+      if (ocupada) throw new Error(`o dia já tem a pauta #${ocupada.id}: ${ocupada.titulo}`);
+      const p = aplicar(() => {
+        const nova = pautas.sugerir({ ...dados, origem: "front" });
+        try {
+          pautas.paraDia(nova.id, dia);
+        } catch (e) {
+          pautas.descartar(nova.id); // não deixa a sugestão solta na fila
+          throw e;
+        }
+        return nova;
+      });
+      tg.enviar(`🧠 Pauta do dia ${esc(dia.split("-").reverse().join("/"))} (short avulso) pelo painel:\n<b>${esc(p.titulo)}</b>\nO cérebro gera a ficha na rodada semanal.\n${tg.linkPainel(`/pauta/${p.id}`)}`);
+      return voltar(res, `/agenda?mes=${dia.slice(0, 7)}`, { msg: `Pauta #${p.id} agendada para o dia ${dia.split("-").reverse().join("/")} (short avulso)` });
+    } catch (e) {
+      return voltar(res, `/pauta-do-dia?dia=${encodeURIComponent(dia)}`, { erro: e.message });
+    }
   }
 
   try {

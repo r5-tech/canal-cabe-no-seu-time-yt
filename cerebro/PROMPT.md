@@ -59,17 +59,25 @@ Use `fichas/exemplo/2026-w48-01.json` (Rômulo) como modelo de tom e de estrutur
 
 As mesmas dez fichas viram o **vídeo longo** da sexta (compilado horizontal, sem pesquisa extra). Na abertura dele, o `numero` e o `rotulo` do gancho do #10 ao #2 passam em flashes sem o nome do jogador, então o gancho precisa se sustentar sozinho; e o ranking final mostra o `preco` do veredito ao lado de cada nome.
 
+## 4b. Shorts avulsos (pauta do dia)
+Depois do top 10, olhe a lista `avulsos` do `cerebro/agenda.json`. Cada item é uma pauta que o Erick marcou para um **dia sem short** do top 10. Para cada um com `fichaNoRepositorio: false`, faça **uma** ficha no `arquivo` indicado (`fichas/avulsos/<dia>.json`). Se o arquivo já existir, não sobrescreva.
+
+- Mesmas regras de pesquisa, fontes, narração (140 a 150 palavras), cenas e veredito do top 10. Siga o `titulo` e a `descricao` da pauta; se ela não disser o nome, escolha um jogador que caiba nela e não tenha aparecido nas últimas 8 semanas.
+- Diferenças: `"avulso": true`, `id` = `avulso-<dia>` (ex.: `avulso-2026-12-12`), `publicarEm` = `<dia>`, `semana` = a semana ISO do dia (o `semana` do item), **sem** o campo `posicao`. O `tema` (até 40 caracteres) aparece na etiqueta do vídeo e na capa no lugar do "TOP 10 · #N"; use algo curto que diga o recorte (ex.: "Garimpo da Série D"). A `cor` é livre (de preferência diferente da série da semana do dia).
+- O avulso não entra no vídeo longo nem na playlist da semana, e o fim do vídeo chama para o comentário ("cabe ou não cabe?").
+- Se o dia estiver perto demais (menos de 2 dias a partir de agora), faça mesmo assim e avise no resumo final que pode não dar tempo de aprovar.
+
 ## 5. Validar, commitar e avisar
 ```bash
 cd packages/video && npm install && cd ../..
 node tools/validar-fichas.mjs fichas/<semana>
 ```
-Corrija até sair `semana <semana> ok: 10 fichas válidas`. Depois:
+Corrija até sair `semana <semana> ok: 10 fichas válidas`. Avulsos: `node tools/validar-fichas.mjs fichas/avulsos/<dia>.json` até sair `ok`. Depois:
 ```bash
-git add fichas/<semana>
-git commit -m "semana <semana>: top 10 <tema>"
+git add fichas/<semana> fichas/avulsos
+git commit -m "semana <semana>: top 10 <tema>"   # com avulsos: "... + avulso <dia>"
 git push origin main
 ```
 Não edite `cerebro/agenda.json`: quem escreve nele é a VPS (o status da pauta vira "em produção" sozinho quando as fichas da semana chegam).
 
-Termine com um resumo curto para o Erick: o tema (e o id da pauta, se veio do cérebro) e por que agora, a lista do #10 ao #1 (nome, clube, uma linha de tese) e qualquer número que ficou de fora por falta de fonte.
+Termine com um resumo curto para o Erick: o tema (e o id da pauta, se veio do cérebro) e por que agora, a lista do #10 ao #1 (nome, clube, uma linha de tese), os avulsos feitos (dia, nome, tese) e qualquer número que ficou de fora por falta de fonte.

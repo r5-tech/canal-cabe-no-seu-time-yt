@@ -148,7 +148,7 @@ const Jogador: React.FC<{ ficha: Ficha; estilo?: EstiloJogador; px: number; larg
       {arte ? (
         <Img src={staticFile(arte)} style={{ width: largArte, display: "block" }} />
       ) : estilo === "silhueta" ? (
-        <Silhueta w={BUSTO[0].length * px} P={P} numero={`${ficha.posicao}`} />
+        <Silhueta w={BUSTO[0].length * px} P={P} numero={ficha.avulso ? "?" : `${ficha.posicao}`} />
       ) : estilo === "mascote" ? (
         <Mascote w={BUSTO[0].length * px} P={P} />
       ) : (
@@ -195,7 +195,7 @@ const textos = (ficha: Ficha) => {
   return {
     prenome,
     sobrenome,
-    grande: ficha.capa?.grande ?? gancho?.numero ?? `#${ficha.posicao}`,
+    grande: ficha.capa?.grande ?? gancho?.numero ?? (ficha.avulso ? "?" : `#${ficha.posicao}`),
     linha: ficha.capa?.linha ?? gancho?.rotulo ?? "",
     tema,
     info: [ficha.jogador.posicao, ficha.jogador.clube, ficha.jogador.idade ? `${ficha.jogador.idade} anos` : null].filter(Boolean).join(" · ").toUpperCase(),
@@ -230,9 +230,11 @@ const HeroShort: React.FC<{ ficha: Ficha; estilo?: EstiloJogador }> = ({ ficha, 
 
       <div style={{ position: "absolute", left: 60, top: 240, width: 760 }}>
         <div style={{ display: "flex", gap: 18, alignItems: "center" }}>
-          <Etiqueta tamanho={44} cheia>
-            TOP 10 · #{ficha.posicao}
-          </Etiqueta>
+          {ficha.avulso ? null : (
+            <Etiqueta tamanho={44} cheia>
+              TOP 10 · #{ficha.posicao}
+            </Etiqueta>
+          )}
           <Etiqueta tamanho={36} cor={P.branco}>
             {t.tema}
           </Etiqueta>
@@ -314,7 +316,7 @@ const HeroLargo: React.FC<{ ficha: Ficha; estilo?: EstiloJogador }> = ({ ficha, 
       </svg>
       <div style={{ position: "absolute", left: 56, top: 70, width: 640 }}>
         <Etiqueta tamanho={28} cheia>
-          TOP 10 · #{ficha.posicao} · {t.tema}
+          {ficha.avulso ? t.tema : `TOP 10 · #${ficha.posicao} · ${t.tema}`}
         </Etiqueta>
         {t.prenome ? (
           <div style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 62, lineHeight: 1, color: P.branco, marginTop: 26, textShadow: sombraTexto }}>{t.prenome}</div>

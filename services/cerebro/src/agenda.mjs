@@ -3,12 +3,27 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { config, log } from "./config.mjs";
 import { pautas } from "./db.mjs";
-import { TEMAS, proximasSemanas, temaDaRotacao } from "./semanas.mjs";
+import { caminhoAvulso } from "./fichas.mjs";
+import { TEMAS, dataLocal, proximasSemanas, semanaDe, temaDaRotacao } from "./semanas.mjs";
 
 const temFichas = (semana) => {
   const dir = path.join(config.fichasDir, semana);
   return fs.existsSync(dir) && fs.readdirSync(dir).some((n) => n.endsWith(".json"));
 };
+
+/** O short avulso do dia já saiu? (banco do worker, só leitura) */
+function avulsoPublicado(dia) {
+  if (!fs.existsSync(config.workerDbPath)) return false;
+  let wdb;
+  try {
+    wdb = new DatabaseSync(config.workerDbPath, { readOnly: true });
+    return wdb.prepare("SELECT status FROM shorts WHERE id = ?").get(`avulso-${dia}`)?.status === "published";
+  } catch {
+    return false;
+  } finally {
+    wdb?.close();
+  }
+}
 
 /** Status dos shorts da semana no banco do worker (só leitura). */
 function semanaPublicada(semana) {
@@ -31,6 +46,17 @@ function semanaPublicada(semana) {
 /** Avança o status das pautas pelo que já aconteceu no repositório e no worker. */
 export function sincronizarStatus() {
   for (const p of pautas.porStatus("agendada", "em_producao")) {
+    if (p.dia) {
+      if (avulsoPublicado(p.dia)) {
+        pautas.atualizar(p.id, { status: "publicada" });
+        log(`pauta #${p.id} publicada (avulso de ${p.dia})`);
+      } else if (p.status === "agendada" && fs.existsSync(caminhoAvulso(p.dia))) {
+        pautas.atualizar(p.id, { status: "em_producao" });
+        log(`pauta #${p.id} em produção: ficha avulsa de ${p.dia} no repositório`);
+      }
+      continue;
+    }
+    if (!p.semana) continue;
     if (semanaPublicada(p.semana)) {
       pautas.atualizar(p.id, { status: "publicada" });
       log(`pauta #${p.id} publicada (${p.semana})`);
@@ -68,12 +94,26 @@ export function montarAgenda(agora = new Date()) {
     };
   });
   const fila = pautas.porStatus("sugerida").map((p) => ({ ...resumo(p), criadaEm: p.criado_em }));
+  // pautas do dia (shorts avulsos) de hoje em diante que ainda não saíram
+  const hoje = dataLocal(agora);
+  const avulsos = pautas
+    .comDia()
+    .filter((p) => p.dia >= hoje && p.status !== "publicada")
+    .map((p) => ({
+      dia: p.dia,
+      semana: semanaDe(p.dia),
+      arquivo: `fichas/avulsos/${p.dia}.json`,
+      fichaNoRepositorio: fs.existsSync(caminhoAvulso(p.dia)),
+      pauta: resumo(p),
+    }));
   return {
     comoUsar:
       "Gerado pelo cérebro na VPS. Para a semana que você vai produzir: se 'pauta' existir, ela é o tema da semana. " +
-      "Se for null, escolha pelo momento, priorizando a 'fila' (sugestões do Erick) e o 'temaDaRotacao'.",
+      "Se for null, escolha pelo momento, priorizando a 'fila' (sugestões do Erick) e o 'temaDaRotacao'. " +
+      "'avulsos': shorts de um dia só (pauta do dia); faça a ficha de cada um sem 'fichaNoRepositorio' no 'arquivo' indicado.",
     semanas,
     fila,
+    avulsos,
   };
 }
 

@@ -34,7 +34,8 @@ const Cabecalho: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
         </svg>
         <Nome tamanho={56} />
         <div style={{ flex: 1 }} />
-        <Etiqueta tamanho={34}>TOP 10 · #{ficha.posicao}</Etiqueta>
+        {/* o tema já aparece embaixo do nome: no avulso, a etiqueta fica curta para o nome caber numa linha */}
+        <Etiqueta tamanho={34}>{ficha.avulso ? "EXTRA" : `TOP 10 · #${ficha.posicao}`}</Etiqueta>
       </div>
       <div
         style={{
@@ -126,9 +127,31 @@ const CenaView: React.FC<{ cena: Cena; duracao: number; ficha: Ficha }> = ({ cen
   </AbsoluteFill>
 );
 
+/** Cartela final do short avulso: sem contagem, chama para o comentário. */
+const FinalAvulso: React.FC = () => {
+  const COR = usePaleta();
+  return (
+  <>
+    <Linha y={520} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 200, color: COR.acento }}>
+      <Entra>?</Entra>
+    </Linha>
+    <Linha y={800} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 90, color: COR.branco }}>
+      <Entra atraso={5}>CABE OU NÃO CABE?</Entra>
+    </Linha>
+    <Linha y={920} style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 52, color: COR.cinza }}>
+      <Entra atraso={10}>Comenta aí</Entra>
+    </Linha>
+    <Linha y={1060} style={{ fontFamily: TEXTO, fontWeight: 700, fontSize: 46, color: COR.acento }}>
+      <Entra atraso={16}>Segue o canal · toda segunda tem top 10</Entra>
+    </Linha>
+  </>
+  );
+};
+
 /** Cartela final: chama para a playlist da semana. */
 const Final: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
   const COR = usePaleta();
+  if (ficha.avulso) return <FinalAvulso />;
   return (
   <>
     <Linha y={520} style={{ fontFamily: TITULO, fontWeight: 800, fontSize: 200, color: COR.acento }}>

@@ -1,9 +1,9 @@
 import { diaPrevistoDoShort, eventosEntre, horaLocal } from "./calendario.mjs";
 import { config } from "./config.mjs";
-import { META_PALAVRAS, fichasDaSemana, semanasComFichas } from "./fichas.mjs";
+import { META_PALAVRAS, fichasAvulsas, fichasDaSemana, rotuloFicha, semanasComFichas } from "./fichas.mjs";
 import { avisos, esc, formSugerir, pagina, ROTULO_STATUS } from "./html.mjs";
 import { num } from "./resumo.mjs";
-import { TEMAS, dataLocal, formatarDia, segundaDaSemana, somarDias } from "./semanas.mjs";
+import { TEMAS, dataLocal, formatarDia, segundaDaSemana, semanaDe, somarDias } from "./semanas.mjs";
 import { telegramConfigurado } from "./telegram.mjs";
 import { urlPainel } from "./tunel.mjs";
 import { ESTADO_SHORT } from "./worker.mjs";
@@ -15,7 +15,7 @@ const quando = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { timeZone:
 const badge = (grupo, rotulo) => `<span class="badge b-${grupo}">${esc(rotulo)}</span>`;
 
 function linhaEvento(e) {
-  const icone = { short: "📱", longo: "🎞", pauta: "🧠", livre: "·" }[e.tipo];
+  const icone = { short: "📱", longo: "🎞", pauta: "🧠", pautaDia: "🧠", livre: "·" }[e.tipo];
   return `<li><span class="hora">${e.hora ?? ""}</span><span>${icone} <a href="${e.link}">${esc(e.titulo)}</a>
     ${e.sub ? `<span class="data"> · ${esc(e.sub)}</span>` : ""}</span>
     ${badge(e.grupo, e.previsto ? `${e.rotulo} · previsto` : e.rotulo)}
@@ -79,21 +79,28 @@ export function paginaAgenda(mesParam, flash) {
   const mesAnt = new Date(Date.UTC(ano, mes - 2, 1)).toISOString().slice(0, 7);
   const mesProx = new Date(Date.UTC(ano, mes, 1)).toISOString().slice(0, 7);
 
+  // dia sem short numa semana que já tem fichas (ou que já passou da rodada do cérebro): cabe uma pauta do dia
+  const comFichas = new Set(semanasComFichas());
+  const livreParaPauta = (d) =>
+    d > hoje && comFichas.has(semanaDe(d)) && !(eventos[d] ?? []).some((e) => e.tipo === "short" || e.tipo === "pautaDia");
+  const maisPauta = (d) => `<a class="mais" href="/pauta-do-dia?dia=${d}" title="propor uma pauta para um short avulso neste dia">+ pauta do dia</a>`;
   const celulas = [];
   for (let d = inicio; d <= fim; d = somarDias(d, 1)) {
     const evs = eventos[d] ?? [];
     const cls = ["dia", d.slice(0, 7) !== primeiro.slice(0, 7) ? "fora" : "", d === hoje ? "hoje" : ""].join(" ");
     celulas.push(`<div class="${cls}"><div class="num">${Number(d.slice(8))}</div>${evs
       .map((e) => {
-        const ev = `<a class="ev g-${e.grupo}${e.previsto ? " previsto" : ""}" href="${e.link}" title="${esc(`${e.hora ?? ""} ${e.titulo} · ${e.sub} · ${e.rotulo}${e.previsto ? " (previsto)" : ""}${e.movido ? " · movido à mão" : ""}`)}">${e.tipo === "longo" ? "🎞 " : e.tipo === "pauta" ? "🧠 " : ""}${esc(e.titulo)}</a>`;
+        const ev = `<a class="ev g-${e.grupo}${e.previsto ? " previsto" : ""}" href="${e.link}" title="${esc(`${e.hora ?? ""} ${e.titulo} · ${e.sub} · ${e.rotulo}${e.previsto ? " (previsto)" : ""}${e.movido ? " · movido à mão" : ""}`)}">${e.tipo === "longo" ? "🎞 " : e.tipo === "pauta" || e.tipo === "pautaDia" ? "🧠 " : ""}${esc(e.titulo)}</a>`;
         return e.alvo ? `<div class="evl">${ev}<a class="mv" href="/mover/${esc(e.alvo)}" title="mover para outro dia">📆</a></div>` : ev;
       })
-      .join("")}</div>`);
+      .join("")}${livreParaPauta(d) ? maisPauta(d) : ""}</div>`);
   }
-  const lista = Object.keys(eventos)
+  const diasLista = new Set(Object.keys(eventos));
+  for (let d = primeiro; d <= ultimo; d = somarDias(d, 1)) if (livreParaPauta(d)) diasLista.add(d);
+  const lista = [...diasLista]
     .filter((d) => d.slice(0, 7) === primeiro.slice(0, 7))
     .sort()
-    .map((d) => `<div class="card"><b>${NOME_DIA(d)} ${formatarDia(d)}</b>${d === hoje ? ' <span class="badge b-pauta">hoje</span>' : ""}<ul class="lista">${eventos[d].map(linhaEvento).join("")}</ul></div>`)
+    .map((d) => `<div class="card"><b>${NOME_DIA(d)} ${formatarDia(d)}</b>${d === hoje ? ' <span class="badge b-pauta">hoje</span>' : ""}<ul class="lista">${(eventos[d] ?? []).map(linhaEvento).join("")}</ul>${livreParaPauta(d) ? maisPauta(d) : ""}</div>`)
     .join("");
   const legenda = [["revisao", "esperando você"], ["ok", "aprovado/agendado"], ["pub", "publicado"], ["erro", "erro"], ["pauta", "pauta sem fichas"], ["fila", "em produção"]]
     .map(([g, t]) => badge(g, t))
@@ -103,10 +110,50 @@ export function paginaAgenda(mesParam, flash) {
     `<div class="topo"><h1>Agenda · ${MESES[mes - 1]} de ${ano}</h1>
       <span class="acoes"><a class="botao sec" href="/agenda?mes=${mesAnt}">←</a><a class="botao sec" href="/agenda">hoje</a><a class="botao sec" href="/agenda?mes=${mesProx}">→</a></span></div>
     ${avisos(flash)}
-    <p class="sub">Shorts às ${config.horarioDiario}, vídeo longo ${DIAS_SEMANA[config.longoDia - 1].toLowerCase()} às ${config.longoHorario}. Em itálico: data prevista (ainda não aprovado). 📆 move para outro dia ou troca com outro short. ${legenda}</p>
+    <p class="sub">Shorts às ${config.horarioDiario}, vídeo longo ${DIAS_SEMANA[config.longoDia - 1].toLowerCase()} às ${config.longoHorario}. Em itálico: data prevista (ainda não aprovado). 📆 move para outro dia ou troca com outro short. Dia sem short: "+ pauta do dia" pede um short avulso ao cérebro. ${legenda}</p>
     <div class="cal-grade"><div class="cal">${DIAS_SEMANA.map((d) => `<div class="cab">${d}</div>`).join("")}${celulas.join("")}</div></div>
     <div class="so-celular">${lista || `<p class="vazio">Nada neste mês.</p>`}</div>`,
     "/agenda",
+  );
+}
+
+// ───────────────────────── Arte na capa ─────────────────────────
+/**
+ * A arte do jogador em quadrinho (Nano Banana) na capa do short: mandar a foto, ver a prévia, usar ou gerar outra.
+ * `a` vem do worker (estadoArte); `capaAtual` é a versão (mtime) da capa em data/out, para furar o cache.
+ */
+export function paginaArte(id, a, capaAtual, flash) {
+  const gerando = a?.estado === "gerando";
+  const botao = (acao, rotulo, cls = "") =>
+    `<form class="inline" method="post" action="/arte/${esc(id)}/acao"><input type="hidden" name="acao" value="${acao}"><button${cls ? ` class="${cls}"` : ""}>${rotulo}</button></form>`;
+  const capa = capaAtual ? `<div><img src="/midia/${esc(id)}.thumb.jpg?v=${capaAtual}" alt="capa atual"><p class="desc">Capa atual${a?.aprovada ? " (com arte)" : ""}</p></div>` : "";
+  const candidata = a?.candidata
+    ? `<div><img src="/arte-previa/${esc(id)}.jpg?v=${a.candidata}" alt="capa com a arte nova"><p class="desc">Com a arte nova</p></div>`
+    : "";
+  const corpo = !a || a.erro && !a.id
+    ? `<div class="msg erro">Não consegui falar com o worker: ${esc(a?.erro ?? "sem resposta")}</div>`
+    : `${!a.chave ? `<div class="msg erro">Falta a <code>GEMINI_API_KEY</code> em <code>services/worker/.env</code> (chave do Google AI Studio). Depois: <code>docker compose up -d worker</code>.</div>` : ""}
+    ${gerando ? `<div class="card alerta"><b>🎨 Gerando a arte…</b><p class="desc">Leva até 1 minuto. Esta página se atualiza sozinha.</p></div>` : ""}
+    ${a.estado === "erro" ? `<div class="msg erro">${esc(a.erro)}</div>` : ""}
+    ${capa || candidata ? `<div class="arte-grade" style="max-width:700px">${capa}${candidata}</div>` : ""}
+    ${a.candidata && !gerando ? `<div class="acoes">${botao("usar", "✅ Usar na capa")}${botao("outra", "🔁 Outra versão", "sec")}${botao("sem", "❌ Descartar", "sec")}</div>
+      <p class="desc">${a.noYoutube ? "O vídeo já subiu: usar troca a capa no YouTube na hora." : "A capa nova vai junto no upload."}</p>` : ""}
+    ${!gerando ? `<h2>${a.foto ? "Mandar outra foto" : "Mandar a foto do jogador"}</h2>
+    <form class="card" method="post" action="/arte/${esc(id)}/foto" enctype="multipart/form-data">
+      <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required>
+      <ul class="desc"><li>de frente, rosto nítido, sem óculos escuros nem boné</li><li>pode ser a arte de apresentação do clube: o rosto é recortado e o escudo e os patrocinadores ficam de fora</li><li>JPG, PNG ou WebP, até 15 MB (foto de iPhone em HEIC: exporte como JPG)</li></ul>
+      <div class="acoes"><button${a.chave ? "" : " disabled"}>🎨 Gerar a arte</button></div>
+    </form>` : ""}
+    ${a.aprovada && !gerando ? `<p>${botao("tirar", "↩️ Tirar a arte e voltar para a capa de sempre", "perigo")}</p>` : ""}
+    <p class="desc">A foto e a arte ficam só no servidor (<code>data/arte/</code>), nunca no repositório. A IA pode recusar gerar a partir de uma pessoa real: aí a capa continua a de sempre.</p>`;
+  return pagina(
+    `Arte · ${a?.jogador ?? id}`,
+    `<p class="sub"><a href="/aprovar">← aprovar</a> · <a href="/ficha/${esc(id)}">ficha</a></p>
+    <h1>🎨 Arte na capa · ${esc(a?.jogador ?? id)}</h1>
+    <p class="sub">O jogador em quadrinho (Nano Banana), com a camisa na cor da série, na capa "hero" do short. O mesmo que o /arte do Telegram.</p>
+    ${avisos(flash)}${corpo}`,
+    "/aprovar",
+    gerando ? { recarregar: 4 } : {},
   );
 }
 
@@ -194,8 +241,53 @@ export function paginaProducao(w, pautas) {
   return pagina(
     "Produção",
     `<h1>Produção</h1><p class="sub">Cada semana com as fichas que o cérebro de sábado entregou e o estado de cada short no worker.</p>
-    ${linhas.join("") || `<p class="vazio">Nenhuma semana em fichas/.</p>`}`,
+    ${linhas.join("") || `<p class="vazio">Nenhuma semana em fichas/.</p>`}
+    ${blocoAvulsosProducao(w)}`,
     "/producao",
+  );
+}
+
+/** Shorts avulsos (pauta do dia) na Produção: um por linha, do mais novo para o mais antigo. */
+function blocoAvulsosProducao(w) {
+  const lista = fichasAvulsas().reverse();
+  if (!lista.length) return "";
+  const shorts = new Map(w.shorts.map((s) => [s.id, s]));
+  return `<h2>Shorts avulsos</h2><div class="card"><ul class="lista">${lista
+    .map((f) => {
+      if (f.erro) return `<li><b>${esc(f.id)}</b>: JSON inválido · <code>${esc(f.erro)}</code></li>`;
+      const s = shorts.get(f.id);
+      const [rot, g] = s ? ESTADO_SHORT[s.status] ?? [s.status, "fila"] : ["worker ainda não leu", "fila"];
+      return `<li><span class="hora" style="min-width:90px">${f.publicarEm ? `${NOME_DIA(f.publicarEm)} ${formatarDia(f.publicarEm)}` : "—"}</span><span><a href="/ficha/${esc(f.id)}">${esc(f.jogador?.nome ?? f.id)}</a><span class="data"> · ${esc(f.tema ?? "")}</span></span>${badge(g, rot)}</li>`;
+    })
+    .join("")}</ul></div>`;
+}
+
+// ───────────────────────── Pauta do dia ─────────────────────────
+/** Propor uma pauta para um dia sem short: vira um short avulso que o cérebro gera na rodada semanal. */
+export function paginaPautaDia(dia, existente, flash) {
+  const hoje = dataLocal();
+  const valido = /^\d{4}-\d{2}-\d{2}$/.test(dia ?? "");
+  const faltam = valido ? Math.round((Date.parse(`${dia}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / 86_400_000) : null;
+  const aviso =
+    faltam != null && faltam < 8
+      ? `<div class="msg erro">Faltam ${faltam} dia(s). O cérebro gera as fichas uma vez por semana e o vídeo ainda precisa de render e da sua aprovação: talvez não dê tempo. Se a rodada já passou, peça a ficha direto ao Claude.</div>`
+      : "";
+  return pagina(
+    "Pauta do dia",
+    `<p class="sub"><a href="/agenda${valido ? `?mes=${dia.slice(0, 7)}` : ""}">← agenda</a></p>
+    <h1>🧠 Pauta do dia${valido ? ` · ${NOME_DIA(dia)} ${formatarDia(dia)}` : ""}</h1>
+    <p class="sub">Um short avulso: um jogador, mesma estrutura do top 10 (gancho, números, ponto fraco, "cabe no seu time?"), sem "#N" e fora do vídeo longo. Sai às ${esc(config.horarioDiario)} do dia escolhido, depois que você aprovar. O cérebro faz a ficha na rodada semanal.</p>
+    ${avisos(flash)}${aviso}
+    ${existente ? `<div class="card"><b>Este dia já tem a pauta <a href="/pauta/${existente.id}">#${existente.id}</a></b><p class="desc">${esc(existente.titulo)}</p></div>` : `<form class="card" method="post" action="/pautas/dia">
+      <label for="dia">Dia</label><input type="date" id="dia" name="dia" value="${valido ? dia : ""}" min="${somarDias(hoje, 1)}" required>
+      <label for="titulo">Pauta</label>
+      <input type="text" id="titulo" name="titulo" required maxlength="120" placeholder="O lateral do Remo que o Flamengo monitora">
+      <label for="tema">Tema</label><select id="tema" name="tema">${Object.entries(TEMAS).map(([k, v]) => `<option value="${k}"${k === "livre" ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>
+      <label for="descricao">Detalhes para o cérebro (opcional)</label>
+      <textarea id="descricao" name="descricao" maxlength="1000" placeholder="Nome do jogador, se já tiver um; recorte; o que evitar..."></textarea>
+      <div class="acoes"><button>Salvar pauta do dia</button></div>
+    </form>`}`,
+    "/agenda",
   );
 }
 
@@ -243,9 +335,9 @@ export function paginaFicha(f, s, stats, revisoes = []) {
   const fora = f.palavras < META_PALAVRAS[0] || f.palavras > META_PALAVRAS[1];
   const j = f.jogador ?? {};
   return pagina(
-    `#${f.posicao} ${j.nome}`,
-    `<p class="sub"><a href="/semana/${f.semana}">← ${f.semana}</a></p>
-    <div class="topo"><h1>#${f.posicao} ${esc(j.nome)}</h1>${badge(g, rot)}</div>
+    `${rotuloFicha(f)} ${j.nome}`,
+    `<p class="sub">${f.avulso ? `<a href="/producao">← produção</a> · short avulso de ${formatarDia(f.publicarEm ?? "")}` : `<a href="/semana/${f.semana}">← ${f.semana}</a>`}</p>
+    <div class="topo"><h1>${rotuloFicha(f)} ${esc(j.nome)}</h1>${badge(g, rot)}</div>
     <p class="sub">${esc(j.posicao)} · ${esc(j.clube)}${j.idade ? ` · ${j.idade} anos` : ""} · ${esc(f.tema)}${f.cor ? ` · cor ${esc(f.cor)}` : ""}</p>
     <div class="grade">
       <div class="card kpi"><div class="v"${fora ? ' style="color:var(--ambar)"' : ""}>${f.palavras}</div><div class="r">palavras na narração (meta ${META_PALAVRAS.join("–")})</div></div>
@@ -255,13 +347,13 @@ export function paginaFicha(f, s, stats, revisoes = []) {
     ${s?.status === "in_review" ? `<div class="card alerta"><b>👀 Esperando sua aprovação</b><div class="acoes"><a class="botao" href="/aprovar">Assistir e aprovar</a></div></div>` : ""}
     ${s?.erro ? `<div class="msg erro">${esc(s.erro.slice(0, 800))}</div>` : ""}
     ${revisoes.length ? `<div class="card"><h3>Revisões pelo painel</h3><ul class="lista">${revisoes.map((r) => `<li><span class="hora" style="min-width:110px">${quando(`${r.em.replace(" ", "T")}Z`)}</span><span>${esc(r.acao.replace("_", " "))}${r.motivo ? ` · <i>${esc(r.motivo)}</i>` : ""}</span></li>`).join("")}</ul></div>` : ""}
-    ${s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `<p><a class="botao sec" href="https://youtube.com/shorts/${s.youtube_id}" target="_blank" rel="noopener">Abrir no YouTube ↗</a></p>` : ""}
+    <p class="acoes">${s ? `<a class="botao sec" href="/arte/${esc(f.id)}">🎨 Arte na capa</a>` : ""}${s?.youtube_id && !s.youtube_id.startsWith("dry-") ? `<a class="botao sec" href="https://youtube.com/shorts/${s.youtube_id}" target="_blank" rel="noopener">Abrir no YouTube ↗</a>` : ""}</p>
     <h2>Roteiro</h2>
     <div class="card">${(f.cenas ?? [])
       .map((c) => `<div class="cena"><div class="tipo">${esc(c.tipo)}</div><div>${(CAMPOS_CENA[c.tipo] ?? (() => ""))(c)}</div><p class="narr">“${esc(c.narracao)}”</p></div>`)
       .join("")}</div>
     <h2>Fontes</h2><div class="card"><ul class="lista">${(f.fontes ?? []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titulo)}</a></li>`).join("")}</ul></div>
-    <p class="sub">Arquivo: <code>fichas/${esc(f.semana)}/${esc(f.id)}.json</code> · <a href="/ficha/${esc(f.id)}.json">ver JSON</a></p>`,
+    <p class="sub">Arquivo: <code>${f.avulso ? `fichas/avulsos/${esc(f.publicarEm)}.json` : `fichas/${esc(f.semana)}/${esc(f.id)}.json`}</code> · <a href="/ficha/${esc(f.id)}.json">ver JSON</a></p>`,
     "/producao",
   );
 }
@@ -384,18 +476,22 @@ function cardShort(s) {
     ? `<video class="player" controls preload="metadata" playsinline ${s.thumb ? `poster="/midia/${s.id}.thumb.jpg"` : ""} src="/midia/${s.id}.mp4"></video>`
     : `<div class="semvideo">vídeo não está mais em data/out<br>(limpo depois de publicado?)</div>`;
   return `<div class="card">${media}
-    <div class="topo" style="margin-top:10px"><span class="tit">#${s.posicao} ${esc(s.jogador)}</span><span class="data">${esc(s.clube ?? "")}</span></div>
+    <div class="topo" style="margin-top:10px"><span class="tit">${s.posicao ? `#${s.posicao}` : "Avulso ·"} ${esc(s.jogador)}</span><span class="data">${esc(s.clube ?? "")}</span></div>
     <p class="desc">⏱ <span${fora ? ' style="color:var(--ambar)"' : ""}>${duracaoTxt(s.duracao)}${fora ? ` (meta ${min}–${max} s)` : ""}</span> · ${s.quando ? `📅 ${esc(s.quando)}` : "🎞 só no vídeo longo"}</p>
     <p class="desc" title="Título no YouTube"><b>${esc(s.titulo)}</b></p>
     <details><summary>Descrição e capa</summary>${s.thumb ? `<p><img class="capa" style="width:120px" src="/midia/${s.id}.thumb.jpg" alt="capa"></p>` : ""}<p class="desc">${esc(s.descricao)}</p></details>
-    <p class="desc"><a href="/ficha/${s.id}">roteiro e fontes</a></p>
+    <p class="desc"><a href="/ficha/${s.id}">roteiro e fontes</a> · <a href="/arte/${s.id}">🎨 arte na capa</a></p>
     <div class="acoes" style="margin-top:auto"><form method="post" action="/aprovar/acao"><input type="hidden" name="acao" value="aprovar"><input type="hidden" name="id" value="${s.id}"><button style="width:100%">✅ Aprovar</button></form></div>
     ${formRefazer("refazer", "id", s.id)}</div>`;
 }
 
 export function paginaAprovar(p, ultimas, flash) {
   const semanas = {};
-  for (const s of p.shorts) (semanas[s.semana] ??= []).push(s);
+  const avulsos = p.shorts.filter((s) => !s.posicao);
+  for (const s of p.shorts) if (s.posicao) (semanas[s.semana] ??= []).push(s);
+  const blocoAvulsos = avulsos.length
+    ? `<h2 style="margin:26px 0 12px">Shorts avulsos <span class="data">· ${avulsos.length} esperando</span></h2><div class="revisoes">${avulsos.map(cardShort).join("")}</div>`
+    : "";
   const blocosShorts = Object.entries(semanas)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(
@@ -422,7 +518,7 @@ export function paginaAprovar(p, ultimas, flash) {
     `<h1>Aprovar</h1><p class="sub">Os vídeos que o worker renderizou e esperam você. Aprovar aqui é o mesmo que o ✅ do Telegram: agenda no YouTube e a mensagem de lá é atualizada.</p>
     ${avisos(flash)}${p.erro ? `<div class="msg erro">Não consegui falar com o worker: ${esc(p.erro)}</div>` : ""}
     ${vazio && !p.erro ? `<div class="card"><b>Nada esperando aprovação. ✅</b><p class="desc">Quando o worker renderizar a próxima leva, ela aparece aqui e no Telegram.</p></div>` : ""}
-    ${blocosLongo}${blocosShorts}
+    ${blocosLongo}${blocosShorts}${blocoAvulsos}
     ${ultimas.length ? `<h2>Últimas decisões pelo painel</h2><div class="card"><ul class="lista">${ultimas
       .map((r) => `<li><span class="hora" style="min-width:110px">${quando(`${r.em.replace(" ", "T")}Z`)}</span><span><b>${esc(r.alvo)}</b> ${rotAcao[r.acao] ?? esc(r.acao)}${r.motivo ? ` · <i>${esc(r.motivo)}</i>` : ""}</span></li>`)
       .join("")}</ul></div>` : ""}`,

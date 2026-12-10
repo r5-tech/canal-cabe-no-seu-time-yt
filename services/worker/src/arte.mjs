@@ -65,8 +65,11 @@ export async function receberFoto(fileId, legenda) {
   return gerarArte(id);
 }
 
-/** Pede a arte à IA a partir da foto guardada e manda a prévia da capa para aprovar. */
-export async function gerarArte(id) {
+/**
+ * Pede a arte à IA a partir da foto guardada e monta a prévia da capa (data/arte/candidatas/<id>.capa.jpg).
+ * Devolve null se deu certo, ou o texto do erro (HTML do Telegram).
+ */
+async function gerarCandidata(id) {
   const x = fichaDe(id);
   if (!x) return `não achei o short ${esc(id)}`;
   if (!fs.existsSync(caminhoFoto(id))) return `não tenho foto de ${esc(id)}: mande /arte ${esc(id)} e a foto`;
@@ -87,14 +90,102 @@ export async function gerarArte(id) {
     log(`[${id}] arte falhou: ${err.message}`);
     const recusou = /saiu com 3:/.test(err.message); // RECUSOU no quadrinho_ia.py
     return recusou
-      ? `⚠️ A IA não quis gerar a arte de ${esc(id)} (recusou a pessoa real). A capa continua a de sempre. Pode tentar outra foto com /arte ${esc(id)}.`
+      ? `⚠️ A IA não quis gerar a arte de ${esc(id)} (recusou a pessoa real). A capa continua a de sempre. Pode tentar outra foto.`
       : `⚠️ A arte de ${esc(id)} falhou:\n<code>${esc(err.message.slice(-600))}</code>`;
   }
   // prévia: a capa vertical do short já com a arte
   await rodar("scripts/thumb.mjs", [x.e.arquivo, caminhoPrevia(id), `--arte=${caminhoCandidata(id)}`]);
-  await tg.enviarFoto(caminhoPrevia(id), `🎨 <b>Arte de ${esc(x.f.jogador.nome)}</b> (${esc(id)})\nUsar na capa?`, tg.botoesArte(id));
-  log(`[${id}] arte candidata enviada`);
+  log(`[${id}] arte candidata pronta`);
   return null;
+}
+
+/** Pede a arte à IA a partir da foto guardada e manda a prévia da capa para aprovar no Telegram. */
+export async function gerarArte(id) {
+  const erro = await gerarCandidata(id);
+  if (erro) return erro;
+  const x = fichaDe(id);
+  await tg.enviarFoto(caminhoPrevia(id), `🎨 <b>Arte de ${esc(x.f.jogador.nome)}</b> (${esc(id)})\nUsar na capa?`, tg.botoesArte(id));
+  return null;
+}
+
+// ── painel (aba Aprovar → 🎨 arte): mesmo caminho, sem o Telegram no meio ──
+// A geração leva até 1 min: roda em segundo plano e o painel recarrega a página até ficar pronta.
+const noPainel = new Map(); // id -> { estado: "gerando" | "pronta" | "erro", erro?, em }
+const semHtml = (s) => String(s).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const mtime = (arq) => (fs.existsSync(arq) ? Math.round(fs.statSync(arq).mtimeMs) : null);
+
+function gerarNoFundo(id) {
+  if (noPainel.get(id)?.estado === "gerando") return false;
+  noPainel.set(id, { estado: "gerando", em: Date.now() });
+  gerarCandidata(id)
+    .then((erro) => noPainel.set(id, erro ? { estado: "erro", erro: semHtml(erro), em: Date.now() } : { estado: "pronta", em: Date.now() }))
+    .catch((e) => noPainel.set(id, { estado: "erro", erro: e.message.slice(0, 600), em: Date.now() }));
+  return true;
+}
+
+/** O que o painel mostra na página de arte de um short. */
+export function arteDoPainel(id) {
+  const x = fichaDe(id);
+  if (!x) return null;
+  const st = noPainel.get(id);
+  return {
+    id,
+    jogador: x.f.jogador?.nome ?? id,
+    chave: !!process.env.GEMINI_API_KEY,
+    foto: fs.existsSync(caminhoFoto(id)),
+    candidata: fs.existsSync(caminhoCandidata(id)) && fs.existsSync(caminhoPrevia(id)) ? mtime(caminhoPrevia(id)) : null,
+    aprovada: fs.existsSync(caminhoArte(id)),
+    noYoutube: !!x.e.youtube_id,
+    estado: st?.estado ?? null,
+    erro: st?.erro ?? null,
+  };
+}
+
+/** Foto enviada pelo painel (JPEG, PNG ou WebP): guarda e começa a gerar. */
+export function fotoDoPainel(id, buf) {
+  if (!process.env.GEMINI_API_KEY) return { ok: false, texto: "Falta a GEMINI_API_KEY em services/worker/.env (depois: docker compose up -d worker)." };
+  if (!fichaDe(id)) return { ok: false, texto: `não achei o short ${id}` };
+  const tipo =
+    buf[0] === 0xff && buf[1] === 0xd8 ? "jpg" : buf.subarray(0, 4).toString("hex") === "89504e47" ? "png" : buf.subarray(8, 12).toString() === "WEBP" ? "webp" : null;
+  if (!tipo) return { ok: false, texto: "formato não suportado: mande JPG, PNG ou WebP (foto do iPhone em HEIC: exporte como JPG)" };
+  if (noPainel.get(id)?.estado === "gerando") return { ok: false, texto: "já estou gerando uma arte deste short; espere terminar" };
+  fs.mkdirSync(path.dirname(caminhoFoto(id)), { recursive: true });
+  fs.writeFileSync(caminhoFoto(id), buf); // o OpenCV lê pelo conteúdo, não pela extensão
+  log(`[${id}] foto recebida pelo painel (${tipo}, ${Math.round(buf.length / 1024)} KB)`);
+  gerarNoFundo(id);
+  return { ok: true, texto: "🎨 Foto recebida; gerando a arte (leva até 1 min)" };
+}
+
+/** Botões do painel: usar, outra, sem (descarta a candidata), tirar (volta para a capa de sempre). */
+export async function acaoArtePainel(acao, id) {
+  const x = fichaDe(id);
+  if (!x) return { ok: false, texto: `não achei o short ${id}` };
+  if (acao === "outra") {
+    if (!fs.existsSync(caminhoFoto(id))) return { ok: false, texto: "não tenho a foto deste short: mande uma" };
+    if (!process.env.GEMINI_API_KEY) return { ok: false, texto: "Falta a GEMINI_API_KEY em services/worker/.env." };
+    return gerarNoFundo(id) ? { ok: true, texto: "🔁 Gerando outra versão (leva até 1 min)" } : { ok: false, texto: "já estou gerando; espere terminar" };
+  }
+  if (acao === "sem") {
+    fs.rmSync(caminhoCandidata(id), { force: true });
+    fs.rmSync(caminhoPrevia(id), { force: true });
+    noPainel.delete(id);
+    return { ok: true, texto: "❌ Arte descartada; a capa continua como está" };
+  }
+  if (acao === "usar") {
+    if (!fs.existsSync(caminhoCandidata(id))) return { ok: false, texto: "a arte não está mais aqui; gere de novo" };
+    fs.renameSync(caminhoCandidata(id), caminhoArte(id));
+    fs.rmSync(caminhoPrevia(id), { force: true });
+    noPainel.delete(id);
+    log(`[${id}] arte aprovada pelo painel`);
+    return { ok: true, texto: `✅ Arte aprovada · ${semHtml(await reaplicarThumbShort(x.e))}` };
+  }
+  if (acao === "tirar") {
+    if (!fs.existsSync(caminhoArte(id))) return { ok: false, texto: "este short não tem arte aprovada" };
+    fs.rmSync(caminhoArte(id));
+    log(`[${id}] arte retirada pelo painel`);
+    return { ok: true, texto: `↩️ Arte retirada; capa de sempre · ${semHtml(await reaplicarThumbShort(x.e))}` };
+  }
+  return { ok: false, texto: "ação inválida" };
 }
 
 /** Botões da prévia: aok (usar), anova (gerar outra), ano (descartar). */

@@ -62,9 +62,20 @@ A aba mostra um contador com o que espera revisão. Cada short aparece com o ví
 - **✅ Aprovar** e **✅ Aprovar os N da semana** fazem o mesmo que o botão do Telegram: o worker agenda no YouTube (e no Instagram, se ligado) no próximo ciclo, que o painel dispara na hora. A mensagem no Telegram é atualizada com "aprovado pelo painel", para os dois lados não ficarem diferentes.
 - **🔁 Refazer** pede um motivo opcional, que vai para a mensagem do Telegram e fica no histórico da ficha. Como hoje, o short volta para `rejected`: corrigir a ficha e `/retentar` (ou editar e subir a ficha de novo).
 - O **vídeo longo** aparece com a prévia, os capítulos e os mesmos dois botões.
+- **🎨 Arte na capa** (em cada short e na página da ficha) abre `/arte/<id>`: mandar a foto do jogador (JPG, PNG ou WebP, até 15 MB), esperar a arte do Nano Banana (a página se atualiza sozinha) e ver lado a lado a capa atual e a capa com a arte. **✅ Usar na capa** grava `data/arte/<id>.png` e refaz a capa (no YouTube também, se o vídeo já subiu); **🔁 Outra versão** gera de novo com a mesma foto; **❌ Descartar** apaga a candidata; **Tirar a arte** volta à capa de sempre. É o mesmo fluxo do `/arte` do Telegram, feito pelo worker; usar e tirar entram no histórico da ficha.
 - Cada decisão fica na tabela `revisoes` do `cerebro.db` e aparece no fim da aba e na página da ficha.
 
 Por baixo: o worker abre um servidor HTTP em `WORKER_PAINEL_PORTA` (padrão `8081`), só na rede interna do Docker (o compose não publica a porta), que exige o mesmo token de `data/painel-api.token`. Se o worker estiver fora do ar, a aba avisa e não deixa aprovar.
+
+### Pauta do dia (short avulso)
+
+Dias sem short do top 10 (o fim de uma semana fora do padrão, um dia liberado por um "mover") mostram **+ pauta do dia** na agenda. A pauta ganha o campo `dia` e vai para a lista `avulsos` do `agenda.json`. Na rodada semanal, o cérebro faz uma ficha avulsa para cada uma (`fichas/avulsos/<dia>.json`, sem `#N`, fora do longo, da playlist e do "aprovar a semana"). A partir daí o caminho é o de sempre: render, aprovação no Telegram ou no painel (grupo "Shorts avulsos" na aba Aprovar), publicação às `HORARIO_DIARIO` do dia.
+
+- A pauta segue o mesmo fluxo de status: agendada → em produção (a ficha chegou) → publicada.
+- Um dia por pauta: o painel recusa um dia que já tem pauta do dia e dias que já passaram.
+- **Prazo:** como o cérebro roda uma vez por semana, peça com pelo menos uma semana de antecedência. Com menos de 8 dias, a página avisa que pode não dar tempo.
+- Semanas que ainda esperam as fichas do top 10 não mostram "+ pauta do dia": os dias delas vão ser preenchidos pela rodada.
+- Também dá para propor pela aba Pautas, escolhendo o dia.
 
 ### Mover na agenda
 

@@ -29,12 +29,12 @@ const hashtag = (s) => "#" + s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(
 export function metadados(f) {
   const yt = f.youtube ?? {};
   const j = f.jogador;
-  const titulo = yt.titulo ?? `#${f.posicao} ${j.nome}: cabe no seu time? | ${f.tema} #shorts`;
+  const titulo = yt.titulo ?? (f.avulso ? `${j.nome}: cabe no seu time? | ${f.tema} #shorts` : `#${f.posicao} ${j.nome}: cabe no seu time? | ${f.tema} #shorts`);
   const veredito = f.cenas.at(-1);
   const descricao =
     yt.descricao ??
     [
-      `TOP 10 · ${f.tema} · #${f.posicao}`,
+      f.avulso ? f.tema : `TOP 10 · ${f.tema} · #${f.posicao}`,
       `${j.nome} · ${j.posicao} · ${j.clube}${j.idade ? ` · ${j.idade} anos` : ""}`,
       "",
       veredito?.narracao ?? "",
@@ -226,7 +226,7 @@ export async function enviar(arquivo, f, publishAt) {
     return `dry-${f.id}`;
   }
   const id = await subir(arquivo, m, publishAt);
-  if (config.playlistSemanal) {
+  if (config.playlistSemanal && !f.avulso) {
     try {
       const pl = await playlistDaSemana(f);
       await api("POST", "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet", {

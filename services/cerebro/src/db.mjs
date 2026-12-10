@@ -57,15 +57,28 @@ db.exec(`
   );
 `);
 
+// pauta do dia: um short avulso num dia sem short do top 10 (fichas/avulsos/<dia>.json)
+try {
+  db.exec("ALTER TABLE pautas ADD COLUMN dia TEXT");
+} catch {
+  /* coluna já existe */
+}
+db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS pautas_dia_ativa
+  ON pautas(dia) WHERE dia IS NOT NULL AND status IN ('agendada','em_producao','publicada')`);
+
 const limpar = (s, max) => String(s ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 
 export const pautas = {
   get: (id) => db.prepare("SELECT * FROM pautas WHERE id = ?").get(Number(id)),
+  doDia: (dia) => db.prepare("SELECT * FROM pautas WHERE dia = ? AND status IN ('agendada','em_producao','publicada')").get(dia),
+  /** Pautas do dia (shorts avulsos) ainda vivas, por dia. */
+  comDia: () =>
+    db.prepare("SELECT * FROM pautas WHERE dia IS NOT NULL AND status IN ('agendada','em_producao','publicada') ORDER BY dia").all(),
   daSemana: (semana) =>
     db.prepare("SELECT * FROM pautas WHERE semana = ? AND status IN ('agendada','em_producao','publicada')").get(semana),
   porStatus: (...status) =>
     db
-      .prepare(`SELECT * FROM pautas WHERE status IN (${status.map(() => "?").join(",")}) ORDER BY COALESCE(semana, ''), id`)
+      .prepare(`SELECT * FROM pautas WHERE status IN (${status.map(() => "?").join(",")}) ORDER BY COALESCE(semana, dia, ''), id`)
       .all(...status),
   historico: (n = 20) =>
     db.prepare("SELECT * FROM pautas WHERE status IN ('publicada','descartada') ORDER BY atualizado_em DESC LIMIT ?").all(n),
@@ -88,20 +101,32 @@ export const pautas = {
     if (!["sugerida", "agendada"].includes(p.status)) throw new Error(`pauta ${id} está ${p.status}`);
     const ocupada = pautas.daSemana(semana);
     if (ocupada && ocupada.id !== p.id) throw new Error(`a semana ${semana} já tem a pauta #${ocupada.id}`);
-    pautas.atualizar(id, { status: "agendada", semana });
+    pautas.atualizar(id, { status: "agendada", semana, dia: null });
     log(`pauta #${id} agendada para ${semana}`);
+  },
+
+  /** Agenda a pauta para um dia: vira um short avulso, que o cérebro gera na rodada semanal. */
+  paraDia(id, dia) {
+    const p = pautas.get(id);
+    if (!p) throw new Error(`pauta ${id} não existe`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia ?? "") || Number.isNaN(Date.parse(dia))) throw new Error("dia inválido");
+    if (!["sugerida", "agendada"].includes(p.status)) throw new Error(`pauta ${id} está ${p.status}`);
+    const ocupada = pautas.doDia(dia);
+    if (ocupada && ocupada.id !== p.id) throw new Error(`o dia ${dia} já tem a pauta #${ocupada.id}`);
+    pautas.atualizar(id, { status: "agendada", dia, semana: null });
+    log(`pauta #${id} agendada para o dia ${dia} (short avulso)`);
   },
 
   liberar(id) {
     const p = pautas.get(id);
     if (p?.status !== "agendada") throw new Error(`pauta ${id} não está agendada`);
-    pautas.atualizar(id, { status: "sugerida", semana: null });
+    pautas.atualizar(id, { status: "sugerida", semana: null, dia: null });
   },
 
   descartar(id) {
     const p = pautas.get(id);
     if (!p || !["sugerida", "agendada"].includes(p.status)) throw new Error(`pauta ${id} não pode ser descartada`);
-    pautas.atualizar(id, { status: "descartada", semana: null });
+    pautas.atualizar(id, { status: "descartada", semana: null, dia: null });
   },
 
   editar(id, { titulo, tema, descricao }) {
