@@ -246,12 +246,12 @@ const HeroShort: React.FC<{ ficha: Ficha; estilo?: EstiloJogador }> = ({ ficha, 
         <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 32, letterSpacing: 2, color: P.branco, opacity: 0.85, marginTop: 14 }}>// {t.info}</div>
       </div>
 
-      {/* o número de scout no lugar da temporada */}
+      {/* o número de scout no lugar da temporada: abaixo do rosto, por cima do peito */}
       <div
         style={{
           position: "absolute",
           left: 50,
-          top: 1010,
+          top: 1420,
           fontFamily: TITULO,
           fontWeight: 800,
           fontSize: caber(t.grande, 190, 9),
@@ -269,7 +269,7 @@ const HeroShort: React.FC<{ ficha: Ficha; estilo?: EstiloJogador }> = ({ ficha, 
             position: "absolute",
             left: 0,
             right: 0,
-            top: 1225,
+            top: 1630,
             background: P.branco,
             color: P.fundo,
             fontFamily: TITULO,
@@ -284,7 +284,7 @@ const HeroShort: React.FC<{ ficha: Ficha; estilo?: EstiloJogador }> = ({ ficha, 
           {t.linha}
         </div>
       ) : null}
-      <div style={{ position: "absolute", left: 60, top: 1370 }}>
+      <div style={{ position: "absolute", left: 60, top: 1775 }}>
         <Nome tamanho={74} style={{ background: P.fundo, border: `3px solid ${P.linha}`, borderRadius: 16, padding: "8px 28px" }} />
       </div>
     </AbsoluteFill>
