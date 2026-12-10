@@ -5,7 +5,9 @@ a IA desenha uma cena nova na pose padrão do canal (busto de frente, braços cr
 com camisa lisa na cor da série, sem escudo nem patrocinador. Depois o fundo sai no rembg.
 
 Uso (na VPS, com GEMINI_API_KEY no ambiente):
-  python3 tools/arte/quadrinho_ia.py foto1.jpg [foto2.jpg ...] -o saida.png --cor "#FF8A3D"
+  python3 tools/arte/quadrinho_ia.py foto1.jpg [foto2.jpg ...] -o saida.png --cor "#FF8A3D" [--estilo-ref estilo.png]
+--estilo-ref: uma ilustração no estilo desejado (fica só na VPS, ex. data/arte/estilo.png). A IA copia o traço
+dela, não a pessoa nem a roupa.
 Modelo: GEMINI_IMAGE_MODEL (padrão gemini-2.5-flash-image; troque pelo id do Nano Banana mais novo).
 Saída: PNG transparente para o campo `arte` da ficha. Código 2 = o modelo recusou ou não devolveu
 imagem (o pipeline cai na pixel art).
@@ -33,10 +35,16 @@ New scene, always the same for this channel:
 - the whole head and shoulders inside the frame, centered
 """
 
+PROMPT_ESTILO = """
+The LAST image is a STYLE REFERENCE only: match its art style exactly (line weight, cartoon proportions,
+shading, color treatment, level of detail). Do NOT copy anything else from it: not the face, hair, skin tone,
+clothes or background of the person in it. The face must be the person from the reference photo(s).
+"""
 
-def gerar(fotos: list[str], cor: str, modelo: str, chave: str) -> bytes:
-    partes = [{"text": PROMPT.format(cor=cor)}]
-    for f in fotos:
+
+def gerar(fotos: list[str], cor: str, modelo: str, chave: str, estilo_ref: str | None = None) -> bytes:
+    partes = [{"text": PROMPT.format(cor=cor) + (PROMPT_ESTILO if estilo_ref else "")}]
+    for f in fotos + ([estilo_ref] if estilo_ref else []):
         mime = mimetypes.guess_type(f)[0] or "image/jpeg"
         with open(f, "rb") as fh:
             partes.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(fh.read()).decode()}})
@@ -69,12 +77,13 @@ if __name__ == "__main__":
     ap.add_argument("fotos", nargs="+", help="1 a 3 fotos do jogador (só como referência de rosto)")
     ap.add_argument("-o", "--saida", required=True)
     ap.add_argument("--cor", default="#FF8A3D", help="cor da camisa (o acento da série)")
+    ap.add_argument("--estilo-ref", help="ilustração de referência do traço (vai por último, só como estilo)")
     ap.add_argument("--bruto", help="salva também a imagem crua da IA (com fundo), para revisar")
     a = ap.parse_args()
 
     chave = os.environ.get("GEMINI_API_KEY") or sys.exit("defina GEMINI_API_KEY")
     modelo = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
-    png = gerar(a.fotos, a.cor, modelo, chave)
+    png = gerar(a.fotos, a.cor, modelo, chave, a.estilo_ref)
     if a.bruto:
         open(a.bruto, "wb").write(png)
 
