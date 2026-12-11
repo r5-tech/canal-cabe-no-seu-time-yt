@@ -1,0 +1,113 @@
+{
+  "id": "x1-01",
+  "formato": "x1",
+  "episodio": 1,
+  "time": { "nome": "Vasco", "formacao": "4-3-3", "vaga": "Ponta 2027" },
+  "a": { "nome": "Kaio César", "curto": "Kaio César", "clube": "Corinthians", "posicao": "Ponta", "idade": 22, "pais": "BRA" },
+  "b": { "nome": "Henry Mosquera", "curto": "Mosquera", "clube": "Bragantino", "posicao": "Ponta", "idade": 25, "pais": "COL" },
+  "cenas": [
+    {
+      "tipo": "abertura",
+      "topo": "O VASCO SONDA OS DOIS",
+      "roteiro": "O Vasco quer reforçar o ataque para 2027 e tem dois nomes no radar: Kaio César, do Corinthians, e Henry Mosquera, do Bragantino. Quem é melhor no X1?",
+      "edicao": "Pancada de som no VS (frame ~0,8 s)."
+    },
+    {
+      "tipo": "fichaTecnica",
+      "linhas": [
+        { "rotulo": "Idade", "a": "22", "b": "25", "vence": "a" },
+        { "rotulo": "País", "a": "BRA", "b": "COL", "vence": "a" },
+        { "rotulo": "Jogos em 2026", "a": "39", "b": "44" },
+        { "rotulo": "Dono", "a": "AL-HILAL", "b": "BRAGANTINO" },
+        { "rotulo": "Contrato", "a": "06/2028", "b": "12/2027" },
+        { "rotulo": "Pedida", "a": "A NEGOCIAR", "b": "€ 4–5 MI" }
+      ],
+      "roteiro": "Primeiro, a ficha. Kaio tem vinte e dois anos, é brasileiro e pertence ao Al-Hilal, que emprestou ele ao Corinthians. Mosquera tem vinte e cinco, é colombiano, tem contrato com o Bragantino até o fim de 2027, e a pedida gira entre quatro e cinco milhões de euros."
+    },
+    {
+      "tipo": "radar",
+      "titulo": "O PERFIL",
+      "sub": "nota do canal, de 0 a 100",
+      "eixos": [
+        { "nome": "Gols", "a": 84, "b": 30 },
+        { "nome": "Drible", "a": 68, "b": 97 },
+        { "nome": "Criação", "a": 55, "b": 66 },
+        { "nome": "Finalização", "a": 80, "b": 38 },
+        { "nome": "Sequência", "a": 78, "b": 52 },
+        { "nome": "Negócio", "a": 60, "b": 58 }
+      ],
+      "roteiro": "No radar, dá pra ver na hora que são dois jogadores diferentes. O Kaio é um ponta que termina a jogada: gol e finalização. O Mosquera é o ponta do um contra um: drible e criação. Os dois chegam com preço e negociação parecidos.",
+      "edicao": "Pausa curta quando o azul cobre o laranja no eixo do drible."
+    },
+    {
+      "tipo": "duelo",
+      "titulo": "NO BRASILEIRÃO",
+      "sub": "Série A 2026",
+      "stats": [
+        { "nome": "Jogos", "a": 25, "b": 28 },
+        { "nome": "Gols", "a": 9, "b": 2 },
+        { "nome": "Assistências", "a": 3, "b": 5 },
+        { "nome": "Participações em gol", "a": 12, "b": 7 },
+        { "nome": "Gol ou assist. p/ jogo", "a": 0.48, "b": 0.25, "decimais": 2 }
+      ],
+      "roteiro": "Nos números do Brasileirão, o Kaio fez nove gols e deu três assistências em vinte e cinco jogos. O Mosquera fez dois gols e deu cinco assistências em vinte e oito. O Kaio participa de quase meio gol por jogo, praticamente o dobro do colombiano."
+    },
+    {
+      "tipo": "fortesFracos",
+      "lado": "a",
+      "fortes": ["Vice-artilheiro do Corinthians", "9 gols no Brasileirão", "Brasileiro: sem cota de gringo"],
+      "fracos": ["Pertence ao Al-Hilal", "Corinthians também negocia", "Só 3 assistências"],
+      "roteiro": "Os pontos fortes do Kaio: terminou o ano como vice-artilheiro do Corinthians e é brasileiro, então não ocupa vaga de estrangeiro. O ponto fraco: ele pertence ao Al-Hilal, o Corinthians também quer negociar, e ele dá pouca assistência."
+    },
+    {
+      "tipo": "fortesFracos",
+      "lado": "b",
+      "fortes": ["Líder em dribles: 94 certos", "5 assistências no Brasileirão", "Gosta do 1 contra 1"],
+      "fracos": ["Só 2 gols no Brasileirão", "Não é titular absoluto", "Ocupa vaga de estrangeiro"],
+      "roteiro": "Do Mosquera: foi o jogador com mais dribles certos do Brasileirão, noventa e quatro, quase trinta a mais que o segundo. Mas fez só dois gols, não se firmou como titular no Bragantino e ocuparia mais uma vaga de estrangeiro num Vasco que já está acima do limite."
+    },
+    {
+      "tipo": "encaixe",
+      "titulo": "ENCAIXA NO VASCO?",
+      "a": { "vaga": "PD", "nota": 78, "motivo": "Gols pela direita; é brasileiro" },
+      "b": { "vaga": "PE", "nota": 60, "motivo": "Briga com Andrés Gómez na esquerda" },
+      "roteiro": "E no Vasco? A imprensa diz que os dois não seriam para a mesma função. O Kaio cairia pela direita, trazendo o gol que falta pelo lado. O Mosquera é ponta esquerda de drible, justamente onde joga o Andrés Gómez. Encaixe melhor para o Kaio.",
+      "edicao": "Se quiser, corte para um lance do Andrés Gómez quando o nome dele aparecer."
+    },
+    {
+      "tipo": "placar",
+      "categorias": [
+        { "nome": "Gols", "vencedor": "a" },
+        { "nome": "Assistências", "vencedor": "b" },
+        { "nome": "Drible", "vencedor": "b" },
+        { "nome": "Gol por jogo", "vencedor": "a" },
+        { "nome": "Idade", "vencedor": "a" },
+        { "nome": "Cota de gringo", "vencedor": "a" },
+        { "nome": "Negócio", "vencedor": "empate" }
+      ],
+      "roteiro": "No placar final: o Kaio leva gols, gols por jogo, idade e cota de estrangeiro. O Mosquera leva assistências e drible. Na negociação, empate: os dois vão dar trabalho. Quatro a dois para o Kaio."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "O VEREDITO DO CANAL",
+      "escolha": "a",
+      "linha": "Kaio dá gol; Mosquera dá drible",
+      "roteiro": "Pra gente, o Kaio César, se o Al-Hilal liberar. Mas o drible do Mosquera é coisa rara no Brasil. E você, quem leva pro Vasco? Comenta aí."
+    }
+  ],
+  "fontes": [
+    { "titulo": "Terra: Vasco foca em setor ofensivo e mira atacante do Bragantino para 2027", "url": "https://www.terra.com.br/esportes/vasco/vasco-foca-em-setor-ofensivo-e-mira-atacante-do-bragantino-para-2027-dizem-jornalistas,9119052327721b55acf6c6da3cc2fe45hrea31nh.html" },
+    { "titulo": "SuperVasco: jornalista atualiza sobre Mosquera e Kaio César", "url": "https://www.supervasco.com/noticias/jornalista-atualiza-sobre-mosquera-e-kaio-cesar-ambos-no-radar-do-vasco-461341.html" },
+    { "titulo": "Brasileirão: Vasco mira Kaio César e Mosquera, mas não para a mesma função", "url": "https://www.brasileirao.com.br/vasco-mira-kaio-cesar-e-mosquera-mas-nao-para-a-mesma-funcao" },
+    { "titulo": "Gazeta Esportiva: Kaio César termina 2026 como vice-artilheiro do Corinthians", "url": "https://www.gazetaesportiva.com/times/corinthians/kaio-cesar-vice-artilheiro-corinthians-futuro-incerto/" },
+    { "titulo": "Statshub: Kaio César 2026", "url": "https://www.statshub.com/player/kaio-cesar/54342" },
+    { "titulo": "Band: Corinthians oficializa o empréstimo de Kaio César", "url": "https://www.band.com.br/esportes/corinthians-oficializa-a-contratacao-por-emprestimo-do-atacante-kaio-cesar-202601291551" },
+    { "titulo": "Folha do Leste: Mosquera lidera o ranking de dribles do Brasileirão (Brasileirão em Dados)", "url": "https://folhadoleste.com.br/vasco-henry-mosquera-ranking-dribles-brasileirao/" },
+    { "titulo": "zerozero: Henry Mosquera 2026", "url": "https://www.zerozero.pt/jogador/henry-mosquera/948176" },
+    { "titulo": "Soccerway: Henry Mosquera (contrato e valor)", "url": "https://it.soccerway.com/giocatore/mosquera-henery/zNnUJWGk" }
+  ],
+  "youtube": {
+    "titulo": "Kaio César ou Mosquera: quem o Vasco deve contratar? | Quem é melhor no X1? #01",
+    "tags": ["Vasco", "Kaio César", "Henry Mosquera", "Corinthians", "Bragantino", "mercado da bola", "reforços 2027"]
+  }
+}

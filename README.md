@@ -20,6 +20,15 @@ seg→dom   o YouTube publica um short por dia às 19:00 (#10 na segunda … #6 
 sexta     o YouTube publica o vídeo longo às 18:00, com capítulos e o link de cada short
 ```
 
+## Segunda série: "Quem é melhor no X1?"
+
+Dois jogadores frente a frente (ex.: os dois reforços que o Vasco sonda para a mesma faixa do campo): ficha técnica, radar sobreposto, números em barras espelhadas, pontos fortes e fracos de cada um, o encaixe no campinho do time, o placar e o veredito. **Só vídeo**: sai mudo, com o roteiro de cada cena num `.roteiro.md` (e um `.srt` guia) para você narrar e editar no CapCut. Fichas em `fichas/x1/`, fora do worker. Tudo em [`docs/serie-x1.md`](docs/serie-x1.md).
+
+```bash
+node tools/validar-fichas.mjs fichas/x1/x1-01.json
+cd packages/video && node scripts/render.mjs ../../fichas/x1/x1-01.json      # mp4 mudo + roteiro + srt em data/out/
+```
+
 ## Estrutura
 
 ```
@@ -27,6 +36,7 @@ canal-cabe-no-seu-time-yt/
 ├─ fichas/<semana>/<semana>-NN.json   # uma ficha por short (NN = posição no top 10)
 ├─ fichas/avulsos/<dia>.json          # short avulso (pauta do dia), fora do top 10 e do longo
 ├─ fichas/exemplo/                    # ficha modelo (Rômulo); o worker ignora esta pasta
+├─ fichas/x1/x1-NN.json               # "Quem é melhor no X1?" (só vídeo; o worker ignora esta pasta)
 ├─ cerebro/PROMPT.md                  # instruções da tarefa semanal de scout
 ├─ cerebro/agenda.json                # gerado pela VPS: pauta de cada semana + fila de sugestões
 ├─ cerebro/programacao-inicial.json   # pautas carregadas no primeiro start do cérebro
@@ -36,6 +46,7 @@ canal-cabe-no-seu-time-yt/
 │  ├─ src/ShortScout.tsx              # cabeçalho TOP 10 · #N, legenda palavra a palavra, cartela final
 │  ├─ src/LongoScout.tsx              # vídeo longo 1920×1080: abertura, os 10 com as cenas dos shorts, ranking final
 │  ├─ src/{timingLongo,textosLongo}.ts # tempos e capítulos do longo; narração da abertura e do ranking
+│  ├─ src/x1/                         # série "Quem é melhor no X1?": schema, tempos e composição X1 (+ capa ThumbX1)
 │  └─ scripts/{preparar,preparar-longo,render}.mjs   # voz → data/prontos ; vídeo → data/out
 ├─ identidade/                        # avatar, banner, marca d'água, destaques e textos do canal
 ├─ services/tts/                      # voz: Chatterbox (voz clonada) + Whisper; Kokoro de reserva

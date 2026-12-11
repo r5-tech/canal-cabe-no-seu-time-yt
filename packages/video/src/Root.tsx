@@ -9,6 +9,10 @@ import { ShortScout, type ShortScoutProps } from "./ShortScout";
 import { THUMB_LONGO, THUMB_SHORT, ThumbLongo, ThumbShort } from "./Thumb";
 import { THUMB_HERO_LARGO, THUMB_HERO_SHORT, ThumbHeroLargo, ThumbHeroShort } from "./ThumbHero";
 import { ALTURA, duracaoTotalFrames, FPS, LARGURA } from "./timing";
+import exemploX1 from "../../../fichas/x1/x1-01.json";
+import { x1Schema } from "./x1/schemaX1";
+import { marcacoesX1 } from "./x1/timingX1";
+import { ALTURA_X1, LARGURA_X1, ThumbX1, X1Video } from "./x1/X1";
 import { ALTURA_LONGO, capitulosLongo, LARGURA_LONGO, layoutLongo } from "./timingLongo";
 
 export const RemotionRoot: React.FC = () => (
@@ -41,6 +45,30 @@ export const RemotionRoot: React.FC = () => (
         const lay = layoutLongo(l);
         return { durationInFrames: lay.total, props: { ...l, capitulos: capitulosLongo(lay) } };
       }}
+    />
+    {/* série "Quem é melhor no X1?": só vídeo, sem áudio (node scripts/render.mjs ../../fichas/x1/x1-01.json) */}
+    <Composition
+      id="X1"
+      component={X1Video}
+      schema={x1Schema}
+      defaultProps={x1Schema.parse(exemploX1)}
+      fps={FPS}
+      width={LARGURA_X1}
+      height={ALTURA_X1}
+      durationInFrames={300}
+      calculateMetadata={({ props }) => {
+        const x = x1Schema.parse(props);
+        const { marcacoes, total } = marcacoesX1(x);
+        return { durationInFrames: total, props: { ...x, marcacoes } };
+      }}
+    />
+    <Still
+      id="ThumbX1"
+      component={ThumbX1}
+      defaultProps={{ x: x1Schema.parse(exemploX1) }}
+      width={LARGURA_X1}
+      height={ALTURA_X1}
+      calculateMetadata={({ props }) => ({ props: { x: x1Schema.parse(props.x) } })}
     />
     {/* thumbnails do YouTube: node scripts/thumb.mjs <ficha pronta ou longo>.json */}
     <Still
