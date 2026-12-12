@@ -1,0 +1,137 @@
+{
+  "id": "2026-w51-04",
+  "semana": "2026-w51",
+  "posicao": 4,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Felipe Clemente",
+    "clube": "Gama",
+    "posicao": "Centroavante",
+    "idade": 27
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "21",
+      "rotulo": "GOLS PELO GAMA",
+      "sub": "EM 32 JOGOS EM 2026",
+      "alerta": "O GOIÁS DEVOLVEU",
+      "narracao": "Vinte e um gols em trinta e dois jogos pelo Gama… e o Goiás devolveu. Esse é o Felipe Clemente, vinte e sete anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "BASE",
+          "linha1": "Roma e Atalanta",
+          "linha2": "na Itália"
+        },
+        {
+          "ano": "2018",
+          "linha1": "Sub-20 do América-MG"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Artilheiro do Candangão",
+          "linha2": "e da Série D",
+          "destaque": true
+        },
+        {
+          "ano": "AGO 26",
+          "linha1": "Emprestado ao Goiás",
+          "linha2": "na Série B"
+        }
+      ],
+      "narracao": "Cresceu no interior de São Paulo e passou pela base de Roma e Atalanta, na Itália. Em dois mil e dezoito, foi para o sub-vinte do América Mineiro. Neste ano, explodiu no Gama."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "ARTILHEIROS DA D",
+      "sub": "SÉRIE D 2026: 96 CLUBES",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Felipe Clemente",
+          "valor": 11,
+          "destaque": true
+        },
+        {
+          "nome": "Rian Santana",
+          "valor": 11,
+          "destaque": false
+        },
+        {
+          "nome": "Kauã Maranhão",
+          "valor": 10,
+          "destaque": false
+        },
+        {
+          "nome": "Michel Douglas",
+          "valor": 10,
+          "destaque": false
+        }
+      ],
+      "narracao": "Campeão e artilheiro do Candangão, com nove gols. Na Série D, onze, empatado com o Rian Santana no topo de uma edição com noventa e seis clubes."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "DEPOIS DO INTERESSE DO GOIÁS",
+      "grande": "2029",
+      "linha": "CONTRATO RENOVADO COM O GAMA",
+      "narracao": "O Gama sabia o que tinha: depois do interesse do Goiás em março, renovou com ele até janeiro de dois mil e vinte e nove.",
+      "nota": "até janeiro"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Goiás: 2 gols em 13 jogos",
+        "Muitas vezes no banco"
+      ],
+      "narracao": "O ponto fraco: no Goiás, na Série B, foram dois gols em treze jogos, muitas vezes saindo do banco."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "DE VOLTA AO GAMA",
+      "preco": "ATÉ 2029",
+      "tag": "Gama na Série C 2027",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Ele volta ao Gama para a Série C. Para tirar de lá, só negociando. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Wikipedia — 2026 Campeonato Brasileiro Série D (96 clubes, artilharia e final)",
+      "url": "https://en.wikipedia.org/wiki/2026_Campeonato_Brasileiro_S%C3%A9rie_D"
+    },
+    {
+      "titulo": "Mais Goiás — Goiás acerta com artilheiro da Série D (11 gols; 21 em 32 pelo Gama; renovação até 2029)",
+      "url": "https://www.maisgoias.com.br/esportes/futebol/futebol-goiano/goias-esporte-clube/goias-acerta-artilheiro-serie-d-clube-vai-quitar-transfer-ban-quinta-20/"
+    },
+    {
+      "titulo": "Mais Goiás — 'maior clube da minha carreira', diz reforço do Goiás (27 anos)",
+      "url": "https://www.maisgoias.com.br/esportes/futebol/futebol-goiano/goias-esporte-clube/maior-clube-da-minha-carreira-o-time-vai-brigar-la-em-cima-diz-reforco-do-goias/"
+    },
+    {
+      "titulo": "Lance! — América-MG contrata atacante que veio da Itália para o sub-20",
+      "url": "https://www.lance.com.br/america-mineiro/america-contrata-atacante-que-veio-italia-para-sub.html"
+    },
+    {
+      "titulo": "Correio Braziliense (Drible de Corpo) — Gama campeão do Candangão; Clemente artilheiro com 9 gols",
+      "url": "https://blogs.correiobraziliense.com.br/dribledecorpo/gama-o-real-madrid-do-df-15-motivos-do-15o-titulo-no-candangao/"
+    },
+    {
+      "titulo": "Distrito do Esporte — Gama confirma retorno de Felipe Clemente (2 gols em 13 jogos pelo Goiás)",
+      "url": "https://distritodoesporte.com/gama-confirma-retornos-felipe-clemente-ramon-2027/"
+    },
+    {
+      "titulo": "Esporte Goiano — Felipe Clemente e a opção do Goiás",
+      "url": "https://esportegoiano.com.br/camisa-pesada-felipe-clemente-enaltece-goias-diz-pronto-fazer-gols"
+    }
+  ]
+}

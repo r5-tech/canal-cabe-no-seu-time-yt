@@ -1,0 +1,117 @@
+{
+  "id": "2026-w51-08",
+  "semana": "2026-w51",
+  "posicao": 8,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Calazans",
+    "clube": "Uberlândia",
+    "posicao": "Meia-atacante",
+    "idade": 30
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "36,5 mil",
+      "rotulo": "TORCEDORES NA FINAL",
+      "sub": "E O GOL DO TÍTULO FOI DELE",
+      "alerta": "EX-FLUMINENSE E SÃO PAULO",
+      "narracao": "Trinta e seis mil e quinhentos torcedores no Parque do Sabiá… e o gol do título saiu de um ex-Fluminense e São Paulo. Esse é o Calazans, trinta anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2015",
+          "linha1": "Estreia na Europa",
+          "linha2": "Slovan Liberec (Tchéquia)"
+        },
+        {
+          "ano": "15-19",
+          "linha1": "Fluminense",
+          "linha2": "36 jogos"
+        },
+        {
+          "ano": "2019",
+          "linha1": "São Paulo",
+          "linha2": "só 4 jogos"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Uberlândia",
+          "linha2": "campeão da Série D",
+          "destaque": true
+        }
+      ],
+      "narracao": "Cria de Xerém, estreou como profissional emprestado ao Slovan Liberec, na República Tcheca. Pelo Fluminense, trinta e seis jogos. No São Paulo, só quatro. Depois, rodou bastante."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "SEMIFINAL, JOGO DE IDA",
+      "grande": "1 x 0",
+      "linha": "GOL DELE CONTRA O EX-CLUBE",
+      "narracao": "Na semifinal, pegou o ABC, clube que tinha deixado no começo do ano. Fez o gol da vitória por um a zero na ida.",
+      "nota": "o ABC, que ele deixou em 2026"
+    },
+    {
+      "tipo": "destaque",
+      "topo": "FINAL, JOGO DE VOLTA",
+      "grande": "32'",
+      "linha": "O EMPATE QUE VALEU A TAÇA",
+      "narracao": "Na final, o ASA saiu na frente. Aos trinta e dois minutos, escanteio do Tomas Bastos… e o Calazans empatou. Uberlândia campeão.",
+      "nota": "escanteio de Tomas Bastos"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "0 gols em 12 jogos de Série A",
+        "Carreira de passagens curtas"
+      ],
+      "narracao": "O ponto fraco: na Série A, foram doze jogos e nenhum gol. E a carreira é de passagens curtas."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "UBERLÂNDIA NA SÉRIE C",
+      "preco": "30 ANOS",
+      "tag": "Posou com a camisa de 2027",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Ele já posou com a camisa de dois mil e vinte e sete do Uberlândia. Decidiu na semifinal e na final… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "CBF — Uberlândia é campeão da Série D 2026 (1 x 1 na volta, 36,5 mil no Parque do Sabiá)",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-d/a/uberlandia-e-campeao-da-serie-d-2026"
+    },
+    {
+      "titulo": "CBF — título da Série D eleva o Uberlândia a bicampeão nacional",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-d/a/titulo-da-serie-d-eleva-o-uberlandia-a-bicampeao-nacional"
+    },
+    {
+      "titulo": "Wikipedia — Marcos Calazans (nascimento, carreira, jogos de Série A)",
+      "url": "https://en.wikipedia.org/wiki/Marcos_Calazans"
+    },
+    {
+      "titulo": "Esporte Goiano — Goiatuba anuncia atacante ex-Fluminense e São Paulo (Slovan Liberec; 36 jogos no Flu)",
+      "url": "https://esportegoiano.com.br/goiatuba-anuncia-atacante-ex-fluminense-sao-paulo-disputa-serie-d/"
+    },
+    {
+      "titulo": "Agora RN — Calazans marca contra o ABC na ida da semifinal",
+      "url": "https://agorarn.com.br/esporte/calazans-acusa-abc-de-nao-pagar-salario/"
+    },
+    {
+      "titulo": "Paranaíba+ — Uberlândia campeão da Série D: escanteio de Tomas Bastos e gol de Calazans",
+      "url": "https://paranaibamais.com.br/esportes/uberlandia-esporte-e-campeao-da-serie-d-de-2026-relembre-campanha/"
+    },
+    {
+      "titulo": "Alô Uberlândia — uniformes de 2027 apresentados com Calazans, Tomas Bastos e Kayke",
+      "url": "https://www.alouberlandia.com/uberlandia-apresenta-uniformes-para-2027-com-simbolo-do-titulo-da-serie-d/"
+    }
+  ]
+}

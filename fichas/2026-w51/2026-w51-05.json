@@ -1,0 +1,119 @@
+{
+  "id": "2026-w51-05",
+  "semana": "2026-w51",
+  "posicao": 5,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Rian Santana",
+    "clube": "Ceará",
+    "posicao": "Atacante",
+    "idade": 25
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "11",
+      "rotulo": "GOLS: ARTILHEIRO DA D",
+      "sub": "E CHEGOU COMO LATERAL",
+      "alerta": "EM 2025, FEZ SÓ 4 GOLS",
+      "narracao": "Onze gols e a artilharia da Série D… para quem chegou ao CSA como lateral-direito. Esse é o Rian Santana, vinte e cinco anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "BASE",
+          "linha1": "Athletico-PR",
+          "linha2": "e Adraus"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Três clubes",
+          "linha2": "4 gols em 26 jogos"
+        },
+        {
+          "ano": "2026",
+          "linha1": "CSA: da lateral",
+          "linha2": "para o ataque",
+          "destaque": true
+        },
+        {
+          "ano": "SET 26",
+          "linha1": "Gol da vitória",
+          "linha2": "pelo Ceará na Série B"
+        }
+      ],
+      "narracao": "Formado no Athletico-Paranaense, rodou bastante. Em dois mil e vinte e cinco, foram quatro gols em vinte e seis jogos. No CSA, o técnico Moacir Júnior tirou ele da lateral e colocou no ataque."
+    },
+    {
+      "tipo": "numero",
+      "valor": 25,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "PARTICIPAÇÕES EM GOL",
+      "sub": "18 gols e 7 assistências em 2026",
+      "narracao": "Dezoito gols e sete assistências no ano. Na Série D, onze gols e três assistências em vinte jogos."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "ESTREIA NA SÉRIE B",
+      "grande": "<50 MIN",
+      "linha": "PARA O 1º GOL PELO CEARÁ",
+      "narracao": "No Ceará, precisou de menos de cinquenta minutos em campo para marcar: o gol da vitória sobre o Novorizontino.",
+      "nota": "2 a 1 sobre o Novorizontino"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "1 gol em 314 min no Ceará",
+        "Só uma temporada goleadora"
+      ],
+      "narracao": "O ponto fraco: foi um gol em trezentos e catorze minutos pelo Ceará, quase sempre vindo do banco. E é uma temporada só de gols."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO COM O CEARÁ",
+      "preco": "ATÉ 2027",
+      "tag": "Opção de mais um ano",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Tem contrato com o Ceará até dezembro de dois mil e vinte e sete. Artilheiro da D buscando espaço na B… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Wikipedia — 2026 Campeonato Brasileiro Série D (96 clubes, artilharia e final)",
+      "url": "https://en.wikipedia.org/wiki/2026_Campeonato_Brasileiro_S%C3%A9rie_D"
+    },
+    {
+      "titulo": "Lance! — atacante do Ceará fecha 2026 com 25 participações em gols e artilharia da Série D",
+      "url": "https://www.lance.com.br/futebol-nacional/atacante-do-ceara-fecha-2026-com-25-participacoes-em-gols-e-artilharia-da-serie-d.html"
+    },
+    {
+      "titulo": "NE45 — CSA contrata atacante Rian Santana (base do Athletico-PR e Adraus)",
+      "url": "https://ne45.com.br/2025/12/05/csa-contrata-atacante-rian-santana/"
+    },
+    {
+      "titulo": "Gazetaweb — CSA oficializa Rian Santana (4 gols em 26 jogos em 2025)",
+      "url": "https://www.gazetaweb.com/noticias/esportes/alagoano/csa-oficializa-contratacao-do-atacante-rian-santana-ex-sergipe-859581"
+    },
+    {
+      "titulo": "Ubiratã Online — chegou como lateral e virou atacante com Moacir Júnior",
+      "url": "https://ubirataonline.com.br/artilheiro-do-csa-na-temporada-rian-santana-e-anunciado-oficialmente-como-novo-reforco-do-ceara-para-o-restante-do-ano/"
+    },
+    {
+      "titulo": "Diário do Nordeste — primeiro gol pelo Ceará com menos de 50 minutos jogados",
+      "url": "https://diariodonordeste.verdesmares.com.br/jogada/rian-santana-marcou-primeiro-gol-pelo-ceara-com-menos-de-50-minutos-jogados-1.3792590"
+    },
+    {
+      "titulo": "Diário do Nordeste — contrato com o Ceará até dezembro de 2027, com opção",
+      "url": "https://diariodonordeste.verdesmares.com.br/jogada/rian-santana-ja-tem-data-para-ser-jogador-do-ceara-confira-1.3786449"
+    }
+  ]
+}

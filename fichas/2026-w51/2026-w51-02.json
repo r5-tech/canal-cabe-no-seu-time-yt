@@ -1,0 +1,123 @@
+{
+  "id": "2026-w51-02",
+  "semana": "2026-w51",
+  "posicao": 2,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Alex Bruno",
+    "clube": "ASA (emp. Vitória)",
+    "posicao": "Centroavante",
+    "idade": 27
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "R$ 10 MI",
+      "rotulo": "É QUANTO O ASA PEDE",
+      "sub": "POR 100% DOS DIREITOS",
+      "alerta": "O ASA RECUSOU O VITÓRIA",
+      "narracao": "Dez milhões de reais. É quanto o ASA pede por um centroavante de Série D… e acabou de recusar o Vitória. Esse é o Alex Bruno, vinte e sete anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "BASE",
+          "linha1": "Vitória das Tabocas-PE"
+        },
+        {
+          "ano": "23-25",
+          "linha1": "Plaza Colonia",
+          "linha2": "no Uruguai"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Artilheiro do ASA",
+          "linha2": "acesso à Série C",
+          "destaque": true
+        },
+        {
+          "ano": "AGO 26",
+          "linha1": "Emprestado ao Vitória",
+          "linha2": "estreia na Série A"
+        }
+      ],
+      "narracao": "Formado no Vitória das Tabocas, em Pernambuco, passou três temporadas no Uruguai, no Plaza Colonia, antes de chegar ao ASA."
+    },
+    {
+      "tipo": "numero",
+      "valor": 24,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "GOLS PELO ASA",
+      "sub": "e 4 assistências em 34 jogos",
+      "narracao": "Vinte e quatro gols e quatro assistências em trinta e quatro jogos. Em agosto, igualava o Pedro, do Flamengo, em gols no ano."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "SÉRIE D, CONTRA O GOIATUBA",
+      "grande": "ACESSO",
+      "linha": "O GOL QUE LEVOU O ASA À C",
+      "narracao": "O gol do acesso do ASA à Série C foi dele. Athletico, Sport e CRB sondaram… e ele escolheu o Vitória.",
+      "nota": "Athletico, Sport e CRB sondaram"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Série A: 95 minutos",
+        "6 jogos, só 1 como titular"
+      ],
+      "narracao": "O ponto fraco: na Série A, não aconteceu. Seis jogos, um como titular, noventa e cinco minutos no total."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "ASA PEDE POR 100%",
+      "preco": "R$ 10 MI",
+      "tag": "Vitória: 60% por R$ 4 mi",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O contrato com o ASA vai até dois mil e vinte e nove. Para levar, no mínimo metade, por cinco milhões. Cabe no seu time?",
+      "conversao": "mínimo: 50% por R$ 5 mi"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "TNH1 — Alex Bruno volta ao ASA após empréstimo ao Vitória (contrato até 2029; proposta recusada em 08/12)",
+      "url": "https://www.tnh1.com.br/noticia/nid/alex-bruno-volta-ao-asa-apos-emprestimo-ao-vitoria-entenda-o-cenario/"
+    },
+    {
+      "titulo": "TNH1 — ASA esclarece situação de Alex Bruno (R$ 10 mi por 100%; mínimo 50% por R$ 5 mi)",
+      "url": "https://www.tnh1.com.br/noticia/nid/asa-esclarece-situacao-do-atacante-alex-bruno-emprestado-ao-vitoria/"
+    },
+    {
+      "titulo": "Bahia Notícias — ASA divulga valores para o Vitória comprar Alex Bruno (60% por R$ 4 mi; 6 jogos e 95 min na Série A)",
+      "url": "https://www.bahianoticias.com.br/esportes/vitoria/31792-asa-divulga-valores-para-vitoria-comprar-alex-bruno-saiba-mais"
+    },
+    {
+      "titulo": "A Tarde — ASA confirma saída de um dos artilheiros do Brasil (24 gols e 4 assistências em 34 jogos; gol do acesso)",
+      "url": "https://atarde.com.br/esportes/ecvitoria/asa-confirma-saida-de-um-dos-artilheiros-do-brasil-rumo-ao-vitoria-1398955"
+    },
+    {
+      "titulo": "Bahia Notícias — ASA anuncia saída de Alex Bruno (mesmos gols de Pedro no ano)",
+      "url": "https://www.bahianoticias.com.br/esportes/vitoria/31420-asa-anuncia-saida-de-alex-bruno-rumo-ao-vitoria-saiba-detalhes"
+    },
+    {
+      "titulo": "Bahia Notícias — Alex Bruno revela sondagens de Athletico-PR e Sport",
+      "url": "https://www.bahianoticias.com.br/esportes/vitoria/31534-alex-bruno-revela-sondagens-de-athletico-pr-e-sport-antes-de-acertar-com-o-vitoria"
+    },
+    {
+      "titulo": "Correio — Vitória acerta com um dos artilheiros do Brasil (base no Vitória das Tabocas)",
+      "url": "https://www.correio24horas.com.br/esportes/vitoria-da-chapeu-em-rival-nordestino-e-acerta-com-um-dos-artilheiros-do-brasil-em-2026-0826"
+    },
+    {
+      "titulo": "CBF — ficha de Alex Bruno (nascimento)",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/atletas/campeonato-brasileiro/serie-d/2026/642984"
+    }
+  ]
+}

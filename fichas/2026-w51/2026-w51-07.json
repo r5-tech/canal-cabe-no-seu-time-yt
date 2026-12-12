@@ -1,0 +1,118 @@
+{
+  "id": "2026-w51-07",
+  "semana": "2026-w51",
+  "posicao": 7,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Ramon",
+    "clube": "Gama",
+    "posicao": "Atacante",
+    "idade": 26
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "9",
+      "rotulo": "GOLS NA SÉRIE D",
+      "sub": "PELO GAMA, AOS 26 ANOS",
+      "alerta": "CUIABÁ DEVOLVEU ANTES DA HORA",
+      "narracao": "Nove gols na Série D… e o Cuiabá devolveu antes da hora. Esse é o Ramon, do Gama, vinte e seis anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "AOS 18",
+          "linha1": "Profissional no Betis",
+          "linha2": "de Itabirito"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Titular na final",
+          "linha2": "do Candangão"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Gama sobe",
+          "linha2": "para a Série C",
+          "destaque": true
+        }
+      ],
+      "narracao": "Virou profissional aos dezoito anos, no Betis de Itabirito. No Gama, foi titular na final do Candangão de dois mil e vinte e cinco."
+    },
+    {
+      "tipo": "numero",
+      "valor": 13,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "GOLS PELO GAMA",
+      "sub": "em 34 jogos em 2026",
+      "narracao": "Neste ano, treze gols em trinta e quatro jogos pelo Gama. Nove deles na Série D."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "DUPLA COM FELIPE CLEMENTE",
+      "grande": "51%",
+      "linha": "DOS GOLS DO GAMA NO ANO",
+      "narracao": "E tem mais: ele e o Felipe Clemente fizeram trinta e quatro dos sessenta e seis gols do Gama no ano. Contra o Luverdense, fez dois na goleada de quatro a zero.",
+      "nota": "34 de 66 gols"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Cuiabá: 6 jogos vindo do banco",
+        "Empréstimo encerrado cedo"
+      ],
+      "narracao": "O ponto fraco: no Cuiabá, na Série B, foram seis jogos, todos entrando no segundo tempo. E o empréstimo acabou antes do previsto."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "DE VOLTA AO GAMA",
+      "preco": "SÉRIE C",
+      "tag": "Confirmado para 2027",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O Gama já confirmou ele para a Série C de dois mil e vinte e sete. Driblador, gosta do enfrentamento… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Wikipedia — 2026 Campeonato Brasileiro Série D (96 clubes, artilharia e final)",
+      "url": "https://en.wikipedia.org/wiki/2026_Campeonato_Brasileiro_S%C3%A9rie_D"
+    },
+    {
+      "titulo": "Muvuca Popular — Cuiabá busca no Gama um dos artilheiros da Série D (9 gols)",
+      "url": "https://www.muvucapopular.com.br/2026/08/20/cuiaba-busca-no-gama-um-dos-artilheiros-da-serie-d-para-reforcar-o-ataque/"
+    },
+    {
+      "titulo": "Olhar Esportivo — Ramon, ex-Gama, anunciado pelo Cuiabá (nascimento, Betis de Itabirito, Foz do Iguaçu)",
+      "url": "https://www.olharesportivo.com.br/ramon-ex-gama-%C3%A9-anunciado-como-novo-refor%C3%A7o-do-cuiab%C3%A1"
+    },
+    {
+      "titulo": "Distrito do Esporte — Gama confirma retornos de Felipe Clemente e Ramon para 2027 (13 gols em 34 jogos; 34 de 66 gols)",
+      "url": "https://distritodoesporte.com/gama-confirma-retornos-felipe-clemente-ramon-2027/"
+    },
+    {
+      "titulo": "Correio Braziliense (Drible de Corpo) — Gama, o Real Madrid do DF: Ramon titular na final de 2025",
+      "url": "https://blogs.correiobraziliense.com.br/dribledecorpo/gama-o-real-madrid-do-df-15-motivos-do-15o-titulo-no-candangao/"
+    },
+    {
+      "titulo": "Jornal de Brasília — Gama goleia o Luverdense por 4 a 0 na Série D",
+      "url": "https://jornaldebrasilia.com.br/torcida/serie-d-com-gol-de-bicicleta-gama-goleia-luverdense-e-amplia-vantagem-na-lideranca/"
+    },
+    {
+      "titulo": "Só Notícias — Cuiabá antecipa saída de Ramon",
+      "url": "https://www.sonoticias.com.br/esportes/cuiaba-rescinde-com-fabio-gomes-e-antecipa-saidas-de-pepe-e-ramon/"
+    },
+    {
+      "titulo": "Destaque Cuiabá — Ramon se apresenta: 'gosto do drible, gosto do enfrentamento'",
+      "url": "https://destaquecuiaba.com.br/cuiaba-apresenta-ramon-e-gustavo-busatto-para-sequencia-da-serie-b/"
+    }
+  ]
+}

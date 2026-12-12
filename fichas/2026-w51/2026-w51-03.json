@@ -1,0 +1,113 @@
+{
+  "id": "2026-w51-03",
+  "semana": "2026-w51",
+  "posicao": 3,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Tomas Bastos",
+    "clube": "Uberlândia",
+    "posicao": "Meia",
+    "idade": 34
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "15",
+      "rotulo": "GOLS + ASSISTÊNCIAS",
+      "sub": "NA SÉRIE D 2026",
+      "alerta": "PAGOU A MULTA PARA SAIR DO CAXIAS",
+      "narracao": "Quinze participações em gol na Série D… depois de pagar a multa para sair do Caxias. Esse é o Tomas Bastos, trinta e quatro anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2014",
+          "linha1": "15 gols em 26 jogos",
+          "linha2": "pelo Boa Esporte"
+        },
+        {
+          "ano": "2015",
+          "linha1": "Chega ao Botafogo"
+        },
+        {
+          "ano": "24-26",
+          "linha1": "Caxias",
+          "linha2": "97 jogos"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Uberlândia",
+          "linha2": "campeão da Série D",
+          "destaque": true
+        }
+      ],
+      "narracao": "Em dois mil e catorze, fez quinze gols em vinte e seis jogos pelo Boa Esporte e chegou ao Botafogo. Fez noventa e sete jogos pelo Caxias… e em fevereiro trocou a Série C pela Série D."
+    },
+    {
+      "tipo": "numero",
+      "valor": 93,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "%",
+      "rotulo": "DOS MINUTOS POSSÍVEIS",
+      "sub": "1.852 de 1.980 na Série D",
+      "narracao": "Jogou os vinte e dois jogos do campeão: noventa e três por cento dos minutos possíveis. Nove gols, cinco deles no mata-mata, e seis assistências."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NA SEMI E NA FINAL",
+      "grande": "DECISIVO",
+      "linha": "DA VAGA NA FINAL À TAÇA",
+      "narracao": "Na semifinal, fez o gol que levou o Uberlândia à decisão. Na final, cobrou o escanteio do empate que valeu a taça."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "34 anos",
+        "Nunca se firmou na elite"
+      ],
+      "narracao": "O ponto fraco: trinta e quatro anos. E nunca se firmou na elite."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "UBERLÂNDIA NA SÉRIE C",
+      "preco": "CAMISA 10",
+      "tag": "Posou com a camisa de 2027",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Ele já posou com a camisa de dois mil e vinte e sete do Uberlândia. Meia que decide em mata-mata… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Justiça Desportiva — os números de Tomas Bastos no título do Uberlândia (22 jogos, 1.852 min, 9 gols, 6 assistências)",
+      "url": "https://justicadesportiva.com.br/futebol/veja-numeros-tocantinense-tomas-bastos-campanha-titulo-uberlandia/"
+    },
+    {
+      "titulo": "Wikipedia — Tomas Bastos (Boa Esporte 2014, Botafogo, Caxias)",
+      "url": "https://en.wikipedia.org/wiki/Tomas_Bastos"
+    },
+    {
+      "titulo": "Rádio Caxias — Caxias anuncia saída de Tomas Bastos (97 jogos; pagou a multa)",
+      "url": "https://www.radiocaxias.com.br/caxias-anuncia-saida-do-meia-tomas-bastos/"
+    },
+    {
+      "titulo": "Paranaíba+ — gol da classificação na semi e escanteio do empate na final",
+      "url": "https://paranaibamais.com.br/esportes/uberlandia-esporte-e-campeao-da-serie-d-de-2026-relembre-campanha/"
+    },
+    {
+      "titulo": "Alô Uberlândia — uniformes de 2027 com Tomas Bastos",
+      "url": "https://www.alouberlandia.com/uberlandia-apresenta-uniformes-para-2027-com-simbolo-do-titulo-da-serie-d/"
+    },
+    {
+      "titulo": "CBF — Uberlândia é campeão da Série D 2026 (1 x 1 na volta, 36,5 mil no Parque do Sabiá)",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-d/a/uberlandia-e-campeao-da-serie-d-2026"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "2026-w51-06",
+  "semana": "2026-w51",
+  "posicao": 6,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Michel Douglas",
+    "clube": "ASA",
+    "posicao": "Centroavante",
+    "idade": 34
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "10",
+      "rotulo": "GOLS NA SÉRIE D",
+      "sub": "POR DOIS CLUBES",
+      "alerta": "CHEGOU AO ASA COMO RESERVA",
+      "narracao": "Dez gols na mesma Série D… por dois clubes diferentes. E no segundo, ele chegou como reserva. Esse é o Michel Douglas, trinta e quatro anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2013",
+          "linha1": "Estreia na Série A",
+          "linha2": "com gol pela Portuguesa"
+        },
+        {
+          "ano": "2018",
+          "linha1": "5 gols na Série B",
+          "linha2": "pelo CSA"
+        },
+        {
+          "ano": "2018",
+          "linha1": "Vai para Portugal",
+          "linha2": "Desportivo das Aves"
+        },
+        {
+          "ano": "2026",
+          "linha1": "CSE e ASA",
+          "linha2": "vice da Série D",
+          "destaque": true
+        }
+      ],
+      "narracao": "Estreou na Série A pela Portuguesa, com gol. Pelo CSA, fez cinco na Série B e foi para Portugal, no Aves."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS NA SÉRIE D",
+      "sub": "2026, POR CLUBE",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "ASA (12 jogos)",
+          "valor": 7,
+          "destaque": true
+        },
+        {
+          "nome": "CSE",
+          "valor": 3,
+          "destaque": false
+        }
+      ],
+      "narracao": "Na Série D deste ano: três gols pelo CSE na primeira fase. Contratado pelo ASA como reserva do Alex Bruno, herdou a vaga e fez mais sete em doze jogos."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "FINAL CONTRA O UBERLÂNDIA",
+      "grande": "GOL",
+      "linha": "DE CABEÇA NO PARQUE DO SABIÁ",
+      "narracao": "Na final, abriu o placar de cabeça, diante de trinta e seis mil e quinhentos torcedores no Parque do Sabiá. Não bastou: o ASA ficou com o vice.",
+      "nota": "diante de 36,5 mil torcedores"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "34 anos",
+        "Na Europa: 0 gols em 5 jogos"
+      ],
+      "narracao": "O ponto fraco: trinta e quatro anos. E na Europa, foram cinco jogos sem gol."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "O ASA RENOVOU",
+      "preco": "RENOVADO",
+      "tag": "Até o fim do Alagoano 2027",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O ASA renovou com ele até o fim do Alagoano de dois mil e vinte e sete. Contrato curto, centroavante de área… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "BR104 — ASA renova com Michel Douglas (10 gols na Série D; 34 anos; até o fim do Alagoano 2027)",
+      "url": "https://www.br104.com.br/esporte/cidades/mais-um-asa-renova-contrato-com-michel-douglas-para-proxima-temporada"
+    },
+    {
+      "titulo": "Futebol Interior — ASA encaminha renovação do atacante (7 gols em 12 jogos pelo ASA)",
+      "url": "https://www.futebolinterior.com.br/asa-encaminha-renovacao-atacante/"
+    },
+    {
+      "titulo": "Wikipedia — Michel Douglas (Portuguesa 2013, CSA, Aves)",
+      "url": "https://en.wikipedia.org/wiki/Michel_Douglas"
+    },
+    {
+      "titulo": "TNH1 — de saída para a Europa, Michel se despede do CSA (5 gols na Série B 2018)",
+      "url": "https://www.tnh1.com.br/noticia/nid/de-saida-para-a-europa-michel-se-despede-do-csa-clube-aguarda-pagamento/"
+    },
+    {
+      "titulo": "CBF — Uberlândia é campeão da Série D 2026 (1 x 1 na volta, 36,5 mil no Parque do Sabiá)",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-d/a/uberlandia-e-campeao-da-serie-d-2026"
+    },
+    {
+      "titulo": "Tribuna do Sertão — ASA é vice-campeão da Série D",
+      "url": "https://tribunadosertao.com.br/esportes/2026/09/13/978277-asa-e-vice-campeao-da-serie-d"
+    }
+  ]
+}

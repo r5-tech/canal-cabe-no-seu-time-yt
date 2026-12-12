@@ -1,0 +1,125 @@
+{
+  "id": "2026-w51-01",
+  "semana": "2026-w51",
+  "posicao": 1,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Kauã Maranhão",
+    "clube": "Náutico",
+    "posicao": "Centroavante",
+    "idade": 22
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "10",
+      "rotulo": "GOLS EM 12 JOGOS",
+      "sub": "NA SÉRIE D 2026",
+      "alerta": "TEM SÓ 22 ANOS",
+      "narracao": "Dez gols em doze jogos de Série D… com vinte e dois anos. Esse é o Kauã Maranhão. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2019",
+          "linha1": "Chega ao sub-15",
+          "linha2": "do Náutico"
+        },
+        {
+          "ano": "2022",
+          "linha1": "Sobe ao profissional"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Emprestado ao Piauí"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Campeão piauiense",
+          "linha2": "e goleador da Série D",
+          "destaque": true
+        }
+      ],
+      "narracao": "Nascido em Balsas, no Maranhão, é cria do Náutico. Subiu em dois mil e vinte e dois, não engrenou… e foi emprestado ao Piauí."
+    },
+    {
+      "tipo": "numero",
+      "valor": 16,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "GOLS PELO PIAUÍ",
+      "sub": "em 29 jogos e título estadual",
+      "narracao": "Lá, virou outro jogador: dezesseis gols em vinte e nove jogos e o título piauiense. Na Série D, sete gols nos cinco primeiros jogos."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "EM MAIO, NO BRASIL",
+      "grande": "3º",
+      "linha": "MAIOR ARTILHEIRO DO PAÍS",
+      "narracao": "Em maio, era o terceiro maior artilheiro do Brasil no ano: atrás só do Alex Choco e do Pedro, do Flamengo.",
+      "nota": "atrás só de Alex Choco e Pedro"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Antes: 2 gols em 21 jogos",
+        "Explodiu na 4ª divisão"
+      ],
+      "narracao": "O ponto fraco: antes do empréstimo, foram dois gols em vinte e um jogos pelo Náutico. A explosão foi na quarta divisão."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO COM O NÁUTICO",
+      "preco": "ATÉ 2027",
+      "tag": "Até agosto de 2027",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "De volta, já marcou na Série B. Contrato com o Náutico até agosto de dois mil e vinte e sete. Vinte e dois anos… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Wikipedia — 2026 Campeonato Brasileiro Série D (96 clubes, artilharia e final)",
+      "url": "https://en.wikipedia.org/wiki/2026_Campeonato_Brasileiro_S%C3%A9rie_D"
+    },
+    {
+      "titulo": "Diario de Pernambuco — Náutico ganha reforço do artilheiro da Série D (10 gols em 12 jogos; 16 em 29 pelo Piauí; 2 em 21 antes; 22 anos)",
+      "url": "https://www.diariodepernambuco.com.br/esportes-dp/nautico/2026/07/11717972-nautico-ganha-reforco-do-artilheiro-da-serie-d-para-a-sequencia-da-temporada.html"
+    },
+    {
+      "titulo": "Imirante — maranhense lidera artilharia da Série D (Balsas; sub-15 do Náutico em 2019; 3º artilheiro do Brasil)",
+      "url": "https://imirante.com/esporte/sao-luis/2026/05/12/maranhense-lidera-artilharia-da-serie-d-2026-e-se-destaca-entre-goleadores-do-brasil"
+    },
+    {
+      "titulo": "NE45 — emprestado pelo Náutico, Kauã Maranhão tem 7 gols em 5 jogos pelo Piauí",
+      "url": "https://ne45.com.br/2026/05/08/emprestado-nautico-kaua-maranhao-piaui/"
+    },
+    {
+      "titulo": "Portal O Dia — autor dos gols do Piauí na vitória sobre o Tirol na estreia",
+      "url": "https://portalodia.com/blogs/piaui/fui-premiado-celebra-autor-dos-gols-do-piaui-na-vitoria-sobre-o-tirol-na-estreia-da-serie-d-456249.html"
+    },
+    {
+      "titulo": "Diario de Pernambuco — Náutico acerta empréstimo de Kauan Maranhão ao Piauí (out/2025)",
+      "url": "https://www.diariodepernambuco.com.br/esportes-dp/nautico/2025/10/11698988-nautico-acerta-emprestimo-do-atacante-kauan-maranhao-ao-piaui.html"
+    },
+    {
+      "titulo": "Folha PE — Kauan Maranhão renova com o Náutico até agosto de 2027",
+      "url": "https://www.folhape.com.br/esportes/kauan-maranhao-nautico/400955/"
+    },
+    {
+      "titulo": "Folha PE — 'mais cascudo', Kauã celebra retorno ao Náutico (gols na Série B)",
+      "url": "https://www.folhape.com.br/esportes/mais-cascudo-kaua-celebra-retorno-ao-nautico/503129/"
+    },
+    {
+      "titulo": "Diario de Pernambuco — quem tem contrato com o Náutico para 2027",
+      "url": "https://www.diariodepernambuco.com.br/esportes-dp/nautico/2026/11/11729287-confira-quem-tem-contrato-possiveis-renovacoes-e-saidas-do-elenco-do-nautico-para-2027.html"
+    }
+  ]
+}

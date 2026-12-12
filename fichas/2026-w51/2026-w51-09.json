@@ -1,0 +1,111 @@
+{
+  "id": "2026-w51-09",
+  "semana": "2026-w51",
+  "posicao": 9,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Guilherme Nogueira",
+    "clube": "Uberlândia (emp. Capivariano)",
+    "posicao": "Goleiro",
+    "idade": 27
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "9",
+      "rotulo": "GOLS SOFRIDOS",
+      "sub": "EM 15 JOGOS NA SÉRIE D",
+      "alerta": "O CAMPEÃO NÃO VAI FICAR COM ELE",
+      "narracao": "Nove gols sofridos em quinze jogos… e o goleiro do campeão da Série D já está de saída. Esse é o Guilherme Nogueira, vinte e sete anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "BASE",
+          "linha1": "Formado na Ponte Preta",
+          "linha2": "Linense, Inter, Primavera"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Campeão da A2 Paulista",
+          "linha2": "pelo Capivariano"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Emprestado ao Cuiabá",
+          "linha2": "na Série B"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Titular no Uberlândia",
+          "linha2": "campeão da Série D",
+          "destaque": true
+        }
+      ],
+      "narracao": "Cria da Ponte Preta. Em dois mil e vinte e cinco, foi campeão da A2 pelo Capivariano e ganhou chance no Cuiabá, na Série B. Emprestado ao Uberlândia… virou titular do campeão."
+    },
+    {
+      "tipo": "numero",
+      "valor": 24,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "JOGOS NO ANO",
+      "sub": "todos como titular",
+      "narracao": "No ano, foram vinte e quatro jogos… todos como titular."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "SEMIFINAL, EM NATAL",
+      "grande": "FECHOU",
+      "linha": "O GOL NO FIM CONTRA O ABC",
+      "narracao": "Na volta da semifinal, em Natal, o ABC pressionou no fim… e ele fechou o gol. O empate em um a um levou o Uberlândia à final.",
+      "nota": "1 a 1 e vaga na final"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Pouco destaque na Série B",
+        "Rodagem de estadual e D"
+      ],
+      "narracao": "O ponto fraco: no Cuiabá, na Série B, quase não apareceu. A rodagem dele é de estadual e de Série D."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VOLTA AO CAPIVARIANO",
+      "preco": "EM 2027",
+      "tag": "Goleiro de 1,90 m",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O empréstimo acabou, e o Capivariano já confirmou a volta dele para dois mil e vinte e sete. Um metro e noventa, campeão nacional… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Jornal O Semanário — Capivariano confirma retorno de Guilherme Nogueira (15 jogos e 9 gols sofridos na Série D; 24 jogos no ano)",
+      "url": "https://www.jornalosemanario.com.br/capivariano-confirma-retornos-de-daniel-baianinho-e-guilherme-nogueira-para-a-temporada-2027/"
+    },
+    {
+      "titulo": "Futebol Interior — Uberlândia anuncia goleiros para a Série D (formado na Ponte Preta)",
+      "url": "https://www.futebolinterior.com.br/uberlandia-anuncia-goleiros-serie-d/"
+    },
+    {
+      "titulo": "Olhar Esportivo — Cuiabá contrata goleiro campeão da Série A2 Paulista (1,90 m)",
+      "url": "https://www.olharesportivo.com.br/cuiab%C3%A1-contrata-goleiro-campe%C3%A3o-da-s%C3%A9rie-a2-paulista-para-a-s%C3%A9rie-b"
+    },
+    {
+      "titulo": "Hoje em Dia — Uberlândia garante vaga na decisão; Guilherme Nogueira fechou a meta",
+      "url": "https://www.hojeemdia.com.br/esportes/uberlandia-garante-vaga-na-decis-o-e-e-o-quarto-clube-mineiro-a-disputar-a-final-da-serie-d-1.1131046"
+    },
+    {
+      "titulo": "Agora RN — ABC empata com o Uberlândia e fica fora da final",
+      "url": "https://agorarn.com.br/ultimas/abc-empata-uberlandia-fora-final-serie-d/"
+    }
+  ]
+}

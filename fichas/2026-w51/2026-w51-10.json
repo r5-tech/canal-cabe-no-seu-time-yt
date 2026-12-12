@@ -1,0 +1,127 @@
+{
+  "id": "2026-w51-10",
+  "semana": "2026-w51",
+  "posicao": 10,
+  "tema": "Top 10 da Série D 2026",
+  "cor": "azul",
+  "jogador": {
+    "nome": "Alex Choco",
+    "clube": "Luverdense (anunciado p/ 2027)",
+    "posicao": "Atacante"
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "21",
+      "rotulo": "GOLS EM 2026",
+      "sub": "JÁ FOI ARTILHEIRO DO BRASIL",
+      "alerta": "SÓ 6 FORA DO ESTADUAL",
+      "narracao": "Vinte e um gols em dois mil e vinte e seis… e em abril ele era o artilheiro do Brasil. Esse é o Alex Choco. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2024",
+          "linha1": "Joga no futebol amador",
+          "linha2": "Novo Mundo, em Curitiba"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Chega ao Bataguassu",
+          "linha2": "no Mato Grosso do Sul"
+        },
+        {
+          "ano": "ABR 26",
+          "linha1": "19 gols no ano",
+          "linha2": "artilheiro do Brasil",
+          "destaque": true
+        }
+      ],
+      "narracao": "Em dois mil e vinte e quatro, ele jogava futebol amador em Curitiba. Foi para o Bataguassu… e em abril já tinha dezenove gols, mais que qualquer um no país."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS POR CLUBE",
+      "sub": "2026: 21 GOLS EM 30 JOGOS",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Bataguassu (15 j)",
+          "valor": 15,
+          "destaque": true
+        },
+        {
+          "nome": "Operário-MS (11 j)",
+          "valor": 5,
+          "destaque": false
+        },
+        {
+          "nome": "CRAC (4 j)",
+          "valor": 1,
+          "destaque": false
+        }
+      ],
+      "narracao": "Agora, olha a divisão. Quinze gols em quinze jogos pelo Bataguassu, no estadual. Pelo Operário, cinco em onze. No CRAC, um gol em quatro."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NA SÉRIE D, PELO CRAC",
+      "grande": "VIRADA",
+      "linha": "GOL DE EMPATE CONTRA O TREZE",
+      "narracao": "Pelo menos esse gol pelo CRAC valeu muito: foi o empate na virada sobre o Treze, no mata-mata.",
+      "nota": "mata-mata, jogo de ida"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "15 dos 21 gols no estadual",
+        "6 gols em 15 jogos depois"
+      ],
+      "narracao": "O ponto fraco: quinze dos vinte e um gols saíram no estadual. Por Operário e CRAC, foram seis em quinze jogos."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "ANUNCIADO PARA 2027",
+      "preco": "LUVERDENSE",
+      "tag": "Operário: vínculo até 2028",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Para dois mil e vinte e sete, o Luverdense já anunciou o Alex Choco. Artilheiro de verdade… ou só de estadual? Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Canaã Notícias — Luverdense contrata Alex Choco após 21 gols na temporada (15 no Bataguassu, 5 no Operário, 1 no CRAC)",
+      "url": "https://www.canaanoticias.com.br/esporte/luverdense-contrata-alex-choco-apos-21-gols-na-temporada.html"
+    },
+    {
+      "titulo": "Olhar Esportivo — Luverdense anuncia Alex Choco para 2027",
+      "url": "https://www.olharesportivo.com.br/luverdense-anuncia-contrata%C3%A7%C3%A3o-do-atacante-alex-choco-para-a-temporada-2027"
+    },
+    {
+      "titulo": "Metrópoles — Alex Choco, do Operário-MS, é o artilheiro do Brasil",
+      "url": "https://www.metropoles.com/esportes/serie-d-zeroum-alex-choco-do-operario-ms-e-o-artilheiro-do-brasil"
+    },
+    {
+      "titulo": "Band — artilheiro do Brasil faz hat-trick e chega a 19 gols no ano",
+      "url": "https://www.band.com.br/esportes/artilheiro-do-brasil-faz-hat-trick-e-chega-a-19-gols-no-ano"
+    },
+    {
+      "titulo": "Um Dois Esportes — artilheiro do Brasil jogou futebol amador em Curitiba",
+      "url": "https://www.umdoisesportes.com.br/futebol-paranaense/artilheiro-brasil-2026-paranaense-jogou-futebol-amador-curitiba/"
+    },
+    {
+      "titulo": "Midiamax — Operário empresta Alex Choco ao CRAC; contrato até abril de 2028",
+      "url": "https://midiamax.com.br/esportes/2026/fora-serie-d-operario-empresta-alex-choco-robinho-crac-go/"
+    },
+    {
+      "titulo": "Mais Goiás — com gols de Choco e Robinho, CRAC vira sobre o Treze",
+      "url": "https://www.maisgoias.com.br/esportes/futebol/futebol-goiano/com-gols-de-choco-e-robinho-crac-vira-sobre-o-treze-e-abre-vantagem-na-serie-d/"
+    }
+  ]
+}
