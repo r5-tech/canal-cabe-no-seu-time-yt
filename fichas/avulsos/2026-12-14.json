@@ -1,0 +1,130 @@
+{
+  "id": "avulso-2026-12-14",
+  "semana": "2026-w51",
+  "avulso": true,
+  "publicarEm": "2026-12-14",
+  "tema": "Rescisão na Justiça",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "André",
+    "clube": "Corinthians",
+    "posicao": "Volante",
+    "idade": 20
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "€ 15 MI",
+      "rotulo": "PROPOSTA DO NAPOLI",
+      "sub": "VOLANTE DE 20 ANOS",
+      "alerta": "PEDIU RESCISÃO NA JUSTIÇA",
+      "narracao": "Quinze milhões de euros do Napoli… e o volante pediu rescisão na Justiça. Esse é o André, do Corinthians, vinte anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2025",
+          "linha1": "Estreia no profissional",
+          "linha2": "cria do Corinthians"
+        },
+        {
+          "ano": "NOV 26",
+          "linha1": "Convocado por Ancelotti",
+          "linha2": "jogou contra Japão e Singapura"
+        },
+        {
+          "ano": "DEZ 26",
+          "linha1": "Pede rescisão",
+          "linha2": "na Justiça do Trabalho",
+          "destaque": true
+        }
+      ],
+      "narracao": "Cria do Corinthians, estreou no fim de dois mil e vinte e cinco. Neste ano virou titular… e em novembro foi convocado pelo Ancelotti."
+    },
+    {
+      "tipo": "numero",
+      "valor": 44,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "JOGOS EM 2026",
+      "sub": "6 gols e 2 assistências",
+      "narracao": "Na segunda temporada como profissional, foram quarenta e quatro jogos, seis gols e duas assistências."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "PROPOSTAS (€ MI)",
+      "sub": "PELO ANDRÉ EM 2026",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Napoli",
+          "valor": 15,
+          "destaque": true
+        },
+        {
+          "nome": "Olympiacos (recusada)",
+          "valor": 10
+        }
+      ],
+      "narracao": "O Olympiacos ofereceu dez milhões de euros, e o Corinthians recusou. Agora o Napoli chegou a quinze."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "POR QUE A RESCISÃO",
+      "grande": "FGTS",
+      "linha": "5 MESES SEM DEPÓSITO",
+      "nota": "+ salários e direitos de imagem",
+      "narracao": "O motivo: salários atrasados, cinco meses de FGTS sem depósito e direitos de imagem em aberto. Dias antes, o Yuri Alberto fez o mesmo."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "2 temporadas de profissional",
+        "A Justiça ainda não decidiu"
+      ],
+      "narracao": "O ponto fraco: são só duas temporadas de profissional. E a Justiça ainda não decidiu."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "NAPOLI OFERECE",
+      "preco": "€ 15 MI",
+      "conversao": "≈ R$ 93 milhões",
+      "tag": "Contrato até 2029",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Contrato até dois mil e vinte e nove. Mas, se a rescisão sair, o Corinthians pode perder o André sem receber nada. Cabe ou não cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Metrópoles — após Yuri Alberto, André pede rescisão com o Corinthians (09/12/2026; convocação e jogos contra Japão e Singapura)",
+      "url": "https://www.metropoles.com/esportes/apos-yuri-alberto-andre-pede-rescisao-de-contrato-com-o-corinthians"
+    },
+    {
+      "titulo": "ESPN — André comunica interesse em rescisão (44 jogos, 6 gols e 2 assistências; Napoli €15 mi)",
+      "url": "https://www.espn.com.br/futebol/corinthians/artigo/_/id/17618622/andre-comunica-corinthians-interesse-rescisao-pede-reuniao-definir-futuro"
+    },
+    {
+      "titulo": "Band — André pede rescisão na Justiça (contrato até 2029; ~R$ 93 mi; FGTS e direitos de imagem)",
+      "url": "https://www.band.com.br/esportes/futebol/times/corinthians/andre-pede-rescisao-na-justica-e-abala-financas-do-corinthians-entenda"
+    },
+    {
+      "titulo": "Gazeta Esportiva — André entra na Justiça (cria do clube, estreia em 2025, Ancelotti, Olympiacos €10 mi recusada)",
+      "url": "https://www.gazetaesportiva.com/times/corinthians/andre-entra-na-justica-e-pede-rescisao-unilateral-de-contrato-com-o-corinthians/"
+    },
+    {
+      "titulo": "Exame — André pode sair de graça? (FGTS de cinco meses; Justiça do Trabalho ainda não decidiu)",
+      "url": "https://exame.com/esporte/andre-pode-sair-do-corinthians-de-graca-clube-teme-perder-negociacao-milionaria-entenda/"
+    }
+  ],
+  "capa": {
+    "grande": "€ 15 MI",
+    "linha": "E PEDIU RESCISÃO"
+  }
+}
