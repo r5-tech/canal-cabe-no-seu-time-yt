@@ -1,0 +1,106 @@
+{
+  "id": "2026-w52-07",
+  "semana": "2026-w52",
+  "posicao": 7,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "Fagner",
+    "clube": "Cruzeiro",
+    "posicao": "Lateral-direito",
+    "idade": 37
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "+800",
+      "rotulo": "JOGOS NA CARREIRA",
+      "sub": "578 PELO CORINTHIANS",
+      "alerta": "O CRUZEIRO NÃO RENOVOU",
+      "narracao": "Mais de oitocentos jogos na carreira… e o Cruzeiro decidiu não renovar. Esse é o Fagner, lateral-direito de trinta e sete anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "barras",
+      "titulo": "JOGOS POR CLUBE",
+      "sub": "NA CARREIRA",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Corinthians",
+          "valor": 578,
+          "destaque": true
+        },
+        {
+          "nome": "Vasco",
+          "valor": 178
+        },
+        {
+          "nome": "Cruzeiro",
+          "valor": 54
+        },
+        {
+          "nome": "Wolfsburg",
+          "valor": 30
+        }
+      ],
+      "narracao": "Foram quinhentos e setenta e oito jogos pelo Corinthians, cento e setenta e oito pelo Vasco e trinta pelo Wolfsburg, da Alemanha. Com dois Brasileirões e três Paulistas."
+    },
+    {
+      "tipo": "numero",
+      "valor": 6,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "ASSISTÊNCIAS EM 2026",
+      "sub": "em 37 jogos pelo Cruzeiro",
+      "narracao": "E não é só currículo. Em dois mil e vinte e seis, ele fez trinta e sete jogos pelo Cruzeiro, com seis assistências."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "LIBERTADORES 2026",
+      "grande": "1 GOL",
+      "linha": "CONTRA O BOCA, NA BOMBONERA",
+      "nota": "o único dele no ano",
+      "narracao": "O único gol do ano? Contra o Boca Juniors, na Bombonera, pela Libertadores. E ainda foi campeão mineiro."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "37 anos",
+        "Contusão grave em 2025",
+        "Perdeu espaço no 2º semestre"
+      ],
+      "narracao": "O ponto fraco: a idade. Uma contusão grave em dois mil e vinte e cinco tirou ele de campo por meses… e, no segundo semestre deste ano, perdeu espaço."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO ATÉ DEZ/2026",
+      "preco": "DE GRAÇA",
+      "tag": "Saída oficial em 10/12",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "A saída foi oficializada no dia dez de dezembro. Sem multa, sem taxa de transferência. Um ano de experiência na sua lateral… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "No Ataque — quem sai e quem fica no Cruzeiro (54 jogos; em 2026, 37 jogos, 1 gol e 6 assistências; gol na Bombonera; 11/12/2026)",
+      "url": "https://noataque.com.br/futebol/brasileirao-serie-a/time/cruzeiro/noticia/2026/12/11/quem-sai-e-quem-fica-cruzeiro-definira-situacao-de-jogadores-em-fim-de-contrato/"
+    },
+    {
+      "titulo": "Lance! — Fagner completa 800 jogos na carreira (578 Corinthians, 178 Vasco, 30 Wolfsburg)",
+      "url": "https://www.lance.com.br/cruzeiro/fagner-completa-800-jogos-na-carreira-em-estreia-no-cruzeiro.html"
+    },
+    {
+      "titulo": "Folha PE — rescisão com o Corinthians (2 Brasileiros e 3 Paulistas)",
+      "url": "https://www.folhape.com.br/esportes/corinthians-acerta-rescisao-com-fagner/459649/"
+    },
+    {
+      "titulo": "CNN Brasil — Cruzeiro encaminha saída de Fagner (contusão em 2025, Mineiro 2026, perda de espaço)",
+      "url": "https://www.cnnbrasil.com.br/esportes/futebol/cruzeiro/cruzeiro-encaminha-saida-de-fagner-e-busca-reforco-para-a-posicao/"
+    }
+  ]
+}

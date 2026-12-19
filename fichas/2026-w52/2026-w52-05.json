@@ -1,0 +1,121 @@
+{
+  "id": "2026-w52-05",
+  "semana": "2026-w52",
+  "posicao": 5,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "Everaldo",
+    "clube": "Bahia (emp. Fluminense)",
+    "posicao": "Centroavante",
+    "idade": 35
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "40 GOLS",
+      "rotulo": "PELO MESMO CLUBE",
+      "sub": "EM 149 JOGOS",
+      "alerta": "DOIS CONTRATOS NO FIM",
+      "narracao": "Quarenta gols pelo mesmo clube… e dois contratos acabando juntos. Esse é o Everaldo, centroavante do Bahia, emprestado pelo Fluminense. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2019",
+          "linha1": "Chapecoense",
+          "linha2": "19 gols"
+        },
+        {
+          "ano": "2023",
+          "linha1": "Chega ao Bahia",
+          "linha2": "começo da era City"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Vai para o Fluminense"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Volta ao Bahia",
+          "linha2": "por empréstimo",
+          "destaque": true
+        }
+      ],
+      "narracao": "Em dois mil e dezenove, fez dezenove gols pela Chapecoense e foi para o Japão. Voltou para ser um dos primeiros reforços do Bahia na era do Grupo City."
+    },
+    {
+      "tipo": "numero",
+      "valor": 13,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "ASSISTÊNCIAS NO BAHIA",
+      "sub": "além dos 40 gols",
+      "narracao": "Somando as duas passagens, são cento e quarenta e nove jogos, quarenta gols e treze assistências. E dois títulos baianos."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS POR CLUBE",
+      "sub": "BAHIA X FLUMINENSE",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Bahia (149 jogos)",
+          "valor": 40,
+          "destaque": true
+        },
+        {
+          "nome": "Fluminense (62 jogos)",
+          "valor": 9
+        }
+      ],
+      "narracao": "Agora compara. No Bahia, quarenta gols. No Fluminense, nove… em sessenta e dois jogos. Diferença enorme."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "35 anos",
+        "Perdeu espaço com Ceni",
+        "9 gols em 62 jogos no Flu"
+      ],
+      "narracao": "O ponto fraco: tem trinta e cinco anos e perdeu espaço com o Rogério Ceni. E, fora de Salvador, a última passagem foi bem mais fraca."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "EMPRÉSTIMO E CONTRATO",
+      "preco": "DE GRAÇA",
+      "tag": "Os dois vencem em dez/2026",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O empréstimo termina agora, e o contrato com o Fluminense também. Se ninguém renovar, ele sai sem custo. Centroavante rodado, quarenta gols num clube só… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "BNews — Bahia descarta renovação de Ademir e Everaldo (149 jogos, 40 gols, 13 assistências; 04/12/2026)",
+      "url": "https://www.bnews.com.br/noticias/esporte/fora-dos-planos-bahia-descarta-renovacao-e-dupla-de-atacantes-e-liberada-para-procurar-outros-clubes.html"
+    },
+    {
+      "titulo": "Terra — Bahia anuncia o retorno de Everaldo (62 jogos e 9 gols no Fluminense; empréstimo e contrato até o fim de 2026)",
+      "url": "https://www.terra.com.br/esportes/futebol/mercado-da-bola/bahia-anuncia-o-retorno-do-atacante-everaldo-que-estava-no-fluminense,723afea1c175355f43e82768e9c13beegs7dt86b.html"
+    },
+    {
+      "titulo": "ecbahia.com — saída projetada no fim do empréstimo (Fluminense pode renovar ou encerrar o vínculo)",
+      "url": "https://www.ecbahia.com/mercado/everaldo-deve-sair-bahia-dezembro"
+    },
+    {
+      "titulo": "Esporte Clube Bahia — perfil de Everaldo (nascimento em 05/07/1991; 19 gols pela Chapecoense em 2019; Kashima Antlers)",
+      "url": "https://www.esporteclubebahia.com.br/player/everaldo/"
+    },
+    {
+      "titulo": "Alô Alô Bahia — quem não fica no Bahia para 2027 (era City, títulos baianos)",
+      "url": "https://aloalobahia.com/esportes/2026/12/04/alem-de-everton-ribeiro-outros-tres-jogadores-nao-ficam-no-bahia-para-2027-veja-lista/"
+    }
+  ]
+}

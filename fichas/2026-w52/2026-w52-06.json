@@ -1,0 +1,118 @@
+{
+  "id": "2026-w52-06",
+  "semana": "2026-w52",
+  "posicao": 6,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "André Ramalho",
+    "clube": "Corinthians",
+    "posicao": "Zagueiro",
+    "idade": 34
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "R$ 0",
+      "rotulo": "É O CUSTO EM JANEIRO",
+      "sub": "ZAGUEIRO CAMPEÃO",
+      "alerta": "MAS O SALÁRIO ASSUSTA",
+      "narracao": "Um zagueiro campeão da Copa do Brasil por zero real… mas com um salário que assusta. Esse é o André Ramalho, do Corinthians. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2024",
+          "linha1": "Campeão holandês",
+          "linha2": "pelo PSV"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Copa do Brasil",
+          "linha2": "pelo Corinthians"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Supercopa do Brasil",
+          "linha2": "pelo Corinthians",
+          "destaque": true
+        }
+      ],
+      "narracao": "Ele foi campeão holandês pelo PSV e chegou de graça ao Corinthians em dois mil e vinte e quatro. Depois vieram o Paulista, a Copa do Brasil e a Supercopa."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "JOGOS POR ANO",
+      "sub": "PELO CORINTHIANS",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "2024",
+          "valor": 29
+        },
+        {
+          "nome": "2025",
+          "valor": 44,
+          "destaque": true
+        },
+        {
+          "nome": "2026",
+          "valor": 23
+        }
+      ],
+      "narracao": "Em dois mil e vinte e cinco, foram quarenta e quatro jogos. Neste ano, só vinte e três dos sessenta e quatro do time."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "SONDAGENS EM DEZEMBRO",
+      "grande": "3 CLUBES",
+      "linha": "VASCO, ATLÉTICO-MG E GRÊMIO",
+      "nota": "empresário confirmou contatos",
+      "narracao": "Mesmo assim, tem fila: Vasco, Atlético Mineiro e Grêmio sondaram o zagueiro de trinta e quatro anos."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Perdeu a vaga em 2026",
+        "Salário: cerca de R$ 850 mil"
+      ],
+      "narracao": "O ponto fraco: perdeu a vaga para o Gabriel Paulista. E o salário fica perto de oitocentos e cinquenta mil reais por mês."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO ATÉ 31/12/2026",
+      "preco": "DE GRAÇA",
+      "tag": "Salário de ~R$ 850 mil/mês",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O contrato acaba no dia trinta e um. Até meados de dezembro, não havia conversa aberta para renovar. De graça na compra… caro no salário. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Terra/RTI — André Ramalho na mira de rivais (PSV, salário de R$ 850 mil, jogos por ano; 02/11/2026)",
+      "url": "https://www.terra.com.br/esportes/corinthians/andre-ramalho-deixa-o-corinthians-e-entra-na-mira-de-rivais-veja-interessados,cc5822e53ef8e7e8daae00a7973c5301mjf0aru1.html"
+    },
+    {
+      "titulo": "Meu Timão — enquete sobre a renovação (23 dos 64 jogos em 2026, títulos, Gabriel Paulista; 06/12/2026)",
+      "url": "https://www.meutimao.com.br/noticias-do-corinthians/545573/fiel-se-divide-e-deseja-a-nao-renovacao-de-contrato-com-zagueiro"
+    },
+    {
+      "titulo": "Mix Vale — sondagens de Vasco, Atlético-MG e Grêmio (02/12/2026)",
+      "url": "https://www.mixvale.com.br/2026/12/02/andre-ramalho-do-corinthians-recebe-sondagens-de-vasco-atletico-mg-e-gremio-para-2027/"
+    },
+    {
+      "titulo": "Terra — jogadores que podem deixar o Corinthians em 2027 (contrato até 31/12, sem conversas abertas; 14/12/2026)",
+      "url": "https://www.terra.com.br/esportes/corinthians/yuri-alberto-andre-breno-bidon-carrillo-jesse-lingard-andre-ramalho-allan-e-mais-os-14-jogadores-que-podem-deixar-o-corinthians-em-2027,22af1169c3ab066c298c53154926c6dbug07f7qx.html"
+    }
+  ],
+  "capa": {
+    "grande": "R$ 0",
+    "linha": "MAS O SALÁRIO ASSUSTA"
+  }
+}

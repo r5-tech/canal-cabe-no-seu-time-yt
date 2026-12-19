@@ -1,0 +1,113 @@
+{
+  "id": "2026-w52-09",
+  "semana": "2026-w52",
+  "posicao": 9,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "Yannick Bolasie",
+    "clube": "Livre (ex-Chapecoense)",
+    "posicao": "Atacante"
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "+50",
+      "rotulo": "JOGOS PELA SELEÇÃO",
+      "sub": "DA RD CONGO",
+      "alerta": "LIVRE NO MERCADO",
+      "narracao": "Mais de cinquenta jogos pela seleção da República Democrática do Congo… e está livre no mercado brasileiro. Esse é o Yannick Bolasie. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2024",
+          "linha1": "Criciúma",
+          "linha2": "8 gols em 36 jogos"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Cruzeiro",
+          "linha2": "4 gols em 33 jogos"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Chapecoense",
+          "linha2": "3 gols em 34 jogos",
+          "destaque": true
+        }
+      ],
+      "narracao": "Ele jogou no Crystal Palace e no Everton, na Inglaterra. Chegou ao Brasil pelo Criciúma, passou pelo Cruzeiro… e em janeiro virou reforço da Chapecoense."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS + ASSIST.",
+      "sub": "POR TEMPORADA NO BRASIL",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Criciúma 2024",
+          "valor": 12,
+          "destaque": true
+        },
+        {
+          "nome": "Cruzeiro 2025",
+          "valor": 7
+        },
+        {
+          "nome": "Chapecoense 2026",
+          "valor": 6
+        }
+      ],
+      "narracao": "Agora, olha a curva. No Criciúma, doze participações em gol. No Cruzeiro, sete. Na Chapecoense, seis."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "COPA DO BRASIL 2026",
+      "grande": "1 GOL",
+      "linha": "DECISIVO CONTRA O BOTAFOGO",
+      "nota": "Chape foi às oitavas",
+      "narracao": "O melhor momento do ano foi na Copa do Brasil: gol contra o Botafogo, decisivo para levar a Chapecoense às oitavas de final."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Produção em queda desde 2024",
+        "Rebaixado com a Chapecoense"
+      ],
+      "narracao": "O ponto fraco: a produção caiu ano após ano. Na Chapecoense, chegou como a contratação do ano, ficou abaixo do esperado… e o time foi rebaixado."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "RESCINDIU EM NOVEMBRO",
+      "preco": "DE GRAÇA",
+      "tag": "Livre desde 12/11/2026",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O contrato ia até dezembro, mas foi encerrado em novembro, em comum acordo. Nem precisa esperar a virada do ano. Aposta de experiência… ou nome do passado? Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Rádio Itatiaia — Bolasie rescinde com a Chapecoense (34 jogos, 3 gols, 3 assistências; 12/11/2026)",
+      "url": "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/futebol-do-sul/chapecoense/ex-cruzeiro-rescinde-com-clube-rebaixado-a-serie-b-e-fica-livre-no-mercado/"
+    },
+    {
+      "titulo": "No Ataque — ex-atacante do Cruzeiro fica livre no mercado (33 jogos, 4 gols e 3 assistências no Cruzeiro)",
+      "url": "https://noataque.com.br/futebol/time/cruzeiro/noticia/2026/11/13/ex-atacante-do-cruzeiro-deixa-clube-rebaixado-e-fica-livre-no-mercado/"
+    },
+    {
+      "titulo": "Brasileirao.com.br — Bolasie sai da Chape rebaixada (Criciúma: 36 jogos, 8 gols, 4 assistências; gol no Botafogo; custo-benefício)",
+      "url": "https://www.brasileirao.com.br/ex-atacante-do-cruzeiro-bolasie-sai-da-chape-rebaixada-gol-na-copa-se-destaca"
+    },
+    {
+      "titulo": "Sportbuzz — Chapecoense anuncia Bolasie (Crystal Palace, Everton, mais de 50 jogos pela RD Congo)",
+      "url": "https://sportbuzz.com.br/futebol/2026/01/11/chapecoense-anuncia-bolasie-ex-cruzeiro-como-reforco/"
+    }
+  ]
+}

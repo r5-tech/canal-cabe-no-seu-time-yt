@@ -1,0 +1,102 @@
+{
+  "id": "2026-w52-10",
+  "semana": "2026-w52",
+  "posicao": 10,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "Fabrizio Angileri",
+    "clube": "Corinthians",
+    "posicao": "Lateral-esquerdo",
+    "idade": 32
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "7 DE 8",
+      "rotulo": "JOGOS COMO TITULAR",
+      "sub": "COM O SEEDORF",
+      "alerta": "CONTRATO SÓ ATÉ 31/12",
+      "narracao": "Titular em sete dos oito primeiros jogos do Seedorf no Corinthians… e o contrato acaba no dia trinta e um. Esse é o Fabrizio Angileri. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2019",
+          "linha1": "Chega ao River Plate",
+          "linha2": "4 títulos até 2022"
+        },
+        {
+          "ano": "2022",
+          "linha1": "Vai para o Getafe",
+          "linha2": "Espanha"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Chega ao Corinthians",
+          "linha2": "sem custo",
+          "destaque": true
+        }
+      ],
+      "narracao": "Argentino de trinta e dois anos, ganhou quatro títulos no River Plate, passou pelo Getafe… e chegou de graça ao Corinthians em dois mil e vinte e cinco."
+    },
+    {
+      "tipo": "numero",
+      "valor": 63,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "JOGOS NO CORINTHIANS",
+      "sub": "42 como titular",
+      "narracao": "São sessenta e três jogos pelo clube, quarenta e dois como titular. E duas taças: Paulista e Copa do Brasil."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "QUEM JÁ SONDOU",
+      "grande": "4 CLUBES",
+      "linha": "DO BRASIL FIZERAM CONTATO",
+      "nota": "México e Argentina também",
+      "narracao": "Quatro clubes brasileiros já sondaram. E o Santos prepara uma oferta, segundo a imprensa."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "1 gol em 63 jogos",
+        "Reserva em parte de 2026"
+      ],
+      "narracao": "O ponto fraco: ataca pouco para um lateral. Um gol e cinco assistências em sessenta e três jogos. E, antes do Seedorf, era reserva em boa parte do ano."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO ATÉ 31/12/2026",
+      "preco": "DE GRAÇA",
+      "tag": "Corinthians quer renovar",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O Corinthians quer renovar, mas até o dia dezesseis não tinha feito proposta. Se não assinar, em janeiro ele sai de graça. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Meu Timão — Corinthians abre conversas para renovar com Angileri (63 jogos, 42 como titular; 7 de 8 com Seedorf; 08/12/2026)",
+      "url": "https://www.meutimao.com.br/noticias-do-corinthians/545654/corinthians-abre-conversas-para-renovar-contrato-de-fabrizio-angileri-lateral-quer-permanecer"
+    },
+    {
+      "titulo": "Meu Timão — perfil do jogador (idade, River Plate, Getafe, títulos, gols e assistências)",
+      "url": "https://www.meutimao.com.br/jogador-do-corinthians/fabrizio-angileri"
+    },
+    {
+      "titulo": "Diário do Grande ABC — jogador recebe sondagens e pode deixar o Corinthians de graça (16/12/2026)",
+      "url": "https://www.dgabc.com.br/Noticia/4374629/jogador-recebe-sondagens-e-pode-deixar-corinthians-de-graca"
+    },
+    {
+      "titulo": "Bolavip — Santos prepara oferta por Angileri (08/12/2026)",
+      "url": "https://br.bolavip.com/santos/neymar-pai-aprova-e-santos-prepara-oferta-por-angileri"
+    }
+  ]
+}

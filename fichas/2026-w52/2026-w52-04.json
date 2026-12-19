@@ -1,0 +1,117 @@
+{
+  "id": "2026-w52-04",
+  "semana": "2026-w52",
+  "posicao": 4,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "Igor Gomes",
+    "clube": "Atlético-MG",
+    "posicao": "Meia",
+    "idade": 27
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "195",
+      "rotulo": "JOGOS PELO ATLÉTICO-MG",
+      "sub": "AOS 27 ANOS",
+      "alerta": "O CLUBE NÃO VAI RENOVAR",
+      "narracao": "Cento e noventa e cinco jogos por um gigante, com vinte e sete anos… e o clube não vai renovar. Esse é o Igor Gomes, do Atlético Mineiro. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2018",
+          "linha1": "Sobe ao profissional",
+          "linha2": "no São Paulo"
+        },
+        {
+          "ano": "2023",
+          "linha1": "Chega ao Atlético-MG"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Tricampeão mineiro",
+          "linha2": "2023, 2024 e 2025",
+          "destaque": true
+        }
+      ],
+      "narracao": "Formado no São Paulo, subiu em dois mil e dezoito. Chegou ao Atlético em dois mil e vinte e três e ganhou três Campeonatos Mineiros seguidos."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "JOGOS POR ANO",
+      "sub": "PELO ATLÉTICO-MG",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "2023",
+          "valor": 53
+        },
+        {
+          "nome": "2024",
+          "valor": 46
+        },
+        {
+          "nome": "2025",
+          "valor": 60,
+          "destaque": true
+        },
+        {
+          "nome": "2026",
+          "valor": 36
+        }
+      ],
+      "narracao": "Olha a regularidade: cinquenta e três jogos, depois quarenta e seis, depois sessenta. E neste ano caiu para trinta e seis."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "QUEM ESTÁ DE OLHO",
+      "grande": "BAHIA",
+      "linha": "QUER O MEIA PARA 2027",
+      "nota": "Ceni treinou ele no São Paulo",
+      "narracao": "O Bahia negocia, segundo a imprensa. O Rogério Ceni já treinou ele no São Paulo. O Grêmio também consultou, em julho."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Nunca foi titular absoluto",
+        "13 gols em 195 jogos"
+      ],
+      "narracao": "O ponto fraco: nunca se firmou como titular absoluto. E meia que faz treze gols em cento e noventa e cinco jogos decide pouco."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO ATÉ 31/12/2026",
+      "preco": "DE GRAÇA",
+      "tag": "Bahia negocia",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O contrato acaba no dia trinta e um. Ele é o mais novo desta lista. O Bahia saiu na frente… mas cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "No Ataque — Atlético decide não renovar com Igor Gomes (195 jogos, 13 gols, 13 assistências; 07/12/2026)",
+      "url": "https://noataque.com.br/futebol/time/atletico-mg/noticia/2026/12/07/atletico-decide-nao-renovar-com-meia-que-deixara-o-clube-apos-quatro-temporadas/"
+    },
+    {
+      "titulo": "BNews — Bahia busca Igor Gomes (jogos por temporada: 53, 46, 60 e 36; Rogério Ceni; 11/12/2026)",
+      "url": "https://www.bnews.com.br/noticias/esporte/bahia-busca-contratacao-de-meia-defendido-por-rogerio-ceni-faz-o-trabalho-sujo.html"
+    },
+    {
+      "titulo": "Futebol Baiano — negociações avançadas com o Bahia (carreira desde 2018; 11/12/2026)",
+      "url": "https://futebolbaiano.com.br/2026/12/bahia-tem-negociacoes-avancadas-com-meia-do-atletico-mg-afirma-jornalista.html"
+    },
+    {
+      "titulo": "Zona Mista — Grêmio consulta Igor Gomes (20/07/2026)",
+      "url": "https://zonamista.com.br/meia-perde-espaco-no-atletico-mg-e-entra-novamente-no-radar-do-gremio/"
+    }
+  ]
+}

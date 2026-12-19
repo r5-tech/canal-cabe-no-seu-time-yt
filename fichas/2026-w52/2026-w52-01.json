@@ -1,0 +1,114 @@
+{
+  "id": "2026-w52-01",
+  "semana": "2026-w52",
+  "posicao": 1,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "André Luís",
+    "clube": "Vila Nova",
+    "posicao": "Atacante",
+    "idade": 29
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "15",
+      "rotulo": "PARTICIPAÇÕES EM GOL",
+      "sub": "NO ANO DO ACESSO",
+      "alerta": "E O CLUBE NÃO RENOVOU",
+      "narracao": "Quinze participações em gol no ano do acesso à Série A… e o clube não renovou. Esse é o André Luís, do Vila Nova. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2018",
+          "linha1": "Ponte Preta",
+          "linha2": "11 gols em 35 jogos"
+        },
+        {
+          "ano": "2019",
+          "linha1": "Corinthians",
+          "linha2": "só 4 jogos"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Chega ao Vila Nova"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Acesso à Série A",
+          "linha2": "10 gols no ano",
+          "destaque": true
+        }
+      ],
+      "narracao": "Formado no Athletico, foi bem na Ponte Preta e parou no Corinthians, onde quase não jogou. Rodou por Fortaleza, Cuiabá, Coreia do Sul… até achar o gol em Goiânia."
+    },
+    {
+      "tipo": "numero",
+      "valor": 10,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "GOLS EM 2026",
+      "sub": "5 assistências em 42 jogos",
+      "narracao": "Neste ano, foram dez gols e cinco assistências em quarenta e dois jogos."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "SÓ NA SÉRIE B",
+      "grande": "9 GOLS",
+      "linha": "EM 27 JOGOS",
+      "nota": "um a cada três jogos",
+      "narracao": "Nove desses gols saíram na Série B, em vinte e sete jogos. Um gol a cada três partidas… e a temporada mais produtiva da carreira dele."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "2 gols em 36 jogos no Cuiabá",
+        "Fora dos playoffs: lombar"
+      ],
+      "narracao": "O ponto fraco: foi um ano fora da curva. Na última passagem pelo Cuiabá, fez dois gols em trinta e seis jogos. E perdeu os playoffs com dores na lombar."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "O VILA NOVA NÃO RENOVOU",
+      "preco": "DE GRAÇA",
+      "tag": "Sem clube anunciado",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Vinte e nove anos, sem custo de transferência… e nenhum clube anunciado até agora. O achado da semana… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Lance! — André Luís fecha a temporada com dez gols e cinco assistências (42 jogos; 9 gols em 27 jogos na Série B; 30/11/2026)",
+      "url": "https://www.lance.com.br/futebol-nacional/andre-luis-fecha-temporada-com-dez-gols-e-cinco-assistencias-pelo-vila-nova.html"
+    },
+    {
+      "titulo": "Mais Goiás — André Luís não fica no Vila Nova (15 participações, fora dos playoffs por dores na lombar; 01/12/2026)",
+      "url": "https://www.maisgoias.com.br/esportes/futebol/futebol-goiano/vila-nova/andre-luis-nao-fica-no-vila-nova-para-disputa-da-serie-a-jogador-ainda-nao-tem-destino-definido/"
+    },
+    {
+      "titulo": "Mais Goiás — artilheiros de saída (temporada mais produtiva da carreira)",
+      "url": "https://www.maisgoias.com.br/esportes/futebol/mercado-da-bola/artilheiros-de-saida-goias-atletico-e-vila-nova-planejam-novos-ataques-para-2027/"
+    },
+    {
+      "titulo": "Esporte Goiano — André Luís não permanece no Vila para 2027",
+      "url": "https://esportegoiano.com.br/peca-importante-acesso-vila-adre-luis-nao-permacene-clube-2027"
+    },
+    {
+      "titulo": "Diário de Goiás — Vila contrata outro André Luís, ex-Mirassol, e confirma que o de 2026 não renovou (17/12/2026)",
+      "url": "https://diariodegoias.com.br/vila-nova-anuncia-contratacao-de-atacante-que-disputou-a-libertadores-e-a-serie-a-pelo-mirassol/557909/"
+    },
+    {
+      "titulo": "Wikipedia — André Luis (footballer, born 1997) (carreira por clube)",
+      "url": "https://en.wikipedia.org/wiki/Andr%C3%A9_Luis_(footballer,_born_1997)"
+    }
+  ]
+}

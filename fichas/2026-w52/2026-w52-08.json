@@ -1,0 +1,110 @@
+{
+  "id": "2026-w52-08",
+  "semana": "2026-w52",
+  "posicao": 8,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "Gabriel Girotto",
+    "clube": "Livre (ex-Bragantino)",
+    "posicao": "Volante",
+    "idade": 34
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "3 JOGOS",
+      "rotulo": "FALTARAM PARA RENOVAR",
+      "sub": "85 PELO BRAGANTINO",
+      "alerta": "A RENOVAÇÃO ERA AUTOMÁTICA",
+      "narracao": "Faltaram três jogos… só três, para o contrato dele renovar sozinho. Agora está livre no mercado. Esse é o Gabriel Girotto, volante. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2015",
+          "linha1": "Copa do Brasil",
+          "linha2": "pelo Palmeiras"
+        },
+        {
+          "ano": "2016",
+          "linha1": "Campeão brasileiro",
+          "linha2": "pelo Palmeiras"
+        },
+        {
+          "ano": "2017",
+          "linha1": "Campeão brasileiro",
+          "linha2": "pelo Corinthians"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Chega ao Bragantino",
+          "destaque": true
+        }
+      ],
+      "narracao": "Revelado pelo Botafogo, ganhou a Copa do Brasil e o Brasileirão no Palmeiras. Em dois mil e dezessete, foi campeão brasileiro de novo… pelo Corinthians. Depois, Inter e Athletico."
+    },
+    {
+      "tipo": "numero",
+      "valor": 85,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "JOGOS NO BRAGANTINO",
+      "sub": "3 gols em duas temporadas",
+      "narracao": "No Red Bull Bragantino, foram oitenta e cinco jogos e três gols em duas temporadas."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "DE VOLTA AO TIMÃO?",
+      "grande": "2017",
+      "linha": "O ANO DO BRASILEIRÃO",
+      "nota": "ele pensaria em voltar",
+      "narracao": "Ele já disse que pensaria em voltar ao Corinthians. Mas, até o começo de dezembro, não havia notícia de proposta."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "34 anos",
+        "Lesões e banco em 2026"
+      ],
+      "narracao": "O ponto fraco: tem trinta e quatro anos, sofreu com lesões e passou a maior parte de dois mil e vinte e seis no banco."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO NÃO RENOVADO",
+      "preco": "DE GRAÇA",
+      "tag": "Sem custo de transferência",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O Bragantino não acertou a renovação, e o último jogo foi no dia dois de dezembro, contra o Fluminense. Dois Brasileirões no currículo, e sem custo de transferência. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Lance! — Gabriel Girotto deixa o Bragantino e fica livre (85 jogos, 3 gols; faltaram três partidas para a renovação automática; 04/12/2026)",
+      "url": "https://www.lance.com.br/futebol-nacional/ex-corinthians-gabriel-girotto-deixa-o-bragantino-e-fica-livre-no-mercado.html"
+    },
+    {
+      "titulo": "Terra — campeão brasileiro por Corinthians e Palmeiras deixa clube da Série A (banco e lesões em 2026)",
+      "url": "https://www.terra.com.br/esportes/bragantino/campeao-brasileiro-por-corinthians-e-palmeiras-deixa-clube-da-serie-a,cde3c10346e0c76fe7f178e2466a70c7sbl49h20.html"
+    },
+    {
+      "titulo": "É o Time do Povo — Gabriel Girotto pensaria em voltar ao Corinthians (05/12/2026)",
+      "url": "https://eotimedopovo.com.br/2026/12/gabriel-girotto-voltar-corinthians/"
+    },
+    {
+      "titulo": "Wikipedia — Gabriel (footballer, born July 1992)",
+      "url": "https://en.wikipedia.org/wiki/Gabriel_(footballer,_born_July_1992)"
+    }
+  ],
+  "capa": {
+    "grande": "3 JOGOS",
+    "linha": "E ELE TERIA RENOVADO"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "id": "2026-w52-03",
+  "semana": "2026-w52",
+  "posicao": 3,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "Marcinho",
+    "clube": "Livre (ex-Chapecoense)",
+    "posicao": "Meia-atacante",
+    "idade": 31
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "10 GOLS",
+      "rotulo": "NO TIME REBAIXADO",
+      "sub": "EM 50 JOGOS EM 2026",
+      "alerta": "O CONTRATO ACABOU",
+      "narracao": "O time caiu… mas ele fez dez gols no ano e saiu valorizado. Esse é o Marcinho, ex-Chapecoense, trinta e um anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2016",
+          "linha1": "Remo"
+        },
+        {
+          "ano": "2017",
+          "linha1": "São Paulo",
+          "linha2": "por empréstimo"
+        },
+        {
+          "ano": "2021",
+          "linha1": "Botafogo"
+        },
+        {
+          "ano": "2023",
+          "linha1": "Chega à Chapecoense",
+          "linha2": "166 jogos desde então",
+          "destaque": true
+        }
+      ],
+      "narracao": "Ele começou no Remo, passou por São Paulo, Athletico e Botafogo… e só em dois mil e vinte e três achou a casa dele: Chapecó."
+    },
+    {
+      "tipo": "numero",
+      "valor": 166,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "JOGOS PELA CHAPE",
+      "sub": "26 gols e 18 assistências",
+      "narracao": "Foram cento e sessenta e seis jogos, vinte e seis gols e dezoito assistências. É o quinto jogador com mais partidas na história do clube."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "TEMPORADA 2026",
+      "grande": "15",
+      "linha": "PARTICIPAÇÕES EM GOL",
+      "nota": "10 gols e 5 assistências",
+      "narracao": "Só neste ano, dez gols e cinco assistências em cinquenta jogos. Quinze participações diretas, num time que foi rebaixado."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "5 gols em 33 jogos na Série A",
+        "31 anos"
+      ],
+      "narracao": "O ponto fraco: no Brasileirão, foram cinco gols em trinta e três jogos. A outra metade saiu nas outras competições."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "SAIU EM 09/12/2026",
+      "preco": "DE GRAÇA",
+      "tag": "Remo negocia; Flu avalia",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "A saída foi oficializada no dia nove. O Remo fez a oferta mais vantajosa, segundo os bastidores, e o Fluminense avaliou o nome. Até ali, nada assinado. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Diário do Iguaçu — Marcinho e Everton deixam a Chapecoense (166 jogos, 26 gols, 18 assistências; 5º em jogos na história; 09/12/2026)",
+      "url": "https://diregional.com.br/diario-do-iguacu/esporte/chapecoense/2026-12-09-marcinho-e-everton-deixam-arena-e-chapecoense-chega-a-17-saidas"
+    },
+    {
+      "titulo": "DOL — Remo negocia com Marcinho (50 jogos, 10 gols e 5 assistências em 2026; 04/12/2026)",
+      "url": "https://dol.com.br/esporte/remo/970233/de-volta-ao-baenao-remo-negocia-contratacao-do-meia-atacante-marcinho"
+    },
+    {
+      "titulo": "Jornal Cruzeiro — Fluminense tem interesse (5 gols em 33 jogos no Brasileirão; 02/12/2026)",
+      "url": "https://www.jornalcruzeiro.com.br/trends/2026/12/768960-fluminense-tem-interesse-em-atacante-que-foi-rebaixado-no-brasileirao.html"
+    },
+    {
+      "titulo": "Explosão Tricolor — Fluminense avalia Marcinho (02/12/2026)",
+      "url": "https://explosaotricolor.com.br/fluminense-avalia-contratacao-de-marcinho-apos-saida-da-chapecoense/"
+    },
+    {
+      "titulo": "Wikipedia — Marcinho (footballer, born June 1995)",
+      "url": "https://en.wikipedia.org/wiki/Marcinho_(footballer,_born_June_1995)"
+    }
+  ]
+}

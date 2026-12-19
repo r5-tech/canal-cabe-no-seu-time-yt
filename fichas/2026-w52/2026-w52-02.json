@@ -1,0 +1,126 @@
+{
+  "id": "2026-w52-02",
+  "semana": "2026-w52",
+  "posicao": 2,
+  "tema": "Podem sair de graça na virada do ano",
+  "cor": "dourado",
+  "jogador": {
+    "nome": "Ademir",
+    "clube": "Bahia",
+    "posicao": "Ponta-direita",
+    "idade": 31
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "14",
+      "rotulo": "ASSISTÊNCIAS EM 2025",
+      "sub": "LÍDER DO BAHIA",
+      "alerta": "UM ANO DEPOIS, SAI DE GRAÇA",
+      "narracao": "Catorze assistências em dois mil e vinte e cinco… e, um ano depois, pode sair de graça. Esse é o Ademir, ponta do Bahia. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2018",
+          "linha1": "América-MG",
+          "linha2": "32 gols até 2021"
+        },
+        {
+          "ano": "2022",
+          "linha1": "Atlético-MG"
+        },
+        {
+          "ano": "2023",
+          "linha1": "Chega ao Bahia"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Líder de assistências",
+          "linha2": "e campeão do Nordeste",
+          "destaque": true
+        }
+      ],
+      "narracao": "Ele explodiu no América Mineiro, com trinta e dois gols. Passou pelo Atlético e foi um dos primeiros reforços do Grupo City no Bahia."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS + ASSIST.",
+      "sub": "POR ANO NO BAHIA",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "2023",
+          "valor": 9
+        },
+        {
+          "nome": "2024",
+          "valor": 14
+        },
+        {
+          "nome": "2025",
+          "valor": 19,
+          "destaque": true
+        },
+        {
+          "nome": "2026",
+          "valor": 5
+        }
+      ],
+      "narracao": "Agora, a montanha-russa. Nove participações em gol no primeiro ano. Depois, catorze. Depois, dezenove. E neste ano… só cinco."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NA SÉRIE A DE 2025",
+      "grande": "26 DE 30",
+      "linha": "JOGOS COMO TITULAR",
+      "nota": "perdeu a vaga em março de 2026",
+      "narracao": "E não era reserva de luxo: na Série A do ano passado, foi titular em vinte e seis dos trinta jogos."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Perdeu a vaga em março",
+        "Lesão na coxa em agosto",
+        "3 gols em 39 jogos em 2026"
+      ],
+      "narracao": "O ponto fraco é o ano atual. Perdeu a vaga em março, machucou a coxa em agosto… e terminou com três gols em trinta e nove jogos."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO ATÉ DEZ/2026",
+      "preco": "DE GRAÇA",
+      "tag": "Bahia não vai renovar",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O Bahia não vai renovar. Aos trinta e um anos, o seu time levaria o Ademir das catorze assistências… ou o dos três gols? Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "ecbahia.com — fim de ciclo de Ademir (números por ano, lesão em agosto; 04/12/2026)",
+      "url": "https://www.ecbahia.com/mercado/ademir-fim-de-ciclo-no-bahia"
+    },
+    {
+      "titulo": "ecbahia.com — Ademir vira reserva (líder de assistências em 2025, 26 de 30 jogos como titular na Série A, vaga perdida em março)",
+      "url": "https://www.ecbahia.com/mercado/ademir-reserva-no-bahia-em-2026/"
+    },
+    {
+      "titulo": "BNews — Bahia descarta renovação (39 jogos, 3 gols e 2 assistências em 2026; 04/12/2026)",
+      "url": "https://www.bnews.com.br/noticias/esporte/fora-dos-planos-bahia-descarta-renovacao-e-dupla-de-atacantes-e-liberada-para-procurar-outros-clubes.html"
+    },
+    {
+      "titulo": "Wikipedia — Ademir (footballer, born 1995) (32 gols pelo América-MG)",
+      "url": "https://en.wikipedia.org/wiki/Ademir_(footballer,_born_1995)"
+    }
+  ],
+  "capa": {
+    "grande": "14 ASSIST.",
+    "linha": "E PODE SAIR DE GRAÇA"
+  }
+}
