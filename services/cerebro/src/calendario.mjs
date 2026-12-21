@@ -1,6 +1,6 @@
 import { config } from "./config.mjs";
 import { pautas } from "./db.mjs";
-import { fichasAvulsas, fichasDaSemana, semanasComFichas } from "./fichas.mjs";
+import { fichasAvulsas, fichasDaSemana, fichasRumores, semanasComFichas } from "./fichas.mjs";
 import { TEMAS, dataLocal, segundaDaSemana, semanaDe, somarDias, temaDaRotacao } from "./semanas.mjs";
 import { ESTADO_SHORT, lerWorker } from "./worker.mjs";
 
@@ -28,7 +28,7 @@ function eventoShort(f, s, w, por) {
   const [rotulo, grupo] = ESTADO_SHORT[s?.status ?? "draft"] ?? [s?.status, "fila"];
   const base = {
     tipo: "short",
-    titulo: f.avulso ? `${f.jogador?.nome ?? f.id} · avulso` : `#${f.posicao} ${f.jogador?.nome ?? f.id}`,
+    titulo: f.rumor ? `${f.jogador?.nome ?? f.id} · rumor` : f.avulso ? `${f.jogador?.nome ?? f.id} · avulso` : `#${f.posicao} ${f.jogador?.nome ?? f.id}`,
     sub: f.jogador?.clube ?? "",
     rotulo: s ? rotulo : "ficha no repositório",
     grupo: s ? grupo : "fila",
@@ -38,11 +38,12 @@ function eventoShort(f, s, w, por) {
   const movido = w.movidos?.[f.id];
   const publicado = s?.status === "published" || (s?.status === "scheduled" && new Date(s.publish_at) <= new Date());
   if (s?.status !== "so_longo" && !publicado) Object.assign(base, { alvo: f.id });
+  const hora = f.rumor ? config.horarioRumor : config.horarioDiario;
   if (s?.publish_at) por(dataLocal(new Date(s.publish_at)), { ...base, iso: s.publish_at, hora: horaLocal(s.publish_at) });
   else if (movido && s?.status !== "so_longo") por(dataLocal(new Date(movido)), { ...base, iso: movido, hora: horaLocal(movido), previsto: true, movido: true });
   else {
     const dia = diaPrevistoDoShort(f);
-    if (dia) por(dia, { ...base, iso: new Date(`${dia}T${config.horarioDiario}:00${config.fusoOffset}`).toISOString(), hora: config.horarioDiario, previsto: true });
+    if (dia) por(dia, { ...base, iso: new Date(`${dia}T${hora}:00${config.fusoOffset}`).toISOString(), hora, previsto: true });
     else delete base.alvo;
   }
 }
@@ -110,6 +111,8 @@ export function eventosEntre(ini, fim, w = lerWorker()) {
   // shorts avulsos (pauta do dia): a ficha, se já chegou; senão a pauta esperando a rodada do cérebro
   const avulsas = new Map(fichasAvulsas().filter((f) => !f.erro && f.publicarEm).map((f) => [f.publicarEm, f]));
   for (const f of avulsas.values()) eventoShort(f, shortsW.get(f.id), w, por);
+  // shorts de rumor: a ficha no dia dela, no HORARIO_RUMOR (ou no horário real, se já aprovado)
+  for (const f of fichasRumores().filter((x) => !x.erro && x.publicarEm)) eventoShort(f, shortsW.get(f.id), w, por);
   for (const p of pautas.comDia()) {
     if (avulsas.has(p.dia) || p.status === "publicada") continue;
     por(p.dia, {

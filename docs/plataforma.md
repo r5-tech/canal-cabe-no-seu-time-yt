@@ -67,6 +67,10 @@ A aba mostra um contador com o que espera revisão. Cada short aparece com o ví
 
 Por baixo: o worker abre um servidor HTTP em `WORKER_PAINEL_PORTA` (padrão `8081`), só na rede interna do Docker (o compose não publica a porta), que exige o mesmo token de `data/painel-api.token`. Se o worker estiver fora do ar, a aba avisa e não deixa aprovar.
 
+### Short de rumor
+
+Ficha em `fichas/rumores/<dia>.json` (id `rumor-<dia>`, campo `rumor`). Aparece na agenda no `HORARIO_RUMOR` do dia, na Produção (bloco "Shorts de rumor") e na aba Aprovar como "Rumor ·". O worker renderiza antes de tudo e publica no `HORARIO_RUMOR` (13:00) ou na próxima meia hora livre até `RUMOR_ATE` (21:30) do mesmo dia; sem horário, o short fica "rumor vencido" até ser movido (📆) ou a ficha mudar. Ver `fichas/rumores/README.md`.
+
 ### Pauta do dia (short avulso)
 
 Dias sem short do top 10 (o fim de uma semana fora do padrão, um dia liberado por um "mover") mostram **+ pauta do dia** na agenda. A pauta ganha o campo `dia` e vai para a lista `avulsos` do `agenda.json`. Na rodada semanal, o cérebro faz uma ficha avulsa para cada uma (`fichas/avulsos/<dia>.json`, sem `#N`, fora do longo, da playlist e do "aprovar a semana"). A partir daí o caminho é o de sempre: render, aprovação no Telegram ou no painel (grupo "Shorts avulsos" na aba Aprovar), publicação às `HORARIO_DIARIO` do dia.

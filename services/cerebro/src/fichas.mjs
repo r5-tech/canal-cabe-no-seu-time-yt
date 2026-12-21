@@ -52,13 +52,31 @@ export function fichasAvulsas() {
     .map((n) => lerFicha(path.join(dir, n)));
 }
 
-/** "#7" no top 10, "Avulso" no short avulso. */
-export const rotuloFicha = (f) => (f?.avulso || f?.posicao === 0 ? "Avulso" : `#${f?.posicao}`);
+/** Shorts de rumor: fichas/rumores/<dia>.json, por dia. */
+export const caminhoRumor = (dia) => path.join(config.fichasDir, "rumores", `${dia}.json`);
+export function fichasRumores() {
+  const dir = path.join(config.fichasDir, "rumores");
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n))
+    .sort()
+    .map((n) => lerFicha(path.join(dir, n)));
+}
 
-/** Uma ficha pelo id ("2026-w50-07" ou "avulso-2026-12-12"). */
+/** "#7" no top 10, "Rumor" no short de rumor, "Avulso" no short avulso. */
+export const rotuloFicha = (f) => (f?.rumor || String(f?.id ?? "").startsWith("rumor-") ? "Rumor" : f?.avulso || f?.posicao === 0 ? "Avulso" : `#${f?.posicao}`);
+
+/** Arquivo da ficha, relativo ao repositório (para mostrar no painel). */
+export const arquivoDaFicha = (f) =>
+  f.rumor ? `fichas/rumores/${f.publicarEm}.json` : f.avulso ? `fichas/avulsos/${f.publicarEm}.json` : `fichas/${f.semana}/${f.id}.json`;
+
+/** Uma ficha pelo id ("2026-w50-07", "avulso-2026-12-12" ou "rumor-2026-12-22"). */
 export function ficha(id) {
   const av = String(id ?? "").match(/^avulso-(\d{4}-\d{2}-\d{2})$/);
   if (av) return fs.existsSync(caminhoAvulso(av[1])) ? lerFicha(caminhoAvulso(av[1])) : null;
+  const ru = String(id ?? "").match(/^rumor-(\d{4}-\d{2}-\d{2})$/);
+  if (ru) return fs.existsSync(caminhoRumor(ru[1])) ? lerFicha(caminhoRumor(ru[1])) : null;
   const m = String(id ?? "").match(/^(\d{4}-w\d{2})-\d{2}$/);
   if (!m) return null;
   const arquivo = path.join(config.fichasDir, m[1], `${id}.json`);

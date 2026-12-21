@@ -8,9 +8,11 @@ import { config } from "./config.mjs";
  *   draft -> audio_ok -> rendered -> in_review -> approved -> scheduled -> published
  *   in_review -> so_longo (modo diário: #5, #4 e #3 aprovados não viram short, só entram no longo)
  *   in_review -> rejected (volta a draft quando o JSON da ficha mudar)
+ *   rumor (rumor-<dia>): fila/in_review/approved -> vencido quando não há mais horário no dia dele
+ *     (volta à fila se o JSON mudar ou se for movido no painel)
  *   qualquer etapa -> erro (após N tentativas; volta a draft quando o JSON mudar ou via /retentar)
  */
-export const ESTADOS = ["draft", "audio_ok", "rendered", "in_review", "approved", "scheduled", "published", "so_longo", "rejected", "erro"];
+export const ESTADOS = ["draft", "audio_ok", "rendered", "in_review", "approved", "scheduled", "published", "so_longo", "rejected", "erro", "vencido"];
 
 fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 export const db = new DatabaseSync(config.dbPath);
@@ -110,8 +112,8 @@ export const kv = {
   set: (k, v) => db.prepare("INSERT INTO kv (chave, valor) VALUES (?, ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor").run(k, String(v)),
 };
 
-/** "#7" no top 10, "extra" no short avulso (posicao 0). */
-export const rotulo = (e) => (e.posicao ? `#${e.posicao}` : "extra");
+/** "#7" no top 10, "rumor" no short de rumor, "extra" no short avulso (posicao 0). */
+export const rotulo = (e) => (e.posicao ? `#${e.posicao}` : String(e.id).startsWith("rumor-") ? "rumor" : "extra");
 
 /** Horário (ISO) escolhido à mão no painel para um short ("2026-w51-07") ou longo ("2026-w51-longo"), ou null. */
 export const movidoPara = (alvo) => kv.get(`mover:${alvo}`);

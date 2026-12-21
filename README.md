@@ -26,7 +26,7 @@ sexta     o YouTube publica o vídeo longo às 18:00, com capítulos e o link de
 canal-cabe-no-seu-time-yt/
 ├─ fichas/<semana>/<semana>-NN.json   # uma ficha por short (NN = posição no top 10)
 ├─ fichas/avulsos/<dia>.json          # short avulso (pauta do dia), fora do top 10 e do longo
-├─ fichas/rumores/<dia>.json         # short de rumor de mercado (ainda só validado; ver fichas/rumores/README.md)
+├─ fichas/rumores/<dia>.json         # short de rumor de mercado: 13:00 do dia, fura a fila de render (ver fichas/rumores/README.md)
 ├─ fichas/exemplo/                    # ficha modelo (Rômulo); o worker ignora esta pasta
 ├─ cerebro/PROMPT.md                  # instruções da tarefa semanal de scout
 ├─ cerebro/agenda.json                # gerado pela VPS: pauta de cada semana + fila de sugestões
@@ -85,9 +85,9 @@ Toda cena tem `narracao` (números por extenso; 140 a 150 palavras no total, o q
 
 Num dia sem short do top 10 (a agenda do painel mostra "+ pauta do dia"), dá para propor uma pauta de um dia só. O cérebro faz a ficha na rodada semanal em `fichas/avulsos/<dia>.json`, com `"avulso": true`, `id` = `avulso-<dia>`, `publicarEm` = `<dia>`, `semana` = a semana ISO do dia e sem `posicao`. O resto é igual a uma ficha do top 10. No vídeo e na capa, a contagem dá lugar a "EXTRA" e ao tema, e a cartela final chama para o comentário. O avulso não entra no vídeo longo, na playlist da semana nem no "aprovar a semana". Validação: `node tools/validar-fichas.mjs fichas/avulsos/<dia>.json`.
 
-### Short de rumor (em construção)
+### Short de rumor
 
-Um avulso em `fichas/rumores/<dia>.json`, com `id` = `rumor-<dia>` e o campo `rumor`: `clubeInteressado`, `estagio` (`especulacao`, `negociacao`, `proposta` ou `oficial`), `fonte` (o veículo), `url` (a matéria, também em `fontes`), `data`, `titularComparado` e `origem` (`erick` ou `busca`). O validador exige uma cena `barras` (o jogador contra o titular do clube interessado), a citação do veículo na narração e, enquanto o estágio não for `oficial`, nenhum texto que dê o negócio como feito ("fechou", "assinou", "é do <clube>"…). Por enquanto o worker e o cérebro ainda não leem essa pasta: ver `fichas/rumores/README.md`.
+Um avulso em `fichas/rumores/<dia>.json`, com `id` = `rumor-<dia>` e o campo `rumor`: `clubeInteressado`, `estagio` (`especulacao`, `negociacao`, `proposta` ou `oficial`), `fonte` (o veículo), `url` (a matéria, também em `fontes`), `data`, `titularComparado` e `origem` (`erick` ou `busca`). O validador exige uma cena `barras` (o jogador contra o titular do clube interessado), a citação do veículo na narração e, enquanto o estágio não for `oficial`, nenhum texto que dê o negócio como feito ("fechou", "assinou", "é do <clube>"…). O worker renderiza o rumor antes de tudo (mesmo fora da janela), publica no `HORARIO_RUMOR` (13:00) do dia e, se não houver mais horário até `RUMOR_ATE` (21:30), marca como `vencido` em vez de passar para o dia seguinte. Detalhes em `fichas/rumores/README.md`.
 
 ## Cor de cada série
 

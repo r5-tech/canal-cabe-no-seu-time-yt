@@ -181,7 +181,7 @@ export function cenasGemini(id, narracoes, nomes = ler()) {
  * todas, com `forcar`. Devolve o texto do aviso.
  */
 export async function compararGemini(id, narracoes, { forcar = false } = {}) {
-  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id)) throw new Error("ficha inválida");
+  if (!/^(\d{4}-w\d{2}-\d{2}|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})$/.test(id)) throw new Error("ficha inválida");
   const nomes = ler();
   const pasta = PASTA_COMPARAR(id);
   fs.mkdirSync(pasta, { recursive: true });
@@ -208,7 +208,7 @@ export async function compararGemini(id, narracoes, { forcar = false } = {}) {
 }
 
 export function arquivoComparacao(id, nome) {
-  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id) || !/^gemini-cena-\d{2}-[0-9a-f]{10}\.wav$/.test(nome)) return null;
+  if (!/^(\d{4}-w\d{2}-\d{2}|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})$/.test(id) || !/^gemini-cena-\d{2}-[0-9a-f]{10}\.wav$/.test(nome)) return null;
   const arq = path.join(PASTA_COMPARAR(id), nome);
   return fs.existsSync(arq) ? arq : null;
 }
@@ -274,7 +274,7 @@ export function marcarTexto(texto, nomes = ler()) {
 
 /** O áudio de uma cena já narrada (data/public/audio/<id>/cena-NN.wav), ou null. */
 export function arquivoCena(id, cena) {
-  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id) || !/^cena-\d{2}$/.test(cena)) return null;
+  if (!/^(\d{4}-w\d{2}-\d{2}|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})$/.test(id) || !/^cena-\d{2}$/.test(cena)) return null;
   const arq = path.join(config.dataDir, "public", "audio", id, `${cena}.wav`);
   return fs.existsSync(arq) ? arq : null;
 }

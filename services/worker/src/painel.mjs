@@ -47,9 +47,11 @@ function pendentes() {
     const pronto = lerJson(caminhoPronto(e.id));
     const m = yt.metadados(f);
     let quando = null;
+    let vencido = false;
     try {
       const iso = horarioDoShort({ ...e, publicarEm: f.publicarEm, moverPara: movidoPara(e.id) }, ocupados);
       quando = iso ? formatarLocal(iso) : null;
+      vencido = !iso && !!f.rumor;
     } catch {
       /* sem horário livre: o worker resolve na aprovação */
     }
@@ -65,7 +67,9 @@ function pendentes() {
       duracao: pronto?.duracaoTotal ?? null,
       duracaoMeta: [config.duracaoMin, config.duracaoMax],
       dia: diaDoShort({ ...e, publicarEm: f.publicarEm, moverPara: movidoPara(e.id) }),
-      quando, // null = só no vídeo longo
+      quando, // null = só no vídeo longo (ou, no rumor, vencido)
+      rumor: f.rumor ?? null,
+      vencido,
       video: fs.existsSync(caminhoVideo(e.id)),
       thumb: fs.existsSync(caminhoThumb(e.id)),
     };
@@ -81,7 +85,7 @@ function pendentes() {
   return { shorts, longos };
 }
 
-const RE_ID = /^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/;
+const RE_ID = /^(\d{4}-w\d{2}-\d{2}|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})$/;
 const RE_SEMANA = /^\d{4}-w\d{2}$/;
 
 async function rotear(req, res, aoAprovar) {
@@ -93,7 +97,7 @@ async function rotear(req, res, aoAprovar) {
   const url = new URL(req.url, "http://worker");
   if (req.method === "GET" && url.pathname === "/pendentes") return responder(200, pendentes());
   // arte do jogador na capa (🎨 no painel)
-  const arte = url.pathname.match(/^\/arte\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})(\/foto|\/acao)?$/);
+  const arte = url.pathname.match(/^\/arte\/(\d{4}-w\d{2}-\d{2}|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})(\/foto|\/acao)?$/);
   if (arte) {
     const [, id, sub] = arte;
     if (req.method === "GET" && !sub) {
