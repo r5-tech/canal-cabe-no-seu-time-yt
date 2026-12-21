@@ -41,6 +41,7 @@ export function situacao(agora = new Date()) {
     pausado: w.pausado,
     workerOk: w.ok,
     filaSugestoes: agenda.fila.length,
+    rumorHoje: (agenda.rumores ?? []).find((r) => r.dia === hoje) ?? null,
     views: resumoViews(),
   };
 }
@@ -63,6 +64,8 @@ export function textoResumo(s = situacao()) {
   if (s.emRevisao.length) pend.push(`👀 ${s.emRevisao.length} short(s) esperando aprovação no Telegram`);
   if (s.longosRevisao.length) pend.push(`🎞 vídeo longo esperando aprovação (${s.longosRevisao.map((l) => l.semana).join(", ")})`);
   if (s.erros.length) pend.push(`⚠️ ${s.erros.length} com erro ou para refazer: ${s.erros.slice(0, 4).map((e) => esc(e.id)).join(", ")}`);
+  if (s.rumorHoje && !s.rumorHoje.fichaNoRepositorio)
+    pend.push(`🗞 rumor de hoje (${esc(s.rumorHoje.pauta.titulo)}) ainda sem ficha: rode a tarefa de rumores`);
   for (const sem of s.semPauta) pend.push(`🧠 semana de ${formatarDia(sem.segunda)} sem pauta (rotação: ${esc(sem.temaDaRotacaoNome)})`);
   if (s.pausado) pend.push("⏸ render pausado (/retomar)");
   if (!s.workerOk) pend.push("⚠️ não consegui ler o banco do worker");

@@ -71,6 +71,8 @@ Por baixo: o worker abre um servidor HTTP em `WORKER_PAINEL_PORTA` (padrão `808
 
 Ficha em `fichas/rumores/<dia>.json` (id `rumor-<dia>`, campo `rumor`). Aparece na agenda no `HORARIO_RUMOR` do dia, na Produção (bloco "Shorts de rumor") e na aba Aprovar como "Rumor ·". O worker renderiza antes de tudo e publica no `HORARIO_RUMOR` (13:00) ou na próxima meia hora livre até `RUMOR_ATE` (21:30) do mesmo dia; sem horário, o short fica "rumor vencido" até ser movido (📆) ou a ficha mudar. Ver `fichas/rumores/README.md`.
 
+**Pedir um rumor:** `/rumor <link da matéria> [observação]` no Telegram, ou o formulário "Rumores" na página Pautas. Vira uma pauta `tipo = 'rumor'` para hoje (a partir do `RUMOR_CORTE`, 11:00, para amanhã), com o link em `fonte_url`. É um rumor por dia; o avulso do mesmo dia não conta. A pauta vai para a lista `rumores` do `agenda.json`, que a tarefa diária de rumores lê (a semanal ignora). Uma ficha em `fichas/rumores/` que chegue sem pauta (a busca automática da tarefa diária) ganha uma pauta sozinha, com origem "busca". O resumo do dia avisa quando o rumor de hoje ainda não tem ficha.
+
 ### Pauta do dia (short avulso)
 
 Dias sem short do top 10 (o fim de uma semana fora do padrão, um dia liberado por um "mover") mostram **+ pauta do dia** na agenda. A pauta ganha o campo `dia` e vai para a lista `avulsos` do `agenda.json`. Na rodada semanal, o cérebro faz uma ficha avulsa para cada uma (`fichas/avulsos/<dia>.json`, sem `#N`, fora do longo, da playlist e do "aprovar a semana"). A partir daí o caminho é o de sempre: render, aprovação no Telegram ou no painel (grupo "Shorts avulsos" na aba Aprovar), publicação às `HORARIO_DIARIO` do dia.

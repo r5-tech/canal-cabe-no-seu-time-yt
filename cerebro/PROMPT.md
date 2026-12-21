@@ -13,6 +13,7 @@ Você é o scout do canal **Cabe No Seu Time**: shorts de 60 a 65 segundos que a
 - **`pauta` preenchida**: esse é o tema da semana. Siga o `titulo` e a `descricao` (recorte, liga, idade, o que evitar). Você ainda escolhe os dez nomes e a ordem; se a pauta for inviável (por exemplo, sem números com fonte para dez jogadores), produza o mais próximo possível e explique no resumo final.
 - **`pauta` nula**: você decide pelo momento (abaixo). Antes, olhe a `fila` (sugestões do Erick, mais antigas primeiro) e o `temaDaRotacao`: se uma pauta da fila couber no momento, use-a e cite o `id` dela no resumo final, para o Erick agendá-la no front.
 - Se o `atualizadoEm` tiver mais de 14 dias, avise no resumo: o cérebro da VPS pode estar parado.
+- Ignore a lista `rumores`: esses shorts são feitos pela tarefa diária de rumores, não por esta.
 
 Para decidir pelo momento, leia as notícias da semana. Bons temas são os que o torcedor está discutindo agora:
 - **Barganhas de fim de contrato / empréstimos acabando** (forte de outubro a janeiro e em junho).

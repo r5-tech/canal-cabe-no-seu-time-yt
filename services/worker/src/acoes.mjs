@@ -451,6 +451,25 @@ async function sugerirPauta(texto) {
   }
 }
 
+/** /rumor <link> [observação]: rumor de hoje (ou de amanhã depois do RUMOR_CORTE) no cérebro. */
+async function pedirRumor(texto) {
+  const [url, ...resto] = texto.split(/\s+/).filter(Boolean);
+  if (!url) return "uso: /rumor https://link-da-materia observação opcional\nEx.: /rumor https://ge.globo.com/... comparar com o lateral titular";
+  try {
+    const r = await cerebro("/api/rumores", { url, descricao: resto.join(" "), origem: "telegram" });
+    const quando = `${r.dia.slice(8, 10)}/${r.dia.slice(5, 7)}`;
+    return [
+      `🗞 <b>Rumor #${r.pauta.id}</b> para ${r.adiado ? "amanhã" : "hoje"} (${quando}), às ${esc(config.horarioRumor)}`,
+      r.adiado ? "<i>Depois do horário de corte, o rumor vai para o dia seguinte.</i>" : "",
+      "A tarefa de rumores faz a ficha; o vídeo chega aqui para você aprovar.",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  } catch (e) {
+    return `⚠️ Rumor não registrado: ${esc(e.message)}`;
+  }
+}
+
 async function agendaTexto() {
   try {
     const a = await cerebro("/api/agenda");
@@ -536,6 +555,8 @@ export async function comando(texto) {
   switch (cmd) {
     case "/pauta":
       return sugerirPauta(texto.slice(cmd.length).trim());
+    case "/rumor":
+      return pedirRumor(texto.slice(cmd.length).trim());
     case "/agenda":
       return agendaTexto();
     case "/hoje":
@@ -596,6 +617,6 @@ export async function comando(texto) {
       return txt ? `<code>${esc(txt.slice(0, 3500))}</code>` : "sem erro registrado";
     }
     default:
-      return "Comandos: /hoje · /views · /painel · /pauta sua ideia · /agenda · /voz (trocar a voz do canal) · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 /arte 2026-w48-07 (arte do jogador na capa) · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
+      return "Comandos: /hoje · /views · /painel · /pauta sua ideia · /rumor link [obs] · /agenda · /voz (trocar a voz do canal) · /status /fila /render /pausar /retomar /aprovar_semana 2026-w48 /retentar 2026-w48-07 /ig_retentar 2026-w48-07 /erro 2026-w48-07 /thumb 2026-w48-07 /arte 2026-w48-07 (arte do jogador na capa) · vídeo longo: /longo [2026-w48] /aprovar_longo 2026-w48 /longo_retentar 2026-w48";
   }
 }

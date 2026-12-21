@@ -29,7 +29,7 @@ canal-cabe-no-seu-time-yt/
 ├─ fichas/rumores/<dia>.json         # short de rumor de mercado: 13:00 do dia, fura a fila de render (ver fichas/rumores/README.md)
 ├─ fichas/exemplo/                    # ficha modelo (Rômulo); o worker ignora esta pasta
 ├─ cerebro/PROMPT.md                  # instruções da tarefa semanal de scout
-├─ cerebro/agenda.json                # gerado pela VPS: pauta de cada semana + fila de sugestões
+├─ cerebro/agenda.json                # gerado pela VPS: pauta de cada semana + fila de sugestões + avulsos + rumores
 ├─ cerebro/programacao-inicial.json   # pautas carregadas no primeiro start do cérebro
 ├─ packages/video/                    # Remotion: composição ShortScout
 │  ├─ src/schema.ts                   # schema zod da ficha (tipos de cena e limites de texto)
@@ -241,7 +241,7 @@ O worker renova o token sozinho toda semana. Se a renovação falhar, ele avisa 
 Se o upload direto der erro no login do Instagram, a alternativa documentada pela Meta é o login do Facebook: conta do Instagram ligada a uma Página, token de Página e `IG_HOST=graph.facebook.com`.
 Limite da Meta: 100 posts via API por 24 h (o top 10 usa 10).
 
-Comandos no bot: `/hoje` (resumo do dia), `/views`, `/painel`, `/pauta sua ideia` (manda para a fila do cérebro), `/agenda`, `/voz` (troca a voz do canal), `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/thumb 2026-w49-07` (ou a semana), `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
+Comandos no bot: `/hoje` (resumo do dia), `/views`, `/painel`, `/pauta sua ideia` (manda para a fila do cérebro), `/rumor link [observação]` (rumor de hoje às 13:00; depois das 11:00, de amanhã), `/agenda`, `/voz` (troca a voz do canal), `/status`, `/fila`, `/render`, `/pausar`, `/retomar`, `/aprovar_semana 2026-w49`, `/retentar 2026-w49-07`, `/ig_retentar 2026-w49-07`, `/erro 2026-w49-07`, `/thumb 2026-w49-07` (ou a semana), `/longo`, `/aprovar_longo 2026-w49`, `/longo_retentar 2026-w49`.
 
 ## Painel e cérebro (pautas)
 

@@ -126,6 +126,21 @@ export function eventosEntre(ini, fim, w = lerWorker()) {
       iso: new Date(`${p.dia}T${config.horarioDiario}:00${config.fusoOffset}`).toISOString(),
     });
   }
+  // rumores ainda sem ficha: a pauta esperando a tarefa diária de rumores, no HORARIO_RUMOR
+  const comFichaRumor = new Set(fichasRumores().filter((f) => !f.erro).map((f) => f.publicarEm));
+  for (const p of pautas.rumores()) {
+    if (comFichaRumor.has(p.dia) || p.status === "publicada") continue;
+    por(p.dia, {
+      tipo: "pautaDia",
+      titulo: p.titulo,
+      sub: "rumor · a tarefa de rumores faz a ficha",
+      rotulo: "rumor",
+      grupo: "pauta",
+      link: `/pauta/${p.id}`,
+      hora: config.horarioRumor,
+      iso: new Date(`${p.dia}T${config.horarioRumor}:00${config.fusoOffset}`).toISOString(),
+    });
+  }
   for (const evs of Object.values(dias)) evs.sort((a, b) => (a.hora ?? "").localeCompare(b.hora ?? ""));
   return dias;
 }

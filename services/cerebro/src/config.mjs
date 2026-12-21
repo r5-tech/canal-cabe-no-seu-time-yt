@@ -33,6 +33,8 @@ export const config = {
   horarioDiario: env.HORARIO_DIARIO ?? "19:00",
   /** short de rumor: horário previsto no calendário (o mesmo HORARIO_RUMOR do worker) */
   horarioRumor: env.HORARIO_RUMOR ?? "13:00",
+  /** /rumor a partir deste horário (Brasília) vai para o dia seguinte: não daria tempo de pesquisar, renderizar e aprovar */
+  rumorCorte: env.RUMOR_CORTE ?? "11:00",
   longo: (env.LONGO ?? "1") === "1",
   longoDia: Number(env.LONGO_DIA ?? 5),
   longoHorario: env.LONGO_HORARIO ?? "18:00",
