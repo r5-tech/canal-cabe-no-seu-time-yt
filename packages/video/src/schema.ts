@@ -106,12 +106,38 @@ const veredito = z.object({
   ...base,
 });
 
+/**
+ * Estágio do rumor: decide o que o texto pode afirmar.
+ * especulacao = clube "monitora"/"avalia" · negociacao = conversas confirmadas por veículo ·
+ * proposta = valor ou proposta reportada · oficial = anunciado pelo clube.
+ */
+export const ESTAGIOS_RUMOR = ["especulacao", "negociacao", "proposta", "oficial"] as const;
+
+/**
+ * Short de rumor de mercado (fichas/rumores/<dia>.json): o rumor é o gancho e a análise compara o
+ * jogador com o titular da posição no clube interessado. Ver tecnico/spec-pauta-rumor.md no projeto.
+ */
+export const rumorSchema = z.object({
+  clubeInteressado: z.string().min(1).max(30),
+  estagio: z.enum(ESTAGIOS_RUMOR),
+  /** veículo que deu o rumor (ex.: "ge", "TNH1"); precisa ser citado na narração */
+  fonte: z.string().min(1).max(40),
+  /** link da matéria; precisa estar também em `fontes` */
+  url: z.string().url(),
+  /** data da matéria (YYYY-MM-DD) */
+  data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** titular atual da posição no clube interessado, ou "sem titular definido" */
+  titularComparado: z.string().min(1).max(40),
+  /** erick = pedido pelo /rumor ou pelo front; busca = achado pela tarefa diária */
+  origem: z.enum(["erick", "busca"]).default("erick"),
+});
+
 export const cenaSchema = z.discriminatedUnion("tipo", [gancho, linhaDoTempo, numero, barras, destaque, pontoFraco, veredito]);
 
 export const fichaSchema = z
   .object({
-    /** ex.: 2026-w48-07; short avulso: avulso-2026-12-12 */
-    id: z.string().regex(/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/),
+    /** ex.: 2026-w48-07; short avulso: avulso-2026-12-12; rumor: rumor-2026-12-22 */
+    id: z.string().regex(/^(\d{4}-w\d{2}-\d{2}|(avulso|rumor)-\d{4}-\d{2}-\d{2})$/),
     /** semana ISO do lançamento, ex.: 2026-w48 */
     semana: z.string().regex(/^\d{4}-w\d{2}$/),
     /**
@@ -119,6 +145,8 @@ export const fichaSchema = z
      * fichas/avulsos/<dia>.json, não tem posição (#N), não entra no vídeo longo nem na playlist da semana.
      */
     avulso: z.boolean().optional(),
+    /** Short de rumor de mercado: um avulso (avulso: true) em fichas/rumores/<dia>.json, com id rumor-<dia>. */
+    rumor: rumorSchema.optional(),
     /** colocação no top 10 (o #10 abre, o #1 fecha); 0 no short avulso */
     posicao: z.number().int().min(0).max(10).default(0),
     /** título da série da semana, ex.: "Barganhas de fim de contrato" */
@@ -154,9 +182,11 @@ export const fichaSchema = z
     arte: z.string().optional(),
   })
   .superRefine((f, ctx) => {
+    if (f.rumor && !f.avulso) ctx.addIssue({ code: "custom", message: 'rumor é um short avulso: falta "avulso": true' });
     if (f.avulso) {
-      if (!f.publicarEm) ctx.addIssue({ code: "custom", message: "short avulso precisa de publicarEm (o dia)" });
-      else if (f.id !== `avulso-${f.publicarEm}`) ctx.addIssue({ code: "custom", message: `id do avulso precisa ser avulso-${f.publicarEm}` });
+      const prefixo = f.rumor ? "rumor" : "avulso";
+      if (!f.publicarEm) ctx.addIssue({ code: "custom", message: `short ${prefixo} precisa de publicarEm (o dia)` });
+      else if (f.id !== `${prefixo}-${f.publicarEm}`) ctx.addIssue({ code: "custom", message: `id do ${prefixo} precisa ser ${prefixo}-${f.publicarEm}` });
     } else {
       if (!f.id.startsWith(f.semana)) ctx.addIssue({ code: "custom", message: "id precisa começar pela semana" });
       if (f.posicao < 1) ctx.addIssue({ code: "custom", message: "falta a posição no top 10 (1 a 10)" });
@@ -164,6 +194,12 @@ export const fichaSchema = z
     if (f.cenas[0].tipo !== "gancho") ctx.addIssue({ code: "custom", message: "a primeira cena precisa ser o gancho" });
     if (f.cenas.at(-1)!.tipo !== "veredito") ctx.addIssue({ code: "custom", message: "a última cena precisa ser o veredito" });
     if (!f.cenas.some((c) => c.tipo === "pontoFraco")) ctx.addIssue({ code: "custom", message: "falta a cena de ponto fraco" });
+    if (f.rumor) {
+      if (!f.cenas.some((c) => c.tipo === "barras"))
+        ctx.addIssue({ code: "custom", message: "rumor precisa de uma cena barras: o jogador contra o titular do clube interessado" });
+      if (!f.fontes.some((x) => x.url === f.rumor!.url))
+        ctx.addIssue({ code: "custom", message: "rumor.url (a matéria do rumor) precisa estar também em fontes" });
+    }
   })
   // avulso: posição sempre 0. O Remotion mistura as props padrão da composição (uma ficha de exemplo, com
   // posição) nas da ficha, então a posição que vier junto é ignorada aqui; o validador cobra o campo ausente.
