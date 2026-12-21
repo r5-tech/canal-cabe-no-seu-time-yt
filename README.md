@@ -29,6 +29,7 @@ canal-cabe-no-seu-time-yt/
 ├─ fichas/rumores/<dia>.json         # short de rumor de mercado: 13:00 do dia, fura a fila de render (ver fichas/rumores/README.md)
 ├─ fichas/exemplo/                    # ficha modelo (Rômulo); o worker ignora esta pasta
 ├─ cerebro/PROMPT.md                  # instruções da tarefa semanal de scout
+├─ cerebro/PROMPT-RUMOR.md            # instruções da tarefa diária de rumores (07:40, um por dia)
 ├─ cerebro/agenda.json                # gerado pela VPS: pauta de cada semana + fila de sugestões + avulsos + rumores
 ├─ cerebro/programacao-inicial.json   # pautas carregadas no primeiro start do cérebro
 ├─ packages/video/                    # Remotion: composição ShortScout
@@ -88,6 +89,8 @@ Num dia sem short do top 10 (a agenda do painel mostra "+ pauta do dia"), dá pa
 ### Short de rumor
 
 Um avulso em `fichas/rumores/<dia>.json`, com `id` = `rumor-<dia>` e o campo `rumor`: `clubeInteressado`, `estagio` (`especulacao`, `negociacao`, `proposta` ou `oficial`), `fonte` (o veículo), `url` (a matéria, também em `fontes`), `data`, `titularComparado` e `origem` (`erick` ou `busca`). O validador exige uma cena `barras` (o jogador contra o titular do clube interessado), a citação do veículo na narração e, enquanto o estágio não for `oficial`, nenhum texto que dê o negócio como feito ("fechou", "assinou", "é do <clube>"…). O worker renderiza o rumor antes de tudo (mesmo fora da janela), publica no `HORARIO_RUMOR` (13:00) do dia e, se não houver mais horário até `RUMOR_ATE` (21:30), marca como `vencido` em vez de passar para o dia seguinte. Detalhes em `fichas/rumores/README.md`.
+
+A ficha do rumor é feita pela **tarefa diária de rumores** (tarefa agendada no Claude, todo dia às 07:40, rodando `cerebro/PROMPT-RUMOR.md`, com a mesma permissão de push da tarefa semanal). Ela atende o `/rumor` do dia, lido da lista `rumores` do `cerebro/agenda.json`; sem pedido, procura um rumor que passe nos critérios do prompt e, se nada passar, não faz ficha. Para um `/rumor` mandado depois das 07:40, rode a tarefa na hora ("Executar agora").
 
 ## Cor de cada série
 
