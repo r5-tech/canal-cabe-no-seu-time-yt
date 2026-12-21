@@ -1,6 +1,6 @@
 import { config, log } from "./config.mjs";
 import { kv } from "./db.mjs";
-import { aprovar, aprovarSemana, comando, marcarPublicados, processarProximo, publicarAprovados, publicarInstagram, receberAudio, rejeitar, sincronizar } from "./acoes.mjs";
+import { aprovar, aprovarSemana, comando, marcarPublicados, processarProximo, publicarAprovados, publicarInstagram, receberAudio, rejeitar, sincronizar, vencerRumores } from "./acoes.mjs";
 import { aprovarLongo, marcarLongosPublicados, processarLongo, publicarLongos, rejeitarLongo, sincronizarLongos } from "./longo.mjs";
 import * as tg from "./telegram.mjs";
 import { botaoArte, receberFoto } from "./arte.mjs";
@@ -15,6 +15,7 @@ async function ciclo() {
   try {
     sincronizar();
     sincronizarLongos();
+    await vencerRumores();
     const forcar = kv.get("forcar") === "1";
     if (forcar) kv.set("forcar", "0");
     // processa em sequência enquanto houver trabalho (um short por vez); /render libera a fila toda
@@ -37,7 +38,7 @@ async function ciclo() {
 }
 
 log(
-  `worker iniciado · ${config.publicacao === "diaria" ? `1 short por dia às ${config.horarioDiario}` : `horários ${config.horarios.join(", ")}`} · janela ${config.janelaRender}${config.instagram ? " · + Instagram" : ""}${config.longo ? ` · longo dia ${config.longoDia} às ${config.longoHorario}` : ""}${config.dryRun ? " · DRY_RUN" : ""}`,
+  `worker iniciado · ${config.publicacao === "diaria" ? `1 short por dia às ${config.horarioDiario}` : `horários ${config.horarios.join(", ")}`} · rumor às ${config.horarioRumor} (até ${config.rumorAte}) · janela ${config.janelaRender}${config.instagram ? " · + Instagram" : ""}${config.longo ? ` · longo dia ${config.longoDia} às ${config.longoHorario}` : ""}${config.dryRun ? " · DRY_RUN" : ""}`,
 );
 
 tg.escutar({

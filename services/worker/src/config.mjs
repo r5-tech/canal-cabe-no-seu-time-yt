@@ -32,6 +32,12 @@ export const config = {
   publicacao: env.PUBLICACAO === "segunda" ? "segunda" : "diaria",
   /** horário (Brasília) do short do dia no modo diário */
   horarioDiario: env.HORARIO_DIARIO ?? "19:00",
+  /**
+   * Short de rumor (fichas/rumores): sai no HORARIO_RUMOR do dia dele, um horário à parte do short do top 10.
+   * Se perder esse horário, tenta de 30 em 30 min até RUMOR_ATE no mesmo dia; depois disso, vence.
+   */
+  horarioRumor: env.HORARIO_RUMOR ?? "13:00",
+  rumorAte: env.RUMOR_ATE ?? "21:30",
   /** Modo "segunda": horários da segunda-feira, em ordem: o #10 usa o primeiro, o #1 o último. */
   horarios: (env.HORARIOS_PUBLICACAO ?? HORARIOS_PADRAO).split(",").map((s) => s.trim()).filter(Boolean).sort(),
   fusoOffset: env.FUSO_OFFSET ?? "-03:00", // Brasília (sem horário de verão desde 2019)

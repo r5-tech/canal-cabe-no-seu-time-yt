@@ -31,6 +31,8 @@ export const config = {
   // Calendário de publicação: as mesmas variáveis do worker (o compose passa o services/worker/.env)
   publicacao: env.PUBLICACAO === "segunda" ? "segunda" : "diaria",
   horarioDiario: env.HORARIO_DIARIO ?? "19:00",
+  /** short de rumor: horário previsto no calendário (o mesmo HORARIO_RUMOR do worker) */
+  horarioRumor: env.HORARIO_RUMOR ?? "13:00",
   longo: (env.LONGO ?? "1") === "1",
   longoDia: Number(env.LONGO_DIA ?? 5),
   longoHorario: env.LONGO_HORARIO ?? "18:00",

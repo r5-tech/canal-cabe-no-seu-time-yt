@@ -22,6 +22,7 @@ async function accessToken() {
   return cacheToken.valor;
 }
 
+const dataBr = (ymd) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}/${ymd.slice(0, 4)}`;
 const limpar = (s, max) => s.replace(/[<>]/g, "").slice(0, max);
 const hashtag = (s) => "#" + s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]/g, "");
 
@@ -29,11 +30,20 @@ const hashtag = (s) => "#" + s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(
 export function metadados(f) {
   const yt = f.youtube ?? {};
   const j = f.jogador;
-  const titulo = yt.titulo ?? (f.avulso ? `${j.nome}: cabe no seu time? | ${f.tema} #shorts` : `#${f.posicao} ${j.nome}: cabe no seu time? | ${f.tema} #shorts`);
+  const r = f.rumor;
+  const titulo =
+    yt.titulo ??
+    (r && r.estagio !== "oficial"
+      ? `${r.clubeInteressado} quer ${j.nome}: cabe no seu time? #shorts`
+      : f.avulso
+        ? `${j.nome}: cabe no seu time? | ${f.tema} #shorts`
+        : `#${f.posicao} ${j.nome}: cabe no seu time? | ${f.tema} #shorts`);
   const veredito = f.cenas.at(-1);
   const descricao =
     yt.descricao ??
     [
+      // rumor: a origem vem primeiro, com o link da matéria
+      ...(r ? [`Rumor: segundo ${r.fonte}, em ${dataBr(r.data)}. ${r.url}`, ""] : []),
       f.avulso ? f.tema : `TOP 10 · ${f.tema} · #${f.posicao}`,
       `${j.nome} · ${j.posicao} · ${j.clube}${j.idade ? ` · ${j.idade} anos` : ""}`,
       "",
@@ -46,7 +56,7 @@ export function metadados(f) {
       "",
       ["#shorts", "#scout", "#futebol", "#mercadodabola", hashtag(j.nome)].join(" "),
     ].join("\n");
-  const tags = yt.tags ?? [j.nome, j.clube, "scout", "futebol brasileiro", "mercado da bola", "brasileirão", "cabe no seu time", f.tema];
+  const tags = yt.tags ?? [j.nome, j.clube, ...(r ? [r.clubeInteressado, "rumor", "mercado"] : []), "scout", "futebol brasileiro", "mercado da bola", "brasileirão", "cabe no seu time", f.tema];
   return { titulo: limpar(titulo, 100), descricao: limpar(descricao, 4900), tags };
 }
 

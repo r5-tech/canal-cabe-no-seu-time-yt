@@ -2,10 +2,11 @@
 // O horário escolhido fica no kv (`mover:<alvo>`) e vale para sempre: antes da aprovação, é ele que
 // horarioDoShort/horarioDoLongo usam; se já foi aprovado, muda o publish_at; se já está agendado no
 // YouTube, reagenda lá também (o Instagram sai junto, porque segue o publish_at).
+import fs from "node:fs";
 import { diaDoShort, formatarLocal, horarioDoShort } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
 import { kv, lg, movidoPara, rotulo, sh } from "./db.mjs";
-import { lerFicha } from "./etapas.mjs";
+import { caminhoVideo, lerFicha } from "./etapas.mjs";
 import * as tg from "./telegram.mjs";
 import * as yt from "./youtube.mjs";
 
@@ -34,6 +35,8 @@ async function aplicar(e, iso) {
   if (e.status === "scheduled" && e.youtube_id) await yt.reagendar(e.youtube_id, iso);
   kv.set(`mover:${e.id}`, iso);
   if (FIXOS.includes(e.status)) sh.atualizar(e.id, { publish_at: iso });
+  // rumor vencido movido para outro horário: volta para a revisão (ou para a fila, se o vídeo não existe mais)
+  if (e.status === "vencido") sh.atualizar(e.id, { status: fs.existsSync(caminhoVideo(e.id)) ? "rendered" : "draft", tentativas: 0, erro: null });
 }
 
 function validarHorario(iso) {

@@ -78,7 +78,7 @@ export async function acaoArte(id, acao) {
 
 /** Prévia da capa com a arte candidata (data/arte/candidatas/<id>.capa.jpg). */
 export function arquivoPreviaArte(id) {
-  if (!/^(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/.test(id)) return null;
+  if (!/^(\d{4}-w\d{2}-\d{2}|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})$/.test(id)) return null;
   const arq = path.join(config.dataDir, "arte", "candidatas", `${id}.capa.jpg`);
   return fs.existsSync(arq) ? arq : null;
 }
@@ -99,7 +99,7 @@ export const ultimasRevisoes = (n = 15) => db.prepare("SELECT * FROM revisoes OR
 const OUT = () => path.join(config.dataDir, "out");
 /** Caminho do arquivo pedido em /midia/..., ou null. Só nomes conhecidos, nada de caminho livre. */
 export function arquivoMidia(nome) {
-  const m = String(nome).match(/^(\d{4}-w\d{2}(?:-\d{2}|-longo)|avulso-\d{4}-\d{2}-\d{2})(\.mp4|\.thumb\.jpg|\.previa\.mp4)$/);
+  const m = String(nome).match(/^(\d{4}-w\d{2}(?:-\d{2}|-longo)|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})(\.mp4|\.thumb\.jpg|\.previa\.mp4)$/);
   if (!m) return null;
   const arq = path.join(OUT(), `${m[1]}${m[2]}`);
   return fs.existsSync(arq) ? arq : null;

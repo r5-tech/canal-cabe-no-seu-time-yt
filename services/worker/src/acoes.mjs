@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { dentroDaJanela, diaDoShort, formatarLocal, horarioDoShort, proximoHorario } from "./agenda.mjs";
+import { dentroDaJanela, diaDoShort, ehRumor, formatarLocal, horarioDoShort, proximoHorario } from "./agenda.mjs";
 import { config, log } from "./config.mjs";
 import { kv, movidoPara, rotulo, sh } from "./db.mjs";
 import { caminhoPronto, caminhoVideo, duracaoSegundos, executar, garantirThumb, gerarThumb, hashArquivo, lerFicha, limparArquivos, preparar, renderizar } from "./etapas.mjs";
@@ -38,12 +38,12 @@ function legendaQueCabe(cabecalho, linhas, limite = 1024) {
 
 const PENDENTES =["draft", "audio_ok", "rendered"];
 
-/** Arquivos fichas/<semana>/*.json e fichas/avulsos/*.json (a pasta "exemplo" fica de fora). */
+/** Arquivos fichas/<semana>/*.json, fichas/avulsos/*.json e fichas/rumores/*.json (a pasta "exemplo" fica de fora). */
 function listarFichas() {
   if (!fs.existsSync(config.fichasDir)) return [];
   return fs
     .readdirSync(config.fichasDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && (/^\d{4}-w\d{2}$/.test(d.name) || d.name === "avulsos"))
+    .filter((d) => d.isDirectory() && (/^\d{4}-w\d{2}$/.test(d.name) || d.name === "avulsos" || d.name === "rumores"))
     .flatMap((d) =>
       fs
         .readdirSync(path.join(config.fichasDir, d.name))
@@ -71,9 +71,9 @@ export function sincronizar() {
     const atual = sh.get(f.id);
     if (!atual) {
       sh.inserir(f, arquivo, hash);
-      log(`[${f.id}] nova ficha na fila (${f.avulso ? `avulso de ${f.publicarEm}` : `#${f.posicao} de ${f.semana}`})`);
+      log(`[${f.id}] nova ficha na fila (${f.rumor ? `rumor de ${f.publicarEm}` : f.avulso ? `avulso de ${f.publicarEm}` : `#${f.posicao} de ${f.semana}`})`);
     } else if (atual.hash !== hash) {
-      if (["rejected", "erro", ...PENDENTES].includes(atual.status)) {
+      if (["rejected", "erro", "vencido", ...PENDENTES].includes(atual.status)) {
         sh.atualizar(f.id, { hash, arquivo, posicao: f.posicao ?? 0, status: "draft", tentativas: 0, erro: null });
         log(`[${f.id}] JSON alterado, volta para a fila`);
       } else {
@@ -84,6 +84,35 @@ export function sincronizar() {
 }
 
 const pausado = () => kv.get("pausado") === "1";
+
+/** Rumor sem horário possível no dia dele: vence (não passa sozinho para o dia seguinte). */
+async function marcarVencido(e, motivo, messageId) {
+  sh.atualizar(e.id, { status: "vencido", publish_at: null, ig_status: null });
+  log(`[${e.id}] rumor vencido: ${motivo}`);
+  const texto = `⌛ <b>Rumor</b> ${esc(e.id)} venceu: ${esc(motivo)}.\nPara sair em outro dia, mova pelo painel (📆) ou mude o <code>publicarEm</code> da ficha.`;
+  const msg = messageId ?? (e.status === "in_review" ? e.telegram_msg_id : null);
+  try {
+    if (msg) await tg.editarLegenda(msg, texto);
+    else await tg.enviarMensagem(texto);
+  } catch (err) {
+    log("aviso: Telegram:", err.message);
+  }
+}
+
+/** A cada ciclo: rumores na fila ou em revisão que já não têm horário no dia deles vencem. */
+export async function vencerRumores() {
+  const ocupados = sh.publishAtsOcupados();
+  for (const e of sh.todos().filter((x) => ehRumor(x) && [...PENDENTES, "in_review"].includes(x.status))) {
+    let publicarEm;
+    try {
+      publicarEm = lerFicha(e.arquivo).publicarEm;
+    } catch {
+      continue;
+    }
+    if (!horarioDoShort({ ...e, publicarEm, moverPara: movidoPara(e.id) }, ocupados))
+      await marcarVencido(e, `não há mais horário livre no dia até ${config.rumorAte}`);
+  }
+}
 
 /** Quando a semana inteira está em revisão, manda um resumo com o botão de aprovar todos. */
 async function talvezResumoDaSemana(semana) {
@@ -117,13 +146,21 @@ async function talvezResumoDaSemana(semana) {
   kv.set(`resumo:${semana}`, emRevisao.length);
 }
 
-/** Pega o próximo short da fila e leva até a revisão no Telegram. */
+/**
+ * Pega o próximo short da fila e leva até a revisão no Telegram.
+ * O rumor fura a fila: vai primeiro, mesmo fora da JANELA_RENDER e com a revisão cheia (só a pausa o segura).
+ */
 export async function processarProximo({ forcar = false } = {}) {
   if (pausado() && !forcar) return false;
-  if (!forcar && !dentroDaJanela()) return false;
-  if (sh.contar("in_review") >= config.maxEmRevisao) return false;
+  const rumor = PENDENTES.flatMap((s) => sh.porStatus(s))
+    .filter(ehRumor)
+    .sort((a, b) => a.id.localeCompare(b.id))[0];
+  if (!rumor) {
+    if (!forcar && !dentroDaJanela()) return false;
+    if (sh.contar("in_review") >= config.maxEmRevisao) return false;
+  }
 
-  const e = PENDENTES.map((s) => sh.porStatus(s)[0]).filter(Boolean).sort((a, b) => a.semana.localeCompare(b.semana) || b.posicao - a.posicao)[0];
+  const e = rumor ?? PENDENTES.map((s) => sh.porStatus(s)[0]).filter(Boolean).sort((a, b) => a.semana.localeCompare(b.semana) || b.posicao - a.posicao)[0];
   if (!e) return false;
 
   try {
@@ -147,7 +184,15 @@ export async function processarProximo({ forcar = false } = {}) {
         : dur < config.duracaoMin || dur > config.duracaoMax
           ? `⚠️ ${dur.toFixed(1)} s (meta ${config.duracaoMin}–${config.duracaoMax} s)`
           : `⏱ ${dur.toFixed(1)} s`;
-    const cabecalho = `<b>${f.avulso ? "Avulso" : `#${f.posicao}`}</b> ${esc(f.jogador.nome)} · ${esc(f.tema)}\n${avisoDur}\n\n<b>Título:</b> ${esc(m.titulo)}\n\n<b>Fontes</b>`;
+    const etiqueta = f.rumor
+      ? `Rumor · ${f.rumor.estagio}${f.rumor.origem === "busca" ? " · busca automática" : ""}`
+      : f.avulso
+        ? "Avulso"
+        : `#${f.posicao}`;
+    const linhaRumor = f.rumor
+      ? `\n🗞 <a href="${escAttr(f.rumor.url)}">${esc(f.rumor.fonte)}</a> · ${esc(f.rumor.clubeInteressado)} · comparado com ${esc(f.rumor.titularComparado)}`
+      : "";
+    const cabecalho = `<b>${esc(etiqueta)}</b> ${esc(f.jogador.nome)} · ${esc(f.tema)}${linhaRumor}\n${avisoDur}\n\n<b>Título:</b> ${esc(m.titulo)}\n\n<b>Fontes</b>`;
     const fontes = f.fontes.map((x) => `• <a href="${escAttr(x.url)}">${esc(x.titulo)}</a>`);
     const msg = await tg.enviarVideo(atual.video, legendaQueCabe(cabecalho, fontes), tg.botoesRevisao(atual.id));
     sh.atualizar(e.id, { status: "in_review", telegram_msg_id: msg.message_id, tentativas: 0, erro: null });
@@ -170,6 +215,10 @@ export async function aprovar(id, messageId, { via } = {}) {
   if (!e || e.status !== "in_review") return `${id} não está em revisão (${e?.status ?? "inexistente"})`;
   const { publicarEm } = lerFicha(e.arquivo);
   const publishAt = horarioDoShort({ ...e, publicarEm, moverPara: movidoPara(id) }, sh.publishAtsOcupados());
+  if (!publishAt && ehRumor(e)) {
+    await marcarVencido(e, `aprovado tarde: não há mais horário livre no dia até ${config.rumorAte}`, messageId ?? e.telegram_msg_id);
+    return `⌛ rumor ${id} venceu (aprovado tarde)`;
+  }
   if (!publishAt) {
     // modo diário: #5, #4 e #3 não viram short publicado, aparecem só no vídeo longo
     sh.atualizar(id, { status: "so_longo", publish_at: null, ig_status: null });
@@ -233,7 +282,15 @@ export async function publicarAprovados() {
       // horário pode ter ficado no passado (ex.: worker parado); reagenda
       let publishAt = e.publish_at;
       if (new Date(publishAt).getTime() < Date.now() + 15 * 60_000) {
-        publishAt = proximoHorario(sh.publishAtsOcupados().filter((p) => p !== e.publish_at));
+        const ocupados = sh.publishAtsOcupados().filter((p) => p !== e.publish_at);
+        if (ehRumor(e)) {
+          // rumor: só no mesmo dia; sem horário, vence
+          publishAt = horarioDoShort({ ...e, publicarEm: lerFicha(e.arquivo).publicarEm, moverPara: null }, ocupados);
+          if (!publishAt) {
+            await marcarVencido(e, `o horário passou antes do upload e não há outro no dia até ${config.rumorAte}`);
+            continue;
+          }
+        } else publishAt = proximoHorario(ocupados);
       }
       const id = await yt.enviar(e.video, lerFicha(e.arquivo), publishAt);
       sh.atualizar(e.id, { status: "scheduled", youtube_id: id, publish_at: publishAt, erro: null });
@@ -353,7 +410,7 @@ export function statusTexto() {
     `📝 na fila: ${PENDENTES.reduce((a, s) => a + n(s), 0)}`,
     `👀 em revisão: ${n("in_review")}`,
     `✅ aprovados: ${n("approved")} · 📅 agendados: ${n("scheduled")} · 📺 publicados: ${n("published")} · 🎞 só no longo: ${n("so_longo")}`,
-    `🔁 para refazer: ${n("rejected")} · ⚠️ erro: ${n("erro")}`,
+    `🔁 para refazer: ${n("rejected")} · ⚠️ erro: ${n("erro")} · ⌛ rumores vencidos: ${n("vencido")}`,
     config.instagram
       ? `📸 Instagram: ${sh.todos().filter((e) => e.ig_status === "pendente").length} na fila · ${sh.todos().filter((e) => e.ig_status === "publicado").length} publicados · ${sh.todos().filter((e) => e.ig_status === "erro").length} com erro`
       : "",
@@ -496,7 +553,7 @@ export async function comando(texto) {
       return (
         sh
           .todos()
-          .filter((e) => !["published", "so_longo"].includes(e.status))
+          .filter((e) => !["published", "so_longo", "vencido"].includes(e.status))
           .map((e) => `${rotulo(e)} ${e.id}: ${e.status}${e.erro ? " ⚠️" : ""}`)
           .join("\n") || "fila vazia"
       );

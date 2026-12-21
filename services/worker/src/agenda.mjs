@@ -38,6 +38,40 @@ export function semanaIso(d = new Date()) {
   return `${ano}-w${doisDig(sem)}`;
 }
 
+/** Short de rumor (fichas/rumores/<dia>.json): o id é rumor-<dia>. */
+export const ehRumor = (s) => String(s?.id ?? "").startsWith("rumor-");
+
+const minutos = (hhmm) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/** Horários do rumor no dia (ms): HORARIO_RUMOR e, depois dele, de 30 em 30 min até RUMOR_ATE. */
+function horariosDoRumor(dia) {
+  const lista = [];
+  for (let t = minutos(config.horarioRumor); t <= minutos(config.rumorAte); t += 30)
+    lista.push(new Date(`${dia}T${doisDig(Math.floor(t / 60))}:${doisDig(t % 60)}:00${config.fusoOffset}`).getTime());
+  return lista;
+}
+
+/**
+ * Horário (ISO UTC) do short de rumor, ou null quando ele venceu.
+ * - `moverPara` (movido no painel) manda, se ainda der tempo.
+ * - Senão, o primeiro horário livre do dia (`publicarEm`) a partir do HORARIO_RUMOR, até RUMOR_ATE.
+ * Rumor envelhece rápido: nunca passa sozinho para o dia seguinte.
+ */
+export function horarioDoRumor({ publicarEm, moverPara }, ocupados, agora = new Date()) {
+  const minimo = agora.getTime() + config.antecedenciaMinHoras * 3_600_000;
+  if (moverPara) {
+    const t = new Date(moverPara).getTime();
+    return t >= minimo ? new Date(t).toISOString() : null;
+  }
+  if (!publicarEm) return null;
+  const ocupadosMs = new Set(ocupados.map((s) => new Date(s).getTime()));
+  const t = horariosDoRumor(publicarEm).find((h) => h >= minimo && !ocupadosMs.has(h));
+  return t === undefined ? null : new Date(t).toISOString();
+}
+
 /** Horários em que cabe short: um por dia no modo diário, os da segunda no modo antigo. */
 const horariosDoDia = () => (config.publicacao === "diaria" ? [config.horarioDiario] : config.horarios);
 
@@ -78,14 +112,17 @@ export function diaDoShort({ semana, posicao, publicarEm, moverPara }) {
 }
 
 /**
- * Horário (ISO UTC) do short, ou null se ele sai só no longo.
+ * Horário (ISO UTC) do short, ou null se ele sai só no longo (ou, no rumor, se venceu).
+ * - Rumor (id rumor-<dia>): regra própria, em horarioDoRumor.
  * - `moverPara` (ISO, movido no painel) manda em tudo: dia e hora escolhidos à mão.
  * - `publicarEm` na ficha (YYYY-MM-DD) manda: serve para semanas fora do padrão.
  * - Modo diário (padrão): um short por dia no HORARIO_DIARIO, no dia de DIA_DA_POSICAO.
  * - Modo "segunda": os 10 na segunda, o #10 no primeiro horário e o #1 no último.
  * Se o horário já passou (aprovação atrasada) ou está ocupado, cai no próximo horário livre.
  */
-export function horarioDoShort({ semana, posicao, publicarEm, moverPara }, ocupados, agora = new Date()) {
+export function horarioDoShort(s, ocupados, agora = new Date()) {
+  if (ehRumor(s)) return horarioDoRumor(s, ocupados, agora);
+  const { semana, posicao, publicarEm, moverPara } = s;
   const dia = diaDoShort({ semana, posicao, publicarEm, moverPara });
   if (!dia) return null;
   let hora;

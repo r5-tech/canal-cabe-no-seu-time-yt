@@ -35,7 +35,7 @@ const Cabecalho: React.FC<{ ficha: Ficha }> = ({ ficha }) => {
         <Nome tamanho={56} />
         <div style={{ flex: 1 }} />
         {/* o tema já aparece embaixo do nome: no avulso, a etiqueta fica curta para o nome caber numa linha */}
-        <Etiqueta tamanho={34}>{ficha.avulso ? "EXTRA" : `TOP 10 · #${ficha.posicao}`}</Etiqueta>
+        <Etiqueta tamanho={34}>{ficha.rumor ? "RUMOR" : ficha.avulso ? "EXTRA" : `TOP 10 · #${ficha.posicao}`}</Etiqueta>
       </div>
       <div
         style={{

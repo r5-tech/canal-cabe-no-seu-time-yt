@@ -51,7 +51,9 @@ export function legenda(f) {
   const j = f.jogador;
   const veredito = f.cenas.at(-1);
   const tag = (s) => "#" + s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]/g, "");
+  const r = f.rumor;
   const texto = [
+    ...(r ? [`Rumor: segundo ${r.fonte} (${r.data.slice(8, 10)}/${r.data.slice(5, 7)}). ${r.clubeInteressado} de olho.`, ""] : []),
     f.avulso ? f.tema : `#${f.posicao} do TOP 10 · ${f.tema}`,
     `${j.nome} · ${j.posicao} · ${j.clube}${j.idade ? ` · ${j.idade} anos` : ""}`,
     "",

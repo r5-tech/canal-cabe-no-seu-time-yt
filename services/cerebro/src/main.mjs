@@ -137,7 +137,7 @@ function comPronuncia(p) {
 }
 
 /** Para onde um formulário de pronúncia pode voltar: só páginas conhecidas do painel. */
-const voltarValido = (v) => (/^\/(aprovar|pronuncia|ficha\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})|semana\/\d{4}-w\d{2})$/.test(String(v ?? "")) ? v : null);
+const voltarValido = (v) => (/^\/(aprovar|pronuncia|ficha\/(\d{4}-w\d{2}-\d{2}|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})|semana\/\d{4}-w\d{2})$/.test(String(v ?? "")) ? v : null);
 
 /** O último 🔊 ouvir (?ouvir=...), se o arquivo ainda existe. */
 const testeDaUrl = (url) => {
@@ -173,7 +173,7 @@ function vozDaSemana(sem, url) {
   }
 }
 
-const RE_ID_SHORT = "(\\d{4}-w\\d{2}-\\d{2}|avulso-\\d{4}-\\d{2}-\\d{2})";
+const RE_ID_SHORT = "(\\d{4}-w\\d{2}-\\d{2}|(?:avulso|rumor)-\\d{4}-\\d{2}-\\d{2})";
 const RE_ARTE = new RegExp(`^/arte/${RE_ID_SHORT}$`);
 const RE_ARTE_FOTO = new RegExp(`^/arte/${RE_ID_SHORT}/foto$`);
 const RE_ARTE_ACAO = new RegExp(`^/arte/${RE_ID_SHORT}/acao$`);
@@ -209,7 +209,7 @@ const versaoCapa = (id) => {
   return arq ? Math.round(fs.statSync(arq).mtimeMs) : null;
 };
 
-const RE_MOVER = /^\/mover\/(\d{4}-w\d{2}-(?:\d{2}|longo)|avulso-\d{4}-\d{2}-\d{2})$/;
+const RE_MOVER = /^\/mover\/(\d{4}-w\d{2}-(?:\d{2}|longo)|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})$/;
 
 /** Evento atual do alvo e os próximos 28 dias com o que tem em cada um (para a página de mover). */
 function dadosMover(alvo) {
@@ -315,7 +315,7 @@ async function rotear(req, res) {
     }
     if (url.pathname === "/telegram") return html(paginaTelegram(flash, auth.sessoesAtivas()));
     if ((rota = m(/^\/semana\/(\d{4}-w\d{2})$/))) return html(paginaSemana(rota[1], lerWorker(), pautas.daSemana(rota[1]), statsPorRef(), vozDaSemana(rota[1], url), flash));
-    if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})(\.json)?$/))) {
+    if ((rota = m(/^\/ficha\/(\d{4}-w\d{2}-\d{2}|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})(\.json)?$/))) {
       const f = ficha(rota[1]);
       if (!f) return voltar(res, "/producao", { erro: "ficha não encontrada" });
       if (rota[2]) return enviar(res, 200, "application/json", fs.readFileSync(f.arquivo, "utf8"));
@@ -403,7 +403,7 @@ async function rotear(req, res) {
       return voltar(res, "/pronuncia", { erro: e.message });
     }
   }
-  if ((rota = m(/^\/voz\/comparar\/(\d{4}-w\d{2}-\d{2}|avulso-\d{4}-\d{2}-\d{2})$/))) {
+  if ((rota = m(/^\/voz\/comparar\/(\d{4}-w\d{2}-\d{2}|(?:avulso|rumor)-\d{4}-\d{2}-\d{2})$/))) {
     const f = ficha(rota[1]);
     if (!f || f.erro) return voltar(res, "/producao", { erro: "ficha não encontrada" });
     try {

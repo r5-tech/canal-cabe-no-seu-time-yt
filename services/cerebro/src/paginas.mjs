@@ -1,6 +1,6 @@
 import { diaPrevistoDoShort, eventosEntre, horaLocal } from "./calendario.mjs";
 import { config } from "./config.mjs";
-import { META_PALAVRAS, fichasAvulsas, fichasDaSemana, rotuloFicha, semanasComFichas } from "./fichas.mjs";
+import { META_PALAVRAS, arquivoDaFicha, fichasAvulsas, fichasDaSemana, fichasRumores, rotuloFicha, semanasComFichas } from "./fichas.mjs";
 import { avisos, esc, formSugerir, pagina, ROTULO_STATUS } from "./html.mjs";
 import { num } from "./resumo.mjs";
 import { TEMAS, dataLocal, formatarDia, segundaDaSemana, semanaDe, somarDias } from "./semanas.mjs";
@@ -242,17 +242,18 @@ export function paginaProducao(w, pautas) {
     "Produção",
     `<h1>Produção</h1><p class="sub">Cada semana com as fichas que o cérebro de sábado entregou e o estado de cada short no worker.</p>
     ${linhas.join("") || `<p class="vazio">Nenhuma semana em fichas/.</p>`}
-    ${blocoAvulsosProducao(w)}`,
+    ${blocoAvulsosProducao(w)}
+    ${blocoAvulsosProducao(w, fichasRumores(), "Shorts de rumor")}`,
     "/producao",
   );
 }
 
-/** Shorts avulsos (pauta do dia) na Produção: um por linha, do mais novo para o mais antigo. */
-function blocoAvulsosProducao(w) {
-  const lista = fichasAvulsas().reverse();
+/** Shorts avulsos (pauta do dia) ou de rumor na Produção: um por linha, do mais novo para o mais antigo. */
+function blocoAvulsosProducao(w, fichas = fichasAvulsas(), titulo = "Shorts avulsos") {
+  const lista = [...fichas].reverse();
   if (!lista.length) return "";
   const shorts = new Map(w.shorts.map((s) => [s.id, s]));
-  return `<h2>Shorts avulsos</h2><div class="card"><ul class="lista">${lista
+  return `<h2>${titulo}</h2><div class="card"><ul class="lista">${lista
     .map((f) => {
       if (f.erro) return `<li><b>${esc(f.id)}</b>: JSON inválido · <code>${esc(f.erro)}</code></li>`;
       const s = shorts.get(f.id);
@@ -409,7 +410,7 @@ export function paginaFicha(f, s, stats, revisoes = [], voz = null, flash = {}) 
   const j = f.jogador ?? {};
   return pagina(
     `${rotuloFicha(f)} ${j.nome}`,
-    `<p class="sub">${f.avulso ? `<a href="/producao">← produção</a> · short avulso de ${formatarDia(f.publicarEm ?? "")}` : `<a href="/semana/${f.semana}">← ${f.semana}</a>`}</p>
+    `<p class="sub">${f.avulso ? `<a href="/producao">← produção</a> · short ${f.rumor ? `de rumor (${esc(f.rumor.fonte)} · ${esc(f.rumor.clubeInteressado)} · ${esc(f.rumor.estagio)})` : "avulso"} de ${formatarDia(f.publicarEm ?? "")}` : `<a href="/semana/${f.semana}">← ${f.semana}</a>`}</p>
     <div class="topo"><h1>${rotuloFicha(f)} ${esc(j.nome)}</h1>${badge(g, rot)}</div>${avisos(flash)}
     <p class="sub">${esc(j.posicao)} · ${esc(j.clube)}${j.idade ? ` · ${j.idade} anos` : ""} · ${esc(f.tema)}${f.cor ? ` · cor ${esc(f.cor)}` : ""}</p>
     <div class="grade">
@@ -435,7 +436,7 @@ export function paginaFicha(f, s, stats, revisoes = [], voz = null, flash = {}) 
       })
       .join("")}</div>
     <h2>Fontes</h2><div class="card"><ul class="lista">${(f.fontes ?? []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titulo)}</a></li>`).join("")}</ul></div>
-    <p class="sub">Arquivo: <code>${f.avulso ? `fichas/avulsos/${esc(f.publicarEm)}.json` : `fichas/${esc(f.semana)}/${esc(f.id)}.json`}</code> · <a href="/ficha/${esc(f.id)}.json">ver JSON</a></p>`,
+    <p class="sub">Arquivo: <code>${esc(arquivoDaFicha(f))}</code> · <a href="/ficha/${esc(f.id)}.json">ver JSON</a></p>`,
     "/producao",
   );
 }
@@ -558,8 +559,8 @@ function cardShort(s) {
     ? `<video class="player" controls preload="metadata" playsinline ${s.thumb ? `poster="/midia/${s.id}.thumb.jpg"` : ""} src="/midia/${s.id}.mp4"></video>`
     : `<div class="semvideo">vídeo não está mais em data/out<br>(limpo depois de publicado?)</div>`;
   return `<div class="card">${media}
-    <div class="topo" style="margin-top:10px"><span class="tit">${s.posicao ? `#${s.posicao}` : "Avulso ·"} ${esc(s.jogador)}</span><span class="data">${esc(s.clube ?? "")}</span></div>
-    <p class="desc">⏱ <span${fora ? ' style="color:var(--ambar)"' : ""}>${duracaoTxt(s.duracao)}${fora ? ` (meta ${min}–${max} s)` : ""}</span> · ${s.quando ? `📅 ${esc(s.quando)}` : "🎞 só no vídeo longo"}</p>
+    <div class="topo" style="margin-top:10px"><span class="tit">${s.posicao ? `#${s.posicao}` : s.rumor ? "Rumor ·" : "Avulso ·"} ${esc(s.jogador)}</span><span class="data">${esc(s.clube ?? "")}</span></div>
+    <p class="desc">⏱ <span${fora ? ' style="color:var(--ambar)"' : ""}>${duracaoTxt(s.duracao)}${fora ? ` (meta ${min}–${max} s)` : ""}</span> · ${s.quando ? `📅 ${esc(s.quando)}` : s.vencido ? "⌛ rumor vencido: mova antes de aprovar" : "🎞 só no vídeo longo"}</p>
     <p class="desc" title="Título no YouTube"><b>${esc(s.titulo)}</b></p>
     <details><summary>Descrição e capa</summary>${s.thumb ? `<p><img class="capa" style="width:120px" src="/midia/${s.id}.thumb.jpg" alt="capa"></p>` : ""}<p class="desc">${esc(s.descricao)}</p></details>
     <p class="desc"><a href="/ficha/${s.id}">roteiro e fontes</a> · <a href="/arte/${s.id}">🎨 arte na capa</a> · <a href="/ficha/${s.id}#voz">🗣 prévia da voz</a></p>

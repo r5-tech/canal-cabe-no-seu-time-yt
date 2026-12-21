@@ -45,4 +45,5 @@ export const ESTADO_SHORT = {
   so_longo: ["só no longo", "ok"],
   rejected: ["para refazer", "erro"],
   erro: ["erro", "erro"],
+  vencido: ["rumor vencido", "erro"],
 };
