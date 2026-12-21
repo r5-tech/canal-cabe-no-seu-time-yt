@@ -358,6 +358,16 @@ async function rotear(req, res) {
     }
   }
 
+  // API usada pelo worker (/rumor no Telegram): rumor de hoje (ou de amanhã depois do RUMOR_CORTE)
+  if (url.pathname === "/api/rumores") {
+    try {
+      const r = aplicar(() => pautas.rumor({ url: dados.url, descricao: dados.descricao, origem: dados.origem ?? "api" }));
+      return json(res, 201, r);
+    } catch (e) {
+      return json(res, 400, { erro: e.message });
+    }
+  }
+
   // API usada pelo worker (/pauta no Telegram)
   if (url.pathname === "/api/pautas") {
     try {
@@ -450,6 +460,17 @@ async function rotear(req, res) {
   if (url.pathname === "/telegram/resumo") {
     const r = await tg.enviar(textoResumo());
     return voltar(res, "/telegram", r ? { msg: "Resumo enviado no Telegram" } : { erro: "não consegui enviar (veja os logs do cérebro)" });
+  }
+
+  if (url.pathname === "/pautas/rumor") {
+    try {
+      const r = aplicar(() => pautas.rumor({ url: dados.url, descricao: dados.descricao, origem: "front" }));
+      const quando = r.dia.split("-").reverse().join("/");
+      tg.enviar(`🗞 Rumor de ${esc(quando)} pelo painel:\n<b>${esc(r.pauta.titulo)}</b>\n${esc(r.pauta.fonte_url)}\n${tg.linkPainel(`/pauta/${r.pauta.id}`)}`);
+      return voltar(res, "/pautas", { msg: `Rumor #${r.pauta.id} para ${quando}${r.adiado ? ` (depois das ${config.rumorCorte} vai para amanhã)` : ""}` });
+    } catch (e) {
+      return voltar(res, "/pautas", { erro: e.message });
+    }
   }
 
   if (url.pathname === "/pautas/dia") {

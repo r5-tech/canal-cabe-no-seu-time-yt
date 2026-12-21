@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { config, log } from "./config.mjs";
-import { TEMAS } from "./semanas.mjs";
+import { TEMAS, dataLocal, somarDias } from "./semanas.mjs";
 
 /**
  * Pauta: uma ideia de top 10.
@@ -63,17 +63,36 @@ try {
 } catch {
   /* coluna já existe */
 }
-db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS pautas_dia_ativa
-  ON pautas(dia) WHERE dia IS NOT NULL AND status IN ('agendada','em_producao','publicada')`);
+// tipo da pauta: semana (top 10) | avulso (pauta do dia) | rumor (short de rumor, fichas/rumores/<dia>.json)
+// fonte_url: no rumor, o link da matéria
+for (const col of ["tipo TEXT NOT NULL DEFAULT 'semana'", "fonte_url TEXT"]) {
+  try {
+    db.exec(`ALTER TABLE pautas ADD COLUMN ${col}`);
+  } catch {
+    /* coluna já existe */
+  }
+}
+// pautas do dia criadas antes da coluna tipo eram todas avulsas
+db.exec("UPDATE pautas SET tipo = 'avulso' WHERE dia IS NOT NULL AND tipo = 'semana'");
+// um avulso e um rumor podem cair no mesmo dia; dois do mesmo tipo, não
+db.exec(`DROP INDEX IF EXISTS pautas_dia_ativa;
+  CREATE UNIQUE INDEX IF NOT EXISTS pautas_dia_tipo_ativa
+  ON pautas(dia, tipo) WHERE dia IS NOT NULL AND status IN ('agendada','em_producao','publicada')`);
 
 const limpar = (s, max) => String(s ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 
 export const pautas = {
   get: (id) => db.prepare("SELECT * FROM pautas WHERE id = ?").get(Number(id)),
-  doDia: (dia) => db.prepare("SELECT * FROM pautas WHERE dia = ? AND status IN ('agendada','em_producao','publicada')").get(dia),
+  /** A pauta do dia (short avulso) de um dia. */
+  doDia: (dia) => db.prepare("SELECT * FROM pautas WHERE dia = ? AND tipo = 'avulso' AND status IN ('agendada','em_producao','publicada')").get(dia),
   /** Pautas do dia (shorts avulsos) ainda vivas, por dia. */
   comDia: () =>
-    db.prepare("SELECT * FROM pautas WHERE dia IS NOT NULL AND status IN ('agendada','em_producao','publicada') ORDER BY dia").all(),
+    db.prepare("SELECT * FROM pautas WHERE dia IS NOT NULL AND tipo = 'avulso' AND status IN ('agendada','em_producao','publicada') ORDER BY dia").all(),
+  /** O rumor de um dia (no máximo um por dia). */
+  rumorDoDia: (dia) => db.prepare("SELECT * FROM pautas WHERE dia = ? AND tipo = 'rumor' AND status IN ('agendada','em_producao','publicada')").get(dia),
+  /** Rumores ainda vivos, por dia. */
+  rumores: () =>
+    db.prepare("SELECT * FROM pautas WHERE tipo = 'rumor' AND status IN ('agendada','em_producao','publicada') ORDER BY dia").all(),
   daSemana: (semana) =>
     db.prepare("SELECT * FROM pautas WHERE semana = ? AND status IN ('agendada','em_producao','publicada')").get(semana),
   porStatus: (...status) =>
@@ -101,7 +120,7 @@ export const pautas = {
     if (!["sugerida", "agendada"].includes(p.status)) throw new Error(`pauta ${id} está ${p.status}`);
     const ocupada = pautas.daSemana(semana);
     if (ocupada && ocupada.id !== p.id) throw new Error(`a semana ${semana} já tem a pauta #${ocupada.id}`);
-    pautas.atualizar(id, { status: "agendada", semana, dia: null });
+    pautas.atualizar(id, { status: "agendada", semana, dia: null, tipo: "semana" });
     log(`pauta #${id} agendada para ${semana}`);
   },
 
@@ -113,14 +132,57 @@ export const pautas = {
     if (!["sugerida", "agendada"].includes(p.status)) throw new Error(`pauta ${id} está ${p.status}`);
     const ocupada = pautas.doDia(dia);
     if (ocupada && ocupada.id !== p.id) throw new Error(`o dia ${dia} já tem a pauta #${ocupada.id}`);
-    pautas.atualizar(id, { status: "agendada", dia, semana: null });
+    pautas.atualizar(id, { status: "agendada", dia, semana: null, tipo: "avulso" });
     log(`pauta #${id} agendada para o dia ${dia} (short avulso)`);
+  },
+
+  /**
+   * Rumor pedido pelo Erick (/rumor no Telegram ou o formulário do painel): vira a pauta de rumor de hoje
+   * ou, a partir do RUMOR_CORTE (11:00), de amanhã. Um rumor por dia. A tarefa diária de rumores faz a ficha.
+   * Devolve { pauta, dia, adiado }.
+   */
+  rumor({ url, descricao, origem, sugerida_por }, agora = new Date()) {
+    const link = String(url ?? "").trim();
+    let host;
+    try {
+      const u = new URL(link);
+      if (!/^https?:$/.test(u.protocol)) throw new Error();
+      host = u.hostname.replace(/^www\./, "");
+    } catch {
+      throw new Error("mande o link da matéria do rumor (http ou https)");
+    }
+    if (link.length > 500) throw new Error("link longo demais");
+    const hora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Sao_Paulo" }).format(agora);
+    const adiado = hora >= config.rumorCorte;
+    const dia = adiado ? somarDias(dataLocal(agora), 1) : dataLocal(agora);
+    const ocupado = pautas.rumorDoDia(dia);
+    if (ocupado) throw new Error(`o dia ${dia.split("-").reverse().join("/")} já tem o rumor #${ocupado.id} (${ocupado.titulo}); é um por dia`);
+    const obs = String(descricao ?? "").trim().slice(0, 1000);
+    const titulo = limpar(obs ? obs.split("\n")[0] : `Rumor de ${host}`, 120);
+    const r = db
+      .prepare("INSERT INTO pautas (titulo, tema, descricao, sugerida_por, origem, tipo, dia, fonte_url, status) VALUES (?, 'mercado', ?, ?, ?, 'rumor', ?, ?, 'agendada')")
+      .run(titulo, obs, limpar(sugerida_por, 40) || "Erick", limpar(origem, 20) || "front", dia, link);
+    log(`pauta #${r.lastInsertRowid}: rumor de ${dia} (${link})`);
+    return { pauta: pautas.get(r.lastInsertRowid), dia, adiado };
+  },
+
+  /** Ficha de rumor que chegou sem pauta (a busca automática da tarefa diária achou sozinha): registra. */
+  registrarRumorDaBusca(f) {
+    const dia = f.publicarEm;
+    if (!dia || pautas.rumorDoDia(dia)) return null;
+    const titulo = limpar(`${f.rumor?.clubeInteressado ?? "?"} quer ${f.jogador?.nome ?? "?"}`, 120);
+    const r = db
+      .prepare("INSERT INTO pautas (titulo, tema, descricao, sugerida_por, origem, tipo, dia, fonte_url, status) VALUES (?, 'mercado', ?, 'Claude', 'busca', 'rumor', ?, ?, 'em_producao')")
+      .run(titulo, `Achado pela busca automática (${f.rumor?.fonte ?? "?"}, ${f.rumor?.estagio ?? "?"}).`, dia, f.rumor?.url ?? null);
+    log(`pauta #${r.lastInsertRowid}: rumor de ${dia} registrado da busca automática`);
+    return pautas.get(r.lastInsertRowid);
   },
 
   liberar(id) {
     const p = pautas.get(id);
     if (p?.status !== "agendada") throw new Error(`pauta ${id} não está agendada`);
-    pautas.atualizar(id, { status: "sugerida", semana: null, dia: null });
+    if (p.tipo === "rumor") throw new Error("rumor não volta para a fila: descarte se não for sair");
+    pautas.atualizar(id, { status: "sugerida", semana: null, dia: null, tipo: "semana" });
   },
 
   descartar(id) {

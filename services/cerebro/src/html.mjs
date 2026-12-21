@@ -1,3 +1,4 @@
+import { config } from "./config.mjs";
 import { TEMAS, formatarDia } from "./semanas.mjs";
 import { lerWorker } from "./worker.mjs";
 
@@ -222,6 +223,21 @@ export function paginaPautas(agenda, historico, flash) {
     ${formSugerir(livres)}
     <h2>Próximas semanas</h2>
     ${agenda.semanas.map((s) => cardSemana(s, agenda.fila)).join("")}
+    <h2>Rumores (short de rumor, um por dia)</h2>
+    <form class="card" method="post" action="/pautas/rumor">
+      <label for="rumor-url">Link da matéria do rumor</label>
+      <input type="url" id="rumor-url" name="url" required maxlength="500" placeholder="https://ge.globo.com/...">
+      <label for="rumor-obs">Observação (opcional)</label>
+      <textarea id="rumor-obs" name="descricao" maxlength="1000" placeholder="Ex.: comparar com o lateral titular, não com o reserva"></textarea>
+      <p class="desc">Sai às ${esc(config.horarioRumor)} de hoje; depois das ${esc(config.rumorCorte)}, de amanhã. A tarefa diária de rumores faz a ficha. Pelo Telegram: <code>/rumor link observação</code>.</p>
+      <div class="acoes"><button>Salvar rumor</button></div>
+    </form>
+    ${(agenda.rumores ?? []).length
+      ? (agenda.rumores ?? [])
+          .map((r) => `<div class="card"><div class="topo"><span><b>${formatarDia(r.dia)}</b> · ${esc(r.pauta.titulo)}${r.origem === "busca" ? " · <i>busca automática</i>" : ""}</span><span class="badge b-${r.pauta.status}">${ROTULO_STATUS[r.pauta.status]}</span></div>
+          <p class="desc">${r.pauta.fonteUrl ? `<a href="${esc(r.pauta.fonteUrl)}" target="_blank" rel="noopener">matéria ↗</a> · ` : ""}${r.fichaNoRepositorio ? `ficha em <code>${esc(r.arquivo)}</code>` : "esperando a tarefa de rumores"} · <a href="/pauta/${r.pauta.id}">editar</a></p></div>`)
+          .join("")
+      : `<p class="vazio">Nenhum rumor pendente.</p>`}
     <h2>Pautas do dia (shorts avulsos)</h2>
     ${(agenda.avulsos ?? []).length
       ? (agenda.avulsos ?? [])
@@ -240,7 +256,8 @@ export function paginaPautas(agenda, historico, flash) {
 export function paginaEditar(p, flash) {
   return pagina(
     `Pauta #${p.id}`,
-    `<h1>Pauta #${p.id}</h1><p class="sub"><a href="/pautas">← pautas</a> · ${ROTULO_STATUS[p.status]}${p.semana ? ` · <a href="/semana/${p.semana}">${p.semana}</a>` : ""}${p.dia ? ` · pauta do dia ${formatarDia(p.dia)} (short avulso)` : ""}</p>
+    `<h1>Pauta #${p.id}</h1><p class="sub"><a href="/pautas">← pautas</a> · ${ROTULO_STATUS[p.status]}${p.semana ? ` · <a href="/semana/${p.semana}">${p.semana}</a>` : ""}${p.dia ? (p.tipo === "rumor" ? ` · rumor de ${formatarDia(p.dia)}${p.origem === "busca" ? " (busca automática)" : ""}` : ` · pauta do dia ${formatarDia(p.dia)} (short avulso)`) : ""}</p>
+    ${p.fonte_url ? `<p class="sub">Matéria: <a href="${esc(p.fonte_url)}" target="_blank" rel="noopener">${esc(p.fonte_url)}</a></p>` : ""}
     ${avisos(flash)}
     <form class="card" method="post" action="/pautas/${p.id}/editar">
       <label for="titulo">Pauta</label><input type="text" id="titulo" name="titulo" required maxlength="120" value="${esc(p.titulo)}">
@@ -248,7 +265,7 @@ export function paginaEditar(p, flash) {
       <label for="descricao">Detalhes para o cérebro</label><textarea id="descricao" name="descricao" maxlength="1000">${esc(p.descricao)}</textarea>
       <div class="acoes"><button>Salvar</button></div>
     </form>
-    ${p.dia && p.status === "agendada" ? `<form method="post" action="/pautas/${p.id}/descartar"><button class="perigo">Descartar a pauta do dia</button></form>` : ""}`,
+    ${p.dia && p.status === "agendada" ? `<form method="post" action="/pautas/${p.id}/descartar"><button class="perigo">${p.tipo === "rumor" ? "Descartar o rumor" : "Descartar a pauta do dia"}</button></form>` : ""}`,
     "/pautas",
   );
 }

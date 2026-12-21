@@ -11,4 +11,4 @@ Como o worker trata o rumor (passo 2 da especificação "pauta rumor", em `tecni
 - **Vencido:** sem horário no dia, o rumor vira `vencido` e o Telegram avisa. Para soltar em outro dia, mova pelo painel (📆) ou mude o `publicarEm` da ficha; ele volta para a fila.
 - Fora do vídeo longo e da playlist da semana, como o avulso. Etiqueta "RUMOR" no vídeo; título padrão "<clube> quer <jogador>: cabe no seu time?" (enquanto o estágio não for `oficial`) e a fonte do rumor na primeira linha da descrição.
 
-Ainda falta (passo 3): o `/rumor` no Telegram, o botão no cérebro e a lista `rumores` no `agenda.json`. Até lá, a ficha é feita à mão ou por uma tarefa que escreva direto nesta pasta.
+Pedido: `/rumor <link> [observação]` no Telegram ou o formulário "Rumores" na página Pautas do painel. O pedido entra na lista `rumores` do `cerebro/agenda.json`, com o link em `pauta.fonteUrl`. Quem escreve a ficha aqui é a tarefa diária de rumores (`cerebro/PROMPT-RUMOR.md`, passo 4); até ela existir, a ficha é feita à mão ou pedindo ao Claude.
