@@ -1,0 +1,124 @@
+{
+  "id": "rumor-2026-12-22",
+  "semana": "2026-w52",
+  "avulso": true,
+  "publicarEm": "2026-12-22",
+  "tema": "Rumor · Cruzeiro",
+  "cor": "azul",
+  "rumor": {
+    "clubeInteressado": "Cruzeiro",
+    "estagio": "proposta",
+    "fonte": "Goal",
+    "url": "https://www.goal.com/br/not%C3%ADcias/cruzeiro-faz-oferta-rusd-20-milhoes-lateral-cuiaba-cobicado-europeus/blt556f9ee3f60eb0ef",
+    "data": "2026-12-21",
+    "titularComparado": "sem titular definido",
+    "origem": "busca"
+  },
+  "jogador": {
+    "nome": "Lorenzo",
+    "clube": "Cuiabá",
+    "posicao": "Lateral-esquerdo",
+    "idade": 19
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "R$ 20 MI",
+      "rotulo": "POR 80% DO LATERAL",
+      "sub": "LATERAL DE 19 ANOS",
+      "alerta": "PROPOSTA NA MESA… E RECUSADA",
+      "narracao": "Segundo o Goal, o Cruzeiro ofereceu três vírgula cinco milhões de dólares por oitenta por cento do Lorenzo… e o Cuiabá recusou. Lateral-esquerdo, dezenove anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 28,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "JOGOS EM 2026",
+      "sub": "Série B e Copa FMF",
+      "narracao": "Estreou na Série B em março e virou titular. Já são vinte e oito jogos em dois mil e vinte e seis."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "JOGOS EM 2026",
+      "sub": "LATERAIS-ESQUERDOS",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Lorenzo (Cuiabá)",
+          "valor": 28,
+          "destaque": true
+        },
+        {
+          "nome": "Kaiki (saiu em julho)",
+          "valor": 32
+        }
+      ],
+      "narracao": "E a lateral esquerda do Cruzeiro está sem dono. O Kaiki fez trinta e dois jogos neste ano… e foi negociado com o Como em julho. Desde então, é improviso."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "O IMPASSE",
+      "grande": "60%",
+      "linha": "É O QUE O CUIABÁ ACEITA VENDER",
+      "nota": "Venezia também fez proposta",
+      "narracao": "O impasse: o Cuiabá aceita o valor, mas vende só sessenta por cento. E o Venezia, da Itália, também fez proposta."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "1ª temporada de profissional",
+        "Salto da Série B para a A"
+      ],
+      "narracao": "O ponto fraco: é a primeira temporada dele como profissional. E o salto da Série B para a Série A é grande."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CRUZEIRO OFERECE",
+      "preco": "US$ 3,5 MI",
+      "conversao": "≈ R$ 19,88 milhões",
+      "tag": "Multa: R$ 40 mi no Brasil",
+      "pergunta": "CABE NO CRUZEIRO?",
+      "narracao": "A multa para o Brasil é de quarenta milhões de reais. O Cruzeiro sobe a oferta… ou desiste? Cabe ou não cabe no Cruzeiro?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Goal — Cruzeiro faz oferta de R$ 20 milhões por lateral do Cuiabá, segundo o ge (21/12/2026; US$ 3,5 mi por 80%; Cuiabá quer liberar 60%; 28 jogos em 2026 na Série B e Copa FMF; Venezia; multa de R$ 40 mi)",
+      "url": "https://www.goal.com/br/not%C3%ADcias/cruzeiro-faz-oferta-rusd-20-milhoes-lateral-cuiaba-cobicado-europeus/blt556f9ee3f60eb0ef"
+    },
+    {
+      "titulo": "Diário Celeste — Cruzeiro faz nova proposta por Lorenzo, mas Cuiabá recusa (21/12/2026; US$ 3,5 mi ≈ R$ 19,8 mi por 80%; aceitaria só 60%; Venezia; 28 jogos; em 2025 não jogou pelo profissional)",
+      "url": "https://www.diarioceleste.com.br/noticias-do-cruzeiro/cruzeiro-faz-nova-proposta-por-lorenzo-mas-cuiaba-recusa-veja-valores/"
+    },
+    {
+      "titulo": "BNews — proposta de quase R$ 20 milhões por joia de 19 anos do Cuiabá (21/12/2026; US$ 3,5 mi ≈ R$ 19,88 mi por 80%; 28 jogos; multa de R$ 40 mi)",
+      "url": "https://www.bnews.com.br/noticias/esporte/gigante-da-serie-a-prepara-bolada-de-quase-r-20-milhoes-por-joia-de-19-anos-do-cuiaba.html"
+    },
+    {
+      "titulo": "Terra / Esporte News Mundo — Cruzeiro insiste em lateral do Cuiabá, mas tem nova oferta recusada (21/12/2026; Lorenzo titular do Cuiabá)",
+      "url": "https://www.terra.com.br/esportes/futebol/mercado-da-bola/cruzeiro-insiste-em-lateral-do-cuiaba-mas-tem-nova-oferta-recusada,07ea324700f8c44298c3781f54b965d0i95eu2gf.html"
+    },
+    {
+      "titulo": "Central da Toca — Cruzeiro monitora lateral-esquerdo de clube da Série B (11/11/2026; estreia na Série B em março)",
+      "url": "https://www.centraldatoca.com.br/mercado/2026/11/11/cruzeiro-monitora-lateral-esquerdo-de-clube-da-serie-b-e-tem-avaliacao-positiva/"
+    },
+    {
+      "titulo": "Diário Celeste — perfil de Kaiki (32 jogos pelo Cruzeiro em 2026; negociado com o Como em julho de 2026)",
+      "url": "https://www.diarioceleste.com.br/jogadores/kaiki-bruno-da-silva/"
+    },
+    {
+      "titulo": "BH 24 Horas — Nonato cobra reforço para a lateral esquerda do Cruzeiro (01/12/2026; sem titular consolidado desde a saída de Kaiki; Villalba improvisado)",
+      "url": "https://bh24horas.com.br/esportes/cruzeiro/nonato-cobra-reforco-para-a-lateral-esquerda-do-cruzeiro-antes-da-sequencia-da-temporada/"
+    }
+  ],
+  "capa": {
+    "grande": "R$ 20 MI",
+    "linha": "E O CUIABÁ RECUSOU"
+  }
+}

@@ -87,6 +87,18 @@
     {
       "grafia": "Standard",
       "fala": "Stândard"
+    },
+    {
+      "grafia": "Kaiki",
+      "fala": "Káiki"
+    },
+    {
+      "grafia": "Venezia",
+      "fala": "Venétsia"
+    },
+    {
+      "grafia": "Goal",
+      "fala": "Gôl"
     }
   ]
 }
