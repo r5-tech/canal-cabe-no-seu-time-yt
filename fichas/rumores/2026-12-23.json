@@ -1,0 +1,123 @@
+{
+  "id": "rumor-2026-12-23",
+  "semana": "2026-w52",
+  "avulso": true,
+  "publicarEm": "2026-12-23",
+  "tema": "Rumor · São Paulo",
+  "cor": "laranja",
+  "rumor": {
+    "clubeInteressado": "São Paulo",
+    "estagio": "especulacao",
+    "fonte": "Placar",
+    "url": "https://placar.com.br/mercado-da-bola/sao-paulo-consulta-sport-sobre-contratacao-de-barletta/",
+    "data": "2026-12-22",
+    "titularComparado": "Artur",
+    "origem": "busca"
+  },
+  "jogador": {
+    "nome": "Chrystian Barletta",
+    "clube": "Sport",
+    "posicao": "Ponta",
+    "idade": 25
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "25",
+      "rotulo": "GOLS + ASSISTÊNCIAS EM 2026",
+      "sub": "O ATACANTE DO SPORT",
+      "alerta": "SÃO PAULO CONSULTOU",
+      "narracao": "Lembra dele? Segundo o ge e a Placar, o São Paulo consultou o Sport pelo Chrystian Barletta… ainda sem proposta oficial. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 17,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "GOLS EM 2026",
+      "sub": "47 jogos e 8 assistências",
+      "narracao": "Foram dezessete gols e oito assistências em quarenta e sete jogos neste ano… dividindo a artilharia do Sport com o Perotti."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "G+A EM 2026",
+      "sub": "TODAS AS COMPETIÇÕES",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Barletta (Sport)",
+          "valor": 25,
+          "destaque": true
+        },
+        {
+          "nome": "Artur (São Paulo)",
+          "valor": 10
+        }
+      ],
+      "narracao": "No São Paulo, o Artur jogou trinta e cinco partidas, pela direita, pelo meio e pela esquerda. Cinco gols e cinco assistências: dez participações. O Barletta teve vinte e cinco."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "A CONTA",
+      "grande": "R$ 24 MI",
+      "linha": "A MULTA DO BARLETTA",
+      "nota": "Comprar o Artur: R$ 36,3 mi",
+      "narracao": "E a conta: a multa do Barletta é de uns vinte e quatro milhões de reais. Para comprar o Artur, emprestado pelo Botafogo, são uns trinta e seis."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Números de Série B",
+        "Sport só aceita venda"
+      ],
+      "narracao": "O ponto fraco: os números são de Série B, e o salto é grande. E o Sport não empresta… só aceita venda definitiva."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "MULTA RESCISÓRIA",
+      "preco": "R$ 24 MI",
+      "tag": "Contrato até julho de 2029",
+      "pergunta": "CABE NO SÃO PAULO?",
+      "narracao": "Contrato até dois mil e vinte e nove. O São Paulo paga a multa… ou desiste? Cabe ou não cabe no São Paulo?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Placar — São Paulo consulta Sport por Barletta, segundo o ge (22/12/2026; sem proposta oficial; Sport só aceita venda definitiva; multa em torno de R$ 24 mi; 47 jogos, 17 gols e 8 assistências em 2026; divide a artilharia com Perotti; contrato até 31/07/2029)",
+      "url": "https://placar.com.br/mercado-da-bola/sao-paulo-consulta-sport-sobre-contratacao-de-barletta/"
+    },
+    {
+      "titulo": "TMC — Barletta na mira do São Paulo? (22/12/2026; antecipada pelo ge e confirmada pela TMC; consulta inicial, sem proposta; Sport não libera por empréstimo; multa de cerca de R$ 24 mi)",
+      "url": "https://tmc.com.br/esporte/barletta-na-mira-do-sao-paulo-o-que-se-sabe-sobre-o-assunto/"
+    },
+    {
+      "titulo": "PE360 — Sport impõe condição para negociar Barletta com o São Paulo (22/12/2026; segundo o ge; André Hernan, da ESPN: São Paulo perguntou por empréstimo, Sport só topa venda; 47 jogos, 17 gols, 8 assistências, 25 participações)",
+      "url": "https://www.pe360.com.br/noticia/6722/ribeirao/esportes/sport-impoe-condicao-para-negociar-barletta-com-o-sao-paulo.html"
+    },
+    {
+      "titulo": "Bolavip — São Paulo faz contato por Barletta (22/12/2026; consulta inicial, sem proposta; multa em torno de R$ 24 mi; contrato até 31/07/2029; São Paulo com pouco dinheiro para 2027)",
+      "url": "https://br.bolavip.com/sao-paulo/chrystian-barletta-sport-sao-paulo"
+    },
+    {
+      "titulo": "Terra / Jogada10 — São Paulo faz consulta por Barletta, mas Sport endurece postura (22/12/2026; 17 gols e 8 assistências em 47 partidas; contrato até 2029; multa de R$ 24 mi)",
+      "url": "https://www.terra.com.br/esportes/futebol/mercado-da-bola/sao-paulo-faz-consulta-por-barletta-mas-sport-endurece-postura,f5919a1e7caa92e81a2d7685c9f28b6dgfwny1fg.html"
+    },
+    {
+      "titulo": "Gazeta Esportiva — os três principais destaques do São Paulo em 2026 (22/12/2026; Artur: 35 jogos, 32 como titular, 5 gols e 5 assistências na temporada; jogou pela direita, pelo meio e pela esquerda; emprestado pelo Botafogo; compra por € 6 mi ≈ R$ 36,3 mi)",
+      "url": "https://www.gazetaesportiva.com/times/sao-paulo/tres-principais-destaques-sao-paulo-2026/"
+    },
+    {
+      "titulo": "ABC do ABC — Novo técnico do São Paulo quer manter Lucas e Artur para 2027 (12/12/2026; Artur: 35 partidas, 5 gols e 5 assistências em 2026; cláusula de compra de cerca de R$ 36 mi)",
+      "url": "https://abcdoabc.com.br/novo-tecnico-do-sao-paulo-quer-manter-lucas/"
+    }
+  ],
+  "capa": {
+    "grande": "25 x 10",
+    "linha": "BARLETTA OU ARTUR?"
+  }
+}
