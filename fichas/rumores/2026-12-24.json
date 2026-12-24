@@ -1,0 +1,128 @@
+{
+  "id": "rumor-2026-12-24",
+  "semana": "2026-w52",
+  "avulso": true,
+  "publicarEm": "2026-12-24",
+  "tema": "Rumor · Vasco",
+  "cor": "roxo",
+  "rumor": {
+    "clubeInteressado": "Vasco",
+    "estagio": "proposta",
+    "fonte": "Diário de Goiás",
+    "url": "https://diariodegoias.com.br/goias-endurece-negociacao-com-o-vasco-e-athletico-pr-intensifica-investida-por-lucas-rodrigues/560344/",
+    "data": "2026-12-23",
+    "titularComparado": "Thiago Mendes",
+    "origem": "busca"
+  },
+  "jogador": {
+    "nome": "Lucas Rodrigues",
+    "clube": "Goiás",
+    "posicao": "Volante",
+    "idade": 19
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "R$ 28 MI",
+      "rotulo": "POR 70% DO VOLANTE",
+      "sub": "LUCAS RODRIGUES, 19 ANOS",
+      "alerta": "GOIÁS TRAVOU A NEGOCIAÇÃO",
+      "narracao": "Lembra dele? O Vasco ofereceu vinte e oito milhões de reais pelo Lucas Rodrigues, do Goiás… mas, segundo o Diário de Goiás, a negociação travou. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 6,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "GOLS EM 2026",
+      "sub": "33 jogos e 1 assistência",
+      "narracao": "Volante de dezenove anos… seis gols e uma assistência em trinta e três jogos neste ano."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS EM 2026",
+      "sub": "NA TEMPORADA",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "L. Rodrigues (Goiás)",
+          "valor": 6,
+          "destaque": true
+        },
+        {
+          "nome": "Thiago Mendes (Vasco)",
+          "valor": 10
+        }
+      ],
+      "narracao": "No Vasco, o volante que mais jogou foi o Thiago Mendes: cinquenta e seis jogos e dez gols. O garoto fez seis… em pouco mais da metade das partidas."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "A BRIGA",
+      "grande": "R$ 28 MI",
+      "linha": "ATHLETICO OFERECE PARECIDO",
+      "nota": "com mais dinheiro adiantado",
+      "narracao": "O problema: o Goiás não aceitou as garantias do Vasco… e o Athletico chegou com valor parecido e mais dinheiro adiantado. O Bragantino também."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Lesão no joelho em junho",
+        "Salto da Série B para a A",
+        "Só 19 anos"
+      ],
+      "narracao": "O ponto fraco: uma lesão no joelho em junho… e o salto da Série B para a Série A, aos dezenove anos."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "PROPOSTA DO VASCO",
+      "preco": "R$ 28 MI",
+      "tag": "70%, em parcelas até 2029",
+      "pergunta": "CABE NO VASCO?",
+      "narracao": "Vinte e oito milhões por setenta por cento, parcelados até dois mil e vinte e nove. O Vasco segura… ou perde para o Athletico? Cabe no Vasco?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Diário de Goiás — Goiás endurece negociação com o Vasco, e Athletico-PR intensifica investida por Lucas Rodrigues (23/12/2026; R$ 28 mi por 70% dos direitos; Goiás não considera satisfatórias as garantias bancárias do Vasco; Athletico na casa dos R$ 28 mi com parcela maior antecipada; Bragantino interessado)",
+      "url": "https://diariodegoias.com.br/goias-endurece-negociacao-com-o-vasco-e-athletico-pr-intensifica-investida-por-lucas-rodrigues/560344/"
+    },
+    {
+      "titulo": "Mais Goiás — Goiás não aprova garantias financeiras do Vasco e negociação está travada (21/12/2026; informação de André Rodrigues; proposta do Vasco de R$ 28 mi com 24 parcelas até dezembro de 2029; propostas oficiais de Athletico-PR e Bragantino)",
+      "url": "https://www.maisgoias.com.br/esportes/futebol/mercado-da-bola/athletico-bragantino-entram-disputa-vasco-lucas-rodrigues-goias/"
+    },
+    {
+      "titulo": "NETVasco — Goiás faz novas exigências, segundo Venê Casagrande (23/12/2026; Goiás pede garantias bancárias melhores; propostas do Athletico e do Bragantino)",
+      "url": "https://www.netvasco.com.br/n/398868/goias-faz-novas-exigencias-para-fazer-o-vasco-desistir-de-lucas-rodrigues"
+    },
+    {
+      "titulo": "Lance! — Lucas Rodrigues segue treinando no Goiás à espera de desfecho (22/12/2026; R$ 28 mi por 70% em parcelas até dezembro de 2029; Goiás exige garantias; Athletico-PR e Bragantino tentaram entrar)",
+      "url": "https://www.lance.com.br/vasco/acertado-com-o-vasco-lucas-rodrigues-segue-treinando-no-goias-a-espera-de-desfecho.html"
+    },
+    {
+      "titulo": "ESPN — Vasco e a joia do Goiás (11/12/2026; 19 anos; em 2026, 33 partidas, 6 gols e 1 assistência)",
+      "url": "https://www.espn.com.br/futebol/mercado-da-bola/artigo/_/id/17628382/vasco-acerta-contratacao-lucas-rodrigues-joia-goias"
+    },
+    {
+      "titulo": "NETVasco — estatísticas do Vasco em 2026, todas as competições (Thiago Mendes: 56 jogos, 52 como titular, 10 gols; o volante com mais jogos do elenco)",
+      "url": "https://www.netvasco.com.br/futebol/estatisticas/index17.shtml?ano=2026"
+    },
+    {
+      "titulo": "SuperVasco — setorista do Goiás elogia Lucas Rodrigues, com informações do ge (12/12/2026; lesão no ligamento colateral medial do joelho em junho, seis semanas fora)",
+      "url": "https://www.supervasco.com/noticias/setorista-do-goias-elogia-lucas-rodrigues-proximo-do-vasco-461726.html"
+    },
+    {
+      "titulo": "O Popular — Lucas Rodrigues recuperado de lesão no joelho (fonte já usada na ficha 2026-w49-06)",
+      "url": "https://opopular.com.br/esporte/recuperado-de-les-o-lucas-rodrigues-pode-voltar-ao-time-do-goias-contra-o-cuiaba-pela-serie-b-1.3447062"
+    }
+  ],
+  "capa": {
+    "grande": "R$ 28 MI",
+    "linha": "VASCO OU ATHLETICO?"
+  }
+}
