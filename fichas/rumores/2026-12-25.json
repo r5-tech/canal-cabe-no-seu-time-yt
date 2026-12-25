@@ -1,0 +1,124 @@
+{
+  "id": "rumor-2026-12-25",
+  "semana": "2026-w52",
+  "avulso": true,
+  "publicarEm": "2026-12-25",
+  "tema": "Rumor · Grêmio",
+  "cor": "verde",
+  "rumor": {
+    "clubeInteressado": "Grêmio",
+    "estagio": "negociacao",
+    "fonte": "O Povo",
+    "url": "https://www.opovo.com.br/esportes/futebol/times/ceara/2026/12/24/melk-tem-negociacao-avancada-com-o-gremio-e-costura-acordo-com-o-ceara.html",
+    "data": "2026-12-24",
+    "titularComparado": "sem titular definido",
+    "origem": "busca"
+  },
+  "jogador": {
+    "nome": "Melk",
+    "clube": "Ceará",
+    "posicao": "Meia-atacante",
+    "idade": 20
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "9 GOLS",
+      "rotulo": "EM 2026, AOS 20 ANOS",
+      "sub": "MELK, MEIA DO CEARÁ",
+      "alerta": "NEGOCIAÇÃO AVANÇADA",
+      "narracao": "O Grêmio está em negociação avançada pelo Melk, do Ceará… segundo o jornal O Povo. Meia-atacante canhoto, vinte anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 14,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "PARTICIPAÇÕES EM GOL",
+      "sub": "Série B 2026: 8 gols e 6 assist.",
+      "narracao": "Na Série B, foram trinta e quatro jogos… oito gols e seis assistências. Quatorze participações em gol, na primeira temporada como profissional."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS EM 2026",
+      "sub": "NA TEMPORADA",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Melk (Ceará)",
+          "valor": 9,
+          "destaque": true
+        },
+        {
+          "nome": "Krovinovic (Grêmio)",
+          "valor": 1
+        }
+      ],
+      "narracao": "E no Grêmio? O próprio vice-presidente admitiu: não tem um camisa dez. O único do elenco é o Krovinovic… um gol em dezesseis jogos no ano. O Melk fez nove, em quarenta e oito."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "O DESENHO DO NEGÓCIO",
+      "grande": "20%",
+      "linha": "FICAM COM O CEARÁ",
+      "nota": "e um empréstimo em discussão",
+      "narracao": "O desenho do negócio: o Ceará fica com cerca de vinte por cento dos direitos… e o Grêmio pode emprestar um jogador. Os valores não foram revelados."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Disputa com o Ceará no CNRD",
+        "Uma temporada no profissional",
+        "Salto da Série B para a A"
+      ],
+      "narracao": "O ponto fraco: ele pediu rescisão contra o Ceará no CNRD… tem uma temporada só como profissional… e vem da Série B."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VALOR DO NEGÓCIO",
+      "preco": "EM ABERTO",
+      "tag": "Ceará mantém cerca de 20%",
+      "pergunta": "CABE NO GRÊMIO?",
+      "narracao": "Sem valor divulgado, com o Ceará de sócio. Para um time sem camisa dez… é a peça que faltava? Cabe no Grêmio?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "O Povo — Melk tem negociação avançada com o Grêmio e costura acordo com o Ceará (24/12/2026, Lucas Mota; meia-atacante, 20 anos; contrato até dezembro de 2028; pediu rescisão no CNRD no início de dezembro; Ceará deve manter pelo menos 20% dos direitos; 9 gols e 10 assistências em 48 jogos em 2026, primeira temporada como profissional)",
+      "url": "https://www.opovo.com.br/esportes/futebol/times/ceara/2026/12/24/melk-tem-negociacao-avancada-com-o-gremio-e-costura-acordo-com-o-ceara.html"
+    },
+    {
+      "titulo": "Diário do Nordeste — Ceará encaminha venda de Melk ao Grêmio e deve manter pelo menos 20% dos direitos do jogador (24/12/2026; negociação encaminhada, sem contrato assinado; valores não revelados; jogador do Grêmio deve ir ao Ceará, provavelmente por empréstimo)",
+      "url": "https://diariodonordeste.verdesmares.com.br/jogada/ceara-encaminha-venda-de-melk-ao-gremio-e-deve-manter-pelo-menos-20-dos-direitos-do-jogador-1.3814177"
+    },
+    {
+      "titulo": "Brasileirão.com.br — Grêmio espera acordo entre Melk e Ceará, e empréstimo entra na negociação (24/12/2026, Marcio Vitor, com informações do ge e da GZH; Grêmio confirmou o interesse; 9 gols e 10 assistências em 48 partidas em 2026; empréstimo de um atleta gremista em discussão)",
+      "url": "https://www.brasileirao.com.br/gremio-melk-ceara-emprestimo"
+    },
+    {
+      "titulo": "GremioNews — Grêmio procura camisa 10 para 2027 (23/12/2026, Cássio Coelho; VP Rafael Lima: \"Não tenho um 10, nem 9\"; Krovinović é a única alternativa do elenco para a função e não conquistou a titularidade; Melk: 8 gols e 6 assistências em 34 jogos na Série B 2026)",
+      "url": "https://www.gremionews.com.br/contratacoes/5297-gremio-procura-camisa-10-para-2027-veja-os-nomes"
+    },
+    {
+      "titulo": "365Scores — Conheça Melk, atacante do Ceará que está próximo do Grêmio (24/12/2026, Fellipe Perdigão; meia-atacante canhoto; Série B 2026: 34 jogos, 8 gols, 6 assistências, 14 participações em gol)",
+      "url": "https://www.365scores.com/pt-br/news/magazine/conheca-melk-atacante-ceara-proximo-gremio/"
+    },
+    {
+      "titulo": "Revista Oeste — Notícias do Grêmio hoje (09/12/2026; Krovinovic fez 16 jogos e marcou um gol em 2026)",
+      "url": "https://revistaoeste.com/esporte/noticias-do-gremio-hoje-09-12-2026/"
+    },
+    {
+      "titulo": "ge, via Jornal Opinião — Grêmio busca reforço para a criação depois da saída de quatro meias em 2026 (22/12/2026; Krovinovic é o camisa 10, sem espaço no time titular de Renato; Melk também é monitorado)",
+      "url": "https://jornalopiniao.net/gremio-busca-reforco-para-a-criacao-depois-da-saida-de-quatro-meias-em-2026"
+    }
+  ],
+  "capa": {
+    "grande": "CAMISA 10?",
+    "linha": "GRÊMIO NEGOCIA COM MELK"
+  }
+}
