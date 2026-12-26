@@ -1,0 +1,133 @@
+{
+  "id": "rumor-2026-12-26",
+  "semana": "2026-w52",
+  "avulso": true,
+  "publicarEm": "2026-12-26",
+  "tema": "Rumor · Internacional",
+  "cor": "azul",
+  "rumor": {
+    "clubeInteressado": "Internacional",
+    "estagio": "especulacao",
+    "fonte": "TNH1",
+    "url": "https://www.tnh1.com.br/noticia/nid/botafogo-e-sport-entram-na-disputa-com-inter-por-crystopher-ex-crb/",
+    "data": "2026-12-24",
+    "titularComparado": "Alan Patrick",
+    "origem": "busca"
+  },
+  "jogador": {
+    "nome": "Crystopher",
+    "clube": "Boavista-RJ (ex-CRB)",
+    "posicao": "Meia",
+    "idade": 28
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "R$1,2 MI",
+      "rotulo": "POR 70% DOS DIREITOS",
+      "sub": "CRYSTOPHER, MEIA EX-CRB",
+      "alerta": "INTER ENTRA NA DISPUTA",
+      "narracao": "O Inter entrou na briga pelo Crystopher, ex-CRB… segundo o TNH1 e o Jogada10. Lembra dele? Nosso número um da Série B. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 18,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "PARTICIPAÇÕES EM GOL",
+      "sub": "9 gols + 9 assist. em 51 jogos",
+      "narracao": "Em dois mil e vinte e seis: nove gols e nove assistências em cinquenta e um jogos."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "PARTICIPAÇÕES 2026",
+      "sub": "GOLS + ASSISTÊNCIAS NO ANO",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Crystopher (ex-CRB)",
+          "valor": 18,
+          "destaque": true
+        },
+        {
+          "nome": "Alan Patrick (Inter)",
+          "valor": 18
+        }
+      ],
+      "narracao": "E o camisa dez do Inter? O Alan Patrick fez nove gols e deu nove assistências, em quarenta e três jogos. Os mesmos números."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "O SALÁRIO DO CAMISA 10",
+      "grande": "R$1,5 MI",
+      "linha": "POR MÊS, NO MÍNIMO",
+      "nota": "Alan Patrick, segundo o Bolavip",
+      "narracao": "Detalhe: o Alan Patrick ganha mais de um milhão e meio por mês, segundo o Bolavip. O Boavista pede um milhão e duzentos mil… menos que um mês do camisa dez."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Números na Série B, não na A",
+        "Precisou de 8 jogos a mais",
+        "Inter tem 5 transfer bans"
+      ],
+      "narracao": "O ponto fraco: os números dele saíram na Série B, com oito jogos a mais. E o Inter tem cinco transfer bans para resolver."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "PEDIDA DO BOAVISTA",
+      "preco": "R$ 1,2 MI",
+      "tag": "Por 70% dos direitos",
+      "conversao": "Botafogo e Sport na briga",
+      "pergunta": "CABE NO INTER?",
+      "narracao": "Botafogo e Sport também estão na briga. Em dois mil e vinte e sete, o Inter joga a Série B… que ele conhece bem. Cabe no Inter?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "TNH1 — Botafogo e Sport entram na disputa com Inter por Crystopher, ex-CRB (24/12/2026, informação do jornalista Lucas Collar; Boavista-RJ não abre mão de R$ 1,2 milhão por 70% dos direitos econômicos; 51 jogos, 9 gols e 9 assistências pelo CRB)",
+      "url": "https://www.tnh1.com.br/noticia/nid/botafogo-e-sport-entram-na-disputa-com-inter-por-crystopher-ex-crb/"
+    },
+    {
+      "titulo": "Terra, via Jogada10 — Internacional de olho em apoiador que se destacou na Série B (24/12/2026; Crystopher custa R$ 1,2 milhão; Inter tem cinco transfer bans a resolver)",
+      "url": "https://www.terra.com.br/esportes/internacional/internacional-de-olho-em-apoiador-que-se-destacou-na-serie-b,c0a6cfc28b306d78742d7a8fb4994dda3jytm8hi.html"
+    },
+    {
+      "titulo": "1News Brasil — R$ 1,3 milhão! Inter mira contratação de destaque da Série B (24/12/2026, Geovana Barcelos, segundo o Jogada10; interesse e observação, sem proposta formalizada; custo de R$ 1,2 milhão; cinco transfer bans)",
+      "url": "https://1news.correiobraziliense.com.br/noticia/916938/esportes/r-13-milhao-inter-mira-contratacao-de-destaque-da-serie-b-para-a-temporada-24122026"
+    },
+    {
+      "titulo": "Bolavip — Internacional monitora Crystopher Ribeiro e encontra impasse para avançar (24/12/2026, Lorena Camargo, segundo Lucas Collar; 28 anos; pedida do Boavista de R$ 1,3 milhão; Série B 2026: 34 jogos, 7 gols e 7 assistências)",
+      "url": "https://br.bolavip.com/internacional/internacional-quer-crystopher-ribeiro-mas-boavista-estabelece-valor-que-dificulta-transferencia"
+    },
+    {
+      "titulo": "TNH1 — CRB estava acertado com Crystopher e ofereceu R$ 1 milhão ao Boavista-RJ, diz jornalista (24/12/2026; jogador deixou o CRB; 51 jogos, 9 gols e 9 assistências)",
+      "url": "https://www.tnh1.com.br/noticia/nid/crb-estava-acertado-com-crystopher-e-ofereceu-r-1-milhao-ao-boavista-rj-diz-jornalista/"
+    },
+    {
+      "titulo": "Terra, via RTI Esporte — Grêmio avança por destaque da Série B para 2027 (03/12/2026; 51 partidas, 9 gols, 9 assistências, 18 participações diretas em gols na temporada)",
+      "url": "https://www.terra.com.br/esportes/futebol/mercado-da-bola/gremio-avanca-por-destaque-da-serie-b-para-2027,60c83b8d852a5657ac21b614d23fa0b0ab4aj7g4.html"
+    },
+    {
+      "titulo": "1News Brasil — Reformulação no Inter: Alan Patrick ganha força em gigante brasileiro (12/12/2026, Vinicius Araújo; temporada 2026: 43 partidas, 9 gols e 9 assistências; contrato até 31/12/2027; Inter rebaixado à Série B)",
+      "url": "https://1news.correiobraziliense.com.br/noticia/915907/esportes/reformulacao-no-inter-alan-patrick-ganha-forca-em-gigante-brasileiro-12122026"
+    },
+    {
+      "titulo": "Bolavip — Alan Patrick sai do Inter? Fluminense conversa, Santos monitora e salário passa de R$ 1,5 milhão (02/11/2026, Tainan Nunes; salário acima de R$ 1,5 milhão por mês)",
+      "url": "https://br.bolavip.com/mercado-da-bola/alan-patrick-sai-do-inter-fluminense-conversa-santos-monitora-e-salario-passa-de-r-15-milhao"
+    },
+    {
+      "titulo": "Zona Mista — Inter vê Alan Patrick caminhar para marca negativa desde 2023 (01/11/2026, David Pires Paz, levantamento do ge; 34 jogos como titular em 40)",
+      "url": "https://zonamista.com.br/inter-ve-alan-patrick-caminhar-para-marca-negativa-desde-2023-veja-os-numeros/"
+    }
+  ],
+  "capa": {
+    "grande": "18 x 18",
+    "linha": "CRYSTOPHER OU ALAN PATRICK?"
+  }
+}
