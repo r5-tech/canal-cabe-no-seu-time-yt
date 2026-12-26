@@ -1,0 +1,104 @@
+{
+  "id": "2026-w53-01",
+  "semana": "2026-w53",
+  "posicao": 1,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "João Guilherme",
+    "clube": "Académico de Viseu (Portugal)",
+    "posicao": "Ponta / meia",
+    "idade": 26
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "2",
+      "rotulo": "GOLS NO SPORTING",
+      "sub": "DENTRO DO ALVALADE",
+      "alerta": "HÁ UM ANO, ELE JOGAVA A SÉRIE D",
+      "narracao": "Dois gols no Sporting, dentro do Alvalade… e um ano antes ele jogava a Série D. Esse é o João Guilherme, o achado da semana. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2025",
+          "linha1": "Água Santa",
+          "linha2": "na Série D"
+        },
+        {
+          "ano": "25/26",
+          "linha1": "Emprestado ao Viseu",
+          "linha2": "5 gols e 5 assistências"
+        },
+        {
+          "ano": "JUL/26",
+          "linha1": "Viseu compra",
+          "linha2": "contrato até 2029"
+        },
+        {
+          "ano": "OUT/26",
+          "linha1": "2 a 1 no Sporting",
+          "linha2": "os dois gols dele",
+          "destaque": true
+        }
+      ],
+      "narracao": "Em dois mil e vinte e cinco, estava na Série D. Emprestado ao Viseu, fez cinco gols e cinco assistências no acesso. Em julho, foi comprado."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "HISTÓRICO:",
+      "grande": "45 ANOS",
+      "linha": "SEM VENCER NO ALVALADE",
+      "nota": "o Viseu quebrou o tabu",
+      "narracao": "E aquele dois a um? Foi a primeira vitória do Viseu no Alvalade em quarenta e cinco anos."
+    },
+    {
+      "tipo": "numero",
+      "valor": 4,
+      "rotulo": "GOLS NA 1ª LIGA",
+      "sub": "e o Viseu pontuou em todos",
+      "narracao": "Já são quatro gols na primeira divisão. E toda vez que ele marcou, o Viseu somou pontos, inclusive no um a zero contra o Gil Vicente."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "1ª temporada na elite",
+        "Sem passagem por clube grande"
+      ],
+      "narracao": "O ponto fraco: é a primeira temporada dele numa primeira divisão. E nunca passou por um clube grande pra provar regularidade."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO COM O VISEU",
+      "preco": "ATÉ 2029",
+      "tag": "Valor não divulgado",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O Viseu comprou ele em julho, e o contrato vai até dois mil e vinte e nove. Da Série D pro Alvalade em só um ano… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "A Bola — Há um ano estava na quarta divisão e agora gela Alvalade: os dois gols no 2 a 1, primeira vitória do Viseu no Alvalade em 45 anos, ex-Água Santa (27/10/2026)",
+      "url": "https://www.abola.pt/noticias/ha-um-ano-estava-na-quarta-divisao-e-agora-gela-alvalade-2026102616131441954"
+    },
+    {
+      "titulo": "A Bola — Herói em Barcelos e Alvalade: 4 gols, o Viseu pontuou sempre que ele marcou, 1 a 0 no Gil Vicente, 26 anos (12/12/2026)",
+      "url": "https://www.abola.pt/noticias/heroi-em-barcelos-e-alvalade-joao-guilherme-tambem-ja-da-pontos-no-fontelo-2026121216123017668"
+    },
+    {
+      "titulo": "A Bola — João Guilherme assina em definitivo até 2029; 32 jogos, 5 gols e 5 assistências em 2025/26 (10/07/2026)",
+      "url": "https://www.abola.pt/noticias/mercado-joao-guilherme-assina-em-definitivo-pelo-academico-viseu-2026071019145846179"
+    },
+    {
+      "titulo": "Soccerway — Oficial: João Guilherme reforça Académico de Viseu (empréstimo via Água Santa)",
+      "url": "https://pt.soccerway.com/noticias/futebol-liga-portugal-2-oficial-joao-guilherme-reforca-academico-de-viseu/0z3sjwZ7"
+    }
+  ]
+}

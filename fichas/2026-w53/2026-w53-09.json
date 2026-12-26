@@ -1,0 +1,107 @@
+{
+  "id": "2026-w53-09",
+  "semana": "2026-w53",
+  "posicao": 9,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "Walace França",
+    "clube": "Gil Vicente (emp. Athletico-PR)",
+    "posicao": "Atacante",
+    "idade": 21
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "124",
+      "rotulo": "MINUTOS POR GOL",
+      "sub": "NA LIGA PORTUGUESA",
+      "alerta": "E SÓ COMEÇOU 5 JOGOS",
+      "narracao": "Um gol a cada cento e vinte e quatro minutos na liga portuguesa… e só foi titular em cinco jogos. Esse é o Walace França, vinte e um anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2022",
+          "linha1": "Chega ao Athletico",
+          "linha2": "no sub-17"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Emprestado ao Avaí",
+          "linha2": "artilheiro na Série B"
+        },
+        {
+          "ano": "JUL/26",
+          "linha1": "Gil Vicente",
+          "linha2": "emprestado a Portugal",
+          "destaque": true
+        }
+      ],
+      "narracao": "Formado entre Flamengo e Maringá, chegou ao Athletico no sub-dezessete. Emprestado ao Avaí, foi o artilheiro do time na Série B… e em julho atravessou o oceano."
+    },
+    {
+      "tipo": "numero",
+      "valor": 4,
+      "rotulo": "GOLS",
+      "sub": "em 9 jogos e 497 minutos",
+      "narracao": "Quatro gols em nove jogos, só quatrocentos e noventa e sete minutos em campo. Dividia a artilharia do Gil Vicente, quinto colocado."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NA ESTREIA:",
+      "grande": "90+1",
+      "linha": "PÊNALTI DA VITÓRIA",
+      "nota": "entrou aos 38 do 2º tempo",
+      "narracao": "Na estreia, contra o Moreirense, entrou aos trinta e oito do segundo tempo… e bateu o pênalti da vitória nos acréscimos."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Lesão na pré-temporada",
+        "4 gols em 28 jogos no Avaí"
+      ],
+      "narracao": "O ponto fraco: uma lesão na pré-temporada atrasou a estreia. No Avaí, só quatro gols em vinte e oito jogos."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "EMPRESTADO PELO ATHLETICO",
+      "preco": "EMPRÉSTIMO",
+      "tag": "Gil tem opção de compra",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Está emprestado pelo Athletico, e o Gil Vicente tem opção de compra. O Gil já vendeu o Pablo por vinte milhões de euros… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Dia de Jogo — Héctor e Walace, gêmeos de gols: 4 gols, 9 jogos, 5 como titular, 497 minutos (02/12/2026)",
+      "url": "https://diadejogo.pt/noticias/hector-e-walace-gemeos-de-golos-no-gil-vicente-2026-12-02"
+    },
+    {
+      "titulo": "A Bola — Há um matador em Barcelos: opção de compra, lesão na pré-temporada, Pablo vendido por € 20 mi (10/11/2026)",
+      "url": "https://www.abola.pt/noticias/ha-um-matador-em-barcelos-na-peugada-de-pablo-e-gustavo-varela-2026111019144763180"
+    },
+    {
+      "titulo": "A Bola — Gil Vicente oficializa avançado formado no Flamengo (Avaí: 4 gols em 28 jogos; 06/07/2026)",
+      "url": "https://www.abola.pt/noticias/mercado-gil-vicente-oficializa-avancado-formado-no-flamengo-2026070619473558371"
+    },
+    {
+      "titulo": "Um Dois Esportes — Athletico empresta Walace França ao Gil Vicente (artilheiro do Avaí na Série B, Maringá; 26/06/2026)",
+      "url": "https://www.umdoisesportes.com.br/athletico/athletico-empresta-walace-franca-gil-vicente-portugal/"
+    },
+    {
+      "titulo": "DN — Walace estreia a marcar e dá vitória ao Gil Vicente em Moreira de Cónegos (entrou aos 83', pênalti aos 90+1)",
+      "url": "https://www.dn.pt/desporto/walace-estreia-se-a-marcar-e-d-vitria-ao-gil-vicente-em-moreira-de-cnegos"
+    },
+    {
+      "titulo": "A Bola — Gil Vicente em 5º com 24 pontos após 15 jogos (22/12/2026)",
+      "url": "https://www.abola.pt/noticias/galo-tambem-sabe-dancar-o-vira-longe-do-minho-2026122218371552693"
+    }
+  ]
+}

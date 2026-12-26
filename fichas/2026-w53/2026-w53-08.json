@@ -1,0 +1,95 @@
+{
+  "id": "2026-w53-08",
+  "semana": "2026-w53",
+  "posicao": 8,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "Robert",
+    "clube": "Copenhague (Dinamarca)",
+    "posicao": "Ponta"
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "3,7",
+      "rotulo": "CHUTES POR 90 MINUTOS",
+      "sub": "NA LIGA DINAMARQUESA",
+      "alerta": "MAS A MIRA ESTÁ DESCALIBRADA",
+      "narracao": "Três vírgula sete chutes a cada noventa minutos… um dos que mais finalizam na Dinamarca. Mas a mira anda torta. Esse é o Robert, ponta do Copenhague. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2025",
+          "linha1": "Copenhague compra",
+          "linha2": "do Cruzeiro, aos 19"
+        },
+        {
+          "ano": "AGO/26",
+          "linha1": "15 gols em 74 jogos",
+          "linha2": "pelo clube"
+        },
+        {
+          "ano": "DEZ/26",
+          "linha1": "Gol na Conference",
+          "linha2": "3 a 0 em Craiova",
+          "destaque": true
+        }
+      ],
+      "narracao": "Saiu do Cruzeiro emprestado, e em janeiro de dois mil e vinte e cinco o Copenhague pagou mais de quinze milhões de coroas por ele. Até agosto, eram quinze gols em setenta e quatro jogos."
+    },
+    {
+      "tipo": "numero",
+      "valor": 4,
+      "rotulo": "GOLS EM 5 JOGOS",
+      "sub": "+ 1 assistência no início de 26/27",
+      "narracao": "Começou a temporada voando: quatro gols e uma assistência nos cinco primeiros jogos. E em dezembro marcou na vitória em Craiova, pela Conference League."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Só 2 gols em 43 chutes na liga",
+        "4,7% de aproveitamento",
+        "Era 8,7% na temporada passada"
+      ],
+      "narracao": "O ponto fraco é a pontaria. Na liga, foram só dois gols em quarenta e três chutes… menos de cinco por cento de aproveitamento. Na temporada passada, era quase o dobro."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "EM JULHO, O FCK PEDIA",
+      "preco": "€ 7 MI",
+      "tag": "Braga se mexeu",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Em julho, o Copenhague pedia uns sete milhões de euros, e o Braga se mexeu. O contrato vai até dois mil e vinte e nove. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Indkast — Robert chuta mais, acerta mais o alvo, mas marca menos: 15 jogos, 1.060 min, 2 gols, 43 chutes, 3,7 por 90, 4,7% x 8,7% (03/12/2026)",
+      "url": "https://indkast.dk/fc-koebenhavns-robert-skyder-mere-og-rammer-oftere-men-scorer-sjaeldnere/"
+    },
+    {
+      "titulo": "Tipsbladet — Robert conta ficar no FCK: 4 gols e 1 assistência em 5 jogos, 15 gols em 74, contrato até 2029 (11/08/2026)",
+      "url": "https://www.tipsbladet.dk/nyhed/generelle/fck-stjerne-regner-med-at-blive-i-klubben"
+    },
+    {
+      "titulo": "Sport.dk — FC Copenhague compra Robert do Cruzeiro por mais de 15 milhões de coroas (01/2025)",
+      "url": "https://sport.dk/fodbold/fc-koebenhavn-koeber-det-store-brasilianske-talent-robert"
+    },
+    {
+      "titulo": "Campo — FCK negocia Robert: Braga interessado, pedida de ~€ 7 mi (14/07/2026)",
+      "url": "https://campo.dk/2026/07/14/stort-salg-paa-vej-fc-koebenhavn-forhandler-om-profil/"
+    },
+    {
+      "titulo": "FC Copenhagen — Craiova 0 x 3 FCK, Robert marca o 2 a 0 (17/12/2026)",
+      "url": "https://fck.dk/en/news/craiova-fc-copenhagen-conference-league-result-2026"
+    }
+  ]
+}

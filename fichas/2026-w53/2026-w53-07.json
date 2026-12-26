@@ -1,0 +1,114 @@
+{
+  "id": "2026-w53-07",
+  "semana": "2026-w53",
+  "posicao": 7,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "André Henrique",
+    "clube": "Göztepe (Turquia)",
+    "posicao": "Centroavante",
+    "idade": 25
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "6",
+      "rotulo": "GOLS NO 1º TURNO",
+      "sub": "+ 2 ASSISTÊNCIAS NA TURQUIA",
+      "alerta": "NO GRÊMIO: ZERO EM 12 JOGOS",
+      "narracao": "Seis gols e duas assistências no primeiro turno da liga turca… e, no Grêmio, passou doze jogos deste ano em branco. Esse é o André Henrique. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2023",
+          "linha1": "Chega ao Grêmio",
+          "linha2": "74 jogos e 11 gols"
+        },
+        {
+          "ano": "2026",
+          "linha1": "12 jogos no Grêmio",
+          "linha2": "sem gol nem assistência"
+        },
+        {
+          "ano": "JUN/26",
+          "linha1": "Göztepe paga",
+          "linha2": "cerca de € 2 milhões",
+          "destaque": true
+        }
+      ],
+      "narracao": "Rodou por Capivariano, Marcílio Dias e Hercílio Luz até chegar ao Grêmio. Foram setenta e quatro jogos e onze gols em quatro temporadas. Em junho, o Göztepe pagou cerca de dois milhões de euros."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "EM OUTUBRO:",
+      "grande": "3 GOLS",
+      "linha": "SAINDO DO BANCO",
+      "nota": "4 a 0 fora de casa",
+      "narracao": "Em outubro, veio a noite dele: entrou no começo do segundo tempo e fez três gols na goleada de quatro a zero fora de casa."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS NA LIGA",
+      "sub": "A DUPLA DO GÖZTEPE",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Juan",
+          "valor": 9
+        },
+        {
+          "nome": "André Henrique",
+          "valor": 6,
+          "destaque": true
+        }
+      ],
+      "narracao": "E ao lado do Juan forma a dupla de ataque do Göztepe: quinze gols dos dois só no campeonato."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Lesão em novembro",
+        "Pouco espaço no Grêmio"
+      ],
+      "narracao": "O ponto fraco: se machucou em novembro e desfalcou o time. E no Grêmio nunca se firmou… neste ano, foi quase só reserva."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "O GÖZTEPE PAGOU",
+      "preco": "≈ € 2 MI",
+      "tag": "Contrato de 4 + 1 anos",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Custou só cerca de dois milhões de euros, com contrato de quatro anos mais um. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Fanatik — André Henrique: 6 gols e 2 assistências no 1º turno; hat-trick saindo do banco no 4 a 0 sobre o Eyüpspor; lesão contra o Erzurumspor",
+      "url": "https://www.fanatik.com.tr/haberleri/andre-henrique"
+    },
+    {
+      "titulo": "Akşam — Göztepe quer André Henrique: 12 jogos em 2026 sem gol nem assistência pelo Grêmio (22/05/2026)",
+      "url": "https://www.aksam.com.tr/spor/goztepede-andre-henriqueyi-istiyor/haber-1669414"
+    },
+    {
+      "titulo": "beIN Sports — Göztepe anuncia André Henrique: 4+1 anos, 74 jogos e 11 gols pelo Grêmio (19/06/2026)",
+      "url": "https://beinsports.com.tr/haber/goztepe-24-yasindaki-yeni-golcusunu-acikladi"
+    },
+    {
+      "titulo": "Yeni Asır — André Henrique: cerca de € 2 milhões, Capivariano, Marcílio Dias, Hercílio Luz (19/06/2026)",
+      "url": "https://www.yeniasir.com.tr/spor/2026/06/19/andrede-mutlu-son"
+    },
+    {
+      "titulo": "Haberkenti — Juan: 9 gols e 2 assistências em 15 jogos (14/12/2026)",
+      "url": "https://www.haberkenti.com/goztepeli-juan-gol-katkisi-vermeye-devam-ediyor"
+    }
+  ]
+}

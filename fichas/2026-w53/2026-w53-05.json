@@ -1,0 +1,101 @@
+{
+  "id": "2026-w53-05",
+  "semana": "2026-w53",
+  "posicao": 5,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "Guilherme Smith",
+    "clube": "Union Saint-Gilloise (Bélgica)",
+    "posicao": "Atacante",
+    "idade": 23
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "400 MIL",
+      "rotulo": "EUROS PAGOS PELO UNION",
+      "sub": "VINDO DA ESTÔNIA",
+      "alerta": "8 MESES DEPOIS, VALIA 5 VEZES MAIS",
+      "narracao": "Quatrocentos mil euros… foi o que o Union Saint-Gilloise pagou por ele, vindo da Estônia. Oito meses depois, ele valia cinco vezes mais. Esse é o Guilherme Smith, atacante de vinte e três anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2021",
+          "linha1": "Zorya, na Ucrânia",
+          "linha2": "viveu o início da guerra"
+        },
+        {
+          "ano": "24/25",
+          "linha1": "Nõmme Kalju, Estônia",
+          "linha2": "15 gols em 43 jogos"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Union paga € 400 mil",
+          "linha2": "contrato até 2029"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Campeão da Copa",
+          "linha2": "da Bélgica",
+          "destaque": true
+        }
+      ],
+      "narracao": "Base de Vasco, Fluminense e Botafogo. Estava na Ucrânia quando a guerra começou. Na Estônia, fez quinze gols em quarenta e três jogos… e foi parar na Bélgica, onde já ganhou a Copa."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NA EUROPA LEAGUE:",
+      "grande": "2 GOLS",
+      "linha": "NOS 4 A 0 SOBRE O HAPOEL",
+      "nota": "e gol na Copa em dezembro",
+      "narracao": "Nesta temporada, fez dois gols nos quatro a zero sobre o Hapoel, de Israel, pela Europa League. E em dezembro marcou de novo, na Copa da Bélgica."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Pouco usado nos 1ºs 6 meses",
+        "4 gols em 29 jogos em 25/26"
+      ],
+      "narracao": "O ponto fraco: nos primeiros seis meses no clube, quase não jogou. E na temporada passada, foram só quatro gols em vinte e nove jogos."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VALOR EM ABRIL",
+      "preco": "€ 2 MI",
+      "tag": "Contrato até 2029",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Em abril, já valia dois milhões de euros, com contrato até dois mil e vinte e nove. Quem chegar primeiro ainda paga barato… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Voetbalkrant — Da Estônia à liga belga: Union pagou € 400 mil, hoje vale € 2 milhões (28/04/2026)",
+      "url": "https://www.voetbalkrant.com/nieuws/2026-04-28/van-estland-naar-jpl-voor-union-een-kleine-moeite-een-wereld-van-verschil"
+    },
+    {
+      "titulo": "Voetbalkrant — O novo xodó do Union viveu a guerra na Ucrânia; pouco jogou nos primeiros meses (11/02/2026)",
+      "url": "https://www.voetbalkrant.com/nieuws/2026-02-11/de-nieuwe-lieveling-van-union-maakte-de-oorlog-in-oekrane-mee-ik-wilde-dat-hij-ermee-zou-stoppen"
+    },
+    {
+      "titulo": "Wikipedia — Guilherme Smith (base, Zorya, Kalju 15 gols em 43, 4 gols em 29 jogos em 2025/26, contrato até 2029, Copa da Bélgica 2026)",
+      "url": "https://en.wikipedia.org/wiki/Guilherme_Smith"
+    },
+    {
+      "titulo": "Bruzz — Union 4 x 0 Hapoel Beer Sheva pela Europa League, dois gols de Smith (22/10/2026)",
+      "url": "https://www.bruzz.be/actua/sport/union-maakt-simpel-komaf-met-israeliers-van-hapoel-en-blijft-ongeslagen-europa-league-2026-10-22"
+    },
+    {
+      "titulo": "Archysport — Union nas quartas da Copa contra o Westerlo, gol de Smith (12/2026)",
+      "url": "https://www.archysport.com/2026/12/union-saint-gilloise-reaches-cup-quarters-despite-late-westerlo-rally-and-defensive-injury-crisis/"
+    }
+  ]
+}

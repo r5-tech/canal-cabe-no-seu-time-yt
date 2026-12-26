@@ -1,0 +1,104 @@
+{
+  "id": "2026-w53-10",
+  "semana": "2026-w53",
+  "posicao": 10,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "Mauro Júnior",
+    "clube": "PSV (Holanda)",
+    "posicao": "Lateral-esquerdo / meia",
+    "idade": 27
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "208",
+      "rotulo": "JOGOS PELO PSV",
+      "sub": "RECORDE DE UM BRASILEIRO",
+      "alerta": "E QUASE NINGUÉM FALA DELE",
+      "narracao": "Duzentos e oito jogos pelo PSV… nenhum brasileiro jogou tanto pelo clube holandês. E quase ninguém fala dele. Esse é o Mauro Júnior, vinte e sete anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2017",
+          "linha1": "Sai do Desportivo Brasil",
+          "linha2": "direto para o PSV"
+        },
+        {
+          "ano": "2019",
+          "linha1": "Emprestado ao Heracles",
+          "linha2": "6 gols em 26 jogos"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Capitão do PSV",
+          "linha2": "e estreia na Seleção",
+          "destaque": true
+        }
+      ],
+      "narracao": "Saiu do Desportivo Brasil em dois mil e dezessete, rodou emprestado pelo Heracles… e virou peça fixa em Eindhoven. Neste ano, ganhou a braçadeira de capitão."
+    },
+    {
+      "tipo": "numero",
+      "valor": 3,
+      "rotulo": "JOGOS PELA SELEÇÃO",
+      "sub": "convocado por Ancelotti em 2026",
+      "narracao": "E chegou à Seleção: três jogos com o Ancelotti em dois mil e vinte e seis."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "ATÉ OUTUBRO",
+      "grande": "3º",
+      "linha": "EM PASSES NA EREDIVISIE",
+      "nota": "lateral que também joga de meia",
+      "narracao": "Lateral que também joga no meio… em outubro, era o terceiro da Eredivisie em passes. E já tem dois gols em catorze jogos na temporada."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Lesão na virilha",
+        "Ficou fora de 4 jogos",
+        "27 anos: revenda menor"
+      ],
+      "narracao": "O ponto fraco: uma lesão na virilha já tirou ele de quatro jogos. E, aos vinte e sete anos, o potencial de revenda é menor."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "MULTA RESCISÓRIA",
+      "preco": "€ 12 MI",
+      "tag": "Porto e Fener sondaram",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "A multa é de cerca de doze milhões de euros, e Porto e Fenerbahçe sondaram. Contrato até dois mil e vinte e nove. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Elf Voetbal — 2026 de Mauro Júnior: 208 jogos (recorde de brasileiro no PSV), Seleção, multa de ~€ 12 mi, Porto e Fenerbahçe, 3º em passes (01/10/2026)",
+      "url": "https://elfvoetbal.nl/binnenland/287836/het-jaar-2026-kan-nu-al-niet-meer-stuk-voor-mauro-jnior"
+    },
+    {
+      "titulo": "VI — Mauro Júnior fica no PSV, contrato até 2029; interesse de Porto e Fenerbahçe",
+      "url": "https://www.vi.nl/nieuws/mauro-junior-kiest-voor-langer-verblijf-bij-psv"
+    },
+    {
+      "titulo": "FCUpdate — Bosz nomeia Mauro Júnior capitão do PSV (07/2026)",
+      "url": "https://www.fcupdate.nl/voetbalnieuws/2026/07/bosz-wijst-mauro-junior-aan-als-nieuwe-psv-aanvoerder"
+    },
+    {
+      "titulo": "IDN Times — brasileiros na Eredivisie 2026/27 (lesão na virilha, 4 jogos fora; 22/12/2026)",
+      "url": "https://www.idntimes.com/sport/soccer/pemain-brasil-yang-berkarier-di-eredivisie-2026-2027-c1c2-01-27vpv-wwj572"
+    },
+    {
+      "titulo": "Wikipedia — Mauro Júnior (Desportivo Brasil, Heracles 6 gols em 26, 3 jogos pela Seleção, 2 gols em 14 jogos em 2026/27)",
+      "url": "https://en.wikipedia.org/wiki/Mauro_J%C3%BAnior"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "2026-w53-03",
+  "semana": "2026-w53",
+  "posicao": 3,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "André Clóvis",
+    "clube": "Académico de Viseu (Portugal)",
+    "posicao": "Centroavante",
+    "idade": 29
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "23",
+      "rotulo": "GOLS NA 2ª DIVISÃO",
+      "sub": "ARTILHEIRO E MELHOR DA LIGA",
+      "alerta": "AOS 29, NENHUMA PROPOSTA OFICIAL",
+      "narracao": "Vinte e três gols, artilheiro e melhor jogador da segunda divisão portuguesa… e, aos vinte e nove anos, nenhuma proposta oficial. Esse é o André Clóvis. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2017",
+          "linha1": "Chega a Portugal",
+          "linha2": "ligado ao Internacional"
+        },
+        {
+          "ano": "22/23",
+          "linha1": "26 gols em 34 jogos",
+          "linha2": "e o Viseu compra"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Acesso após 37 anos",
+          "linha2": "melhor da liga de novo",
+          "destaque": true
+        }
+      ],
+      "narracao": "Chegou a Portugal em dois mil e dezessete, ligado ao Internacional. No Viseu, fez vinte e seis gols numa temporada e foi comprado. Neste ano, devolveu o Viseu à elite após trinta e sete anos."
+    },
+    {
+      "tipo": "numero",
+      "valor": 6,
+      "rotulo": "GOLS NA 1ª LIGA",
+      "sub": "entre os 10 artilheiros",
+      "narracao": "Na elite, o faro não sumiu: seis gols, entre os dez artilheiros… num time recém-promovido."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "FAIR PLAY:",
+      "grande": "0 A 0",
+      "linha": "E ELE NÃO CHUTOU",
+      "nota": "adversário machucado no chão",
+      "alerta": "ganhou o cartão branco",
+      "narracao": "Contra o Famalicão, no zero a zero, estava em ótima posição… e preferiu não chutar, porque um adversário estava machucado. Ganhou o cartão branco."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "4 jogos sem gol em dezembro",
+        "29 anos: revenda limitada"
+      ],
+      "narracao": "O ponto fraco: em dezembro, passou quatro jogos sem marcar, e o Viseu sem vencer. E, aos vinte e nove, a revenda é limitada."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO COM O VISEU",
+      "preco": "ATÉ 2028",
+      "tag": "Sem proposta oficial",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Contrato até junho de dois mil e vinte e oito, e nenhuma proposta oficial. Um artilheiro já pronto… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Record — Goleador Clóvis fecha o onze do ano da 2ª Liga: 23 gols, artilheiro e melhor jogador de 2025/26",
+      "url": "https://www.record.pt/futebol/futebol-nacional/liga-betclic/ac--viseu/amp/goleador-clovis-fecha-o-onze-do-ano-da-2-liga"
+    },
+    {
+      "titulo": "Maisfutebol — André Clóvis eleito melhor jogador pela segunda vez: em Portugal desde 2017, 26 gols em 34 jogos em 2022/23 (16/05/2026)",
+      "url": "https://maisfutebol.iol.pt/internacional/ii-liga/ii-liga-andre-clovis-eleito-melhor-jogador-pela-segunda-vez"
+    },
+    {
+      "titulo": "Placar — artilharia do Campeonato Português 2026/27: André Clóvis, 6 gols, 10º (23/12/2026)",
+      "url": "https://placar.com.br/tabelas/campeonato-portugues/artilharia/"
+    },
+    {
+      "titulo": "A Bola — André Clóvis homenageado por gesto de fair play (0 a 0 com o Famalicão, cartão branco; 12/12/2026)",
+      "url": "https://www.abola.pt/noticias/andre-clovis-homenageado-por-gesto-de-fair-play-com-adversario-lesionado-2026121211115409720"
+    },
+    {
+      "titulo": "Dia de Jogo — Clóvis não marca há quatro jogos e o Ac. Viseu não vence (15/12/2026)",
+      "url": "https://diadejogo.pt/noticias/clovis-nao-marca-ha-quatro-jogos-e-ac-viseu-nao-vence-2026-12-15"
+    },
+    {
+      "titulo": "Diário de Viseu — Clóvis fica: contrato até junho de 2028, sem propostas oficiais (30/06/2026)",
+      "url": "https://www.diarioviseu.pt/2026/06/30/luis-silva-anthony-e-joao-guilherme-sao-para-ficar-no-academico-e-clovis/"
+    },
+    {
+      "titulo": "A Bola — Viseu volta à primeira divisão após 37 anos / João Guilherme gela Alvalade (27/10/2026)",
+      "url": "https://www.abola.pt/noticias/ha-um-ano-estava-na-quarta-divisao-e-agora-gela-alvalade-2026102616131441954"
+    },
+    {
+      "titulo": "A Bola — Académico quer André Clóvis e vai render mais de um milhão (compra ao Estoril)",
+      "url": "https://www.abola.pt/noticias/academico-quer-andre-clovis-e-vai-render-mais-de-um-milhao-2023080906184047659"
+    },
+    {
+      "titulo": "Wikipedia — André Clóvis (nascido em 21/11/1997, Internacional, Estoril, Viseu)",
+      "url": "https://en.wikipedia.org/wiki/Andr%C3%A9_Cl%C3%B3vis"
+    }
+  ]
+}

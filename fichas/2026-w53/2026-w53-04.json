@@ -1,0 +1,97 @@
+{
+  "id": "2026-w53-04",
+  "semana": "2026-w53",
+  "posicao": 4,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "Alisson Santana",
+    "clube": "Shakhtar Donetsk (Ucrânia)",
+    "posicao": "Ponta",
+    "idade": 21
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "11",
+      "rotulo": "GOLS + ASSISTÊNCIAS",
+      "sub": "EM 20 JOGOS NA TEMPORADA",
+      "alerta": "E O SHAKHTAR PEDE € 60 MILHÕES",
+      "narracao": "Sete gols e quatro assistências em vinte jogos… e o Shakhtar já pede sessenta milhões de euros por ele. Esse é o Alisson Santana, vinte e um anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2025",
+          "linha1": "Atlético-MG vende",
+          "linha2": "€ 12 mi + € 2 mi"
+        },
+        {
+          "ano": "25/26",
+          "linha1": "Conference League",
+          "linha2": "7 gols e 10 assistências"
+        },
+        {
+          "ano": "OUT/26",
+          "linha1": "1ª convocação",
+          "linha2": "com Ancelotti",
+          "destaque": true
+        }
+      ],
+      "narracao": "Revelado pelo Atlético Mineiro, foi vendido em março de dois mil e vinte e cinco por doze milhões de euros, mais dois de bônus. Na Conference League passada, foram sete gols e dez assistências."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "EM NOVEMBRO:",
+      "grande": "SELEÇÃO",
+      "linha": "2 JOGOS COM ANCELOTTI",
+      "nota": "contra Japão e Singapura",
+      "narracao": "Em outubro, veio a primeira convocação. Em novembro, os dois primeiros jogos pela Seleção, contra Japão e Singapura. E em dezembro, marcou aos quatro minutos no três a zero sobre o Slovan, pela Champions."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Fratura no pé em 25/26",
+        "Uns 3 meses parado",
+        "Preço já nas alturas"
+      ],
+      "narracao": "O ponto fraco: na temporada passada, uma fratura no pé tirou ele de campo por uns três meses. E o preço já disparou antes de qualquer proposta."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "O SHAKHTAR PEDE",
+      "preco": "€ 60 MI",
+      "tag": "Arsenal e Leeds observam",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O Shakhtar pede sessenta milhões, com contrato até dois mil e trinta. Arsenal, Leeds e Everton já mandaram olheiros. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Trivela — 5 brasileiros destaques na Europa em 2026: Alisson, 21 anos, 7 gols e 4 assistências em 20 jogos, 1ª convocação em outubro (24/12/2026)",
+      "url": "https://trivela.com.br/europa/alysson-natan-carlos-augusto-brasileiros-destacaram-europa-2026/"
+    },
+    {
+      "titulo": "FootballTransfers — Arsenal, Alisson Santana e Marlon Gomes: Shakhtar pede € 60 mi, contrato até 2030, olheiros de Arsenal, Leeds e Everton, 2 jogos pela Seleção (09/12/2026)",
+      "url": "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/arsenal-transfer-news-alisson-santana-marlon-gomes-shakhtar-donetsk"
+    },
+    {
+      "titulo": "A Bola — a dupla do Shakhtar que convenceu Ancelotti: 7 gols e 10 assistências na Conference, fratura no pé (31/10/2026)",
+      "url": "https://www.abola.pt/noticias/atencao-sporting-quem-e-a-dupla-do-shakhtar-que-convenceu-ancelotti-2026103000100224487"
+    },
+    {
+      "titulo": "Liga.net — Slovan 0 x 3 Shakhtar na Champions, gol aos 4 minutos (10/12/2026)",
+      "url": "https://news.liga.net/en/sport/news/for-the-first-time-since-2014-shakhtar-secured-a-shutout-victory-on-the-road-in-the-champions-league"
+    },
+    {
+      "titulo": "Moon BH — venda de Alisson ao Shakhtar: € 12 mi + € 2 mi em março de 2025 (09/12/2026)",
+      "url": "https://moonbh.com.br/esportes/atletico/2026/12/09/alisson-champions-league-atletico-venda-milhoes-shakhtar/"
+    }
+  ]
+}

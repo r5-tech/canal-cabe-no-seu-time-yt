@@ -1,0 +1,105 @@
+{
+  "id": "2026-w53-06",
+  "semana": "2026-w53",
+  "posicao": 6,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "David Ricardo",
+    "clube": "Dynamo Moscou (Rússia)",
+    "posicao": "Zagueiro",
+    "idade": 24
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "100",
+      "rotulo": "DISPUTAS VENCIDAS",
+      "sub": "NA LIGA RUSSA 2026/27",
+      "alerta": "E O DYNAMO BRIGA PELO TÍTULO",
+      "narracao": "Cem disputas vencidas na liga russa… e o Dynamo de Moscou briga pelo título. Esse é o David Ricardo, zagueiro de vinte e quatro anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2021",
+          "linha1": "Fluminense-PI",
+          "linha2": "de ponta a zagueiro"
+        },
+        {
+          "ano": "2022",
+          "linha1": "Ceará",
+          "linha2": "99 jogos"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Botafogo paga",
+          "linha2": "€ 1,5 milhão"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Dynamo paga",
+          "linha2": "€ 6,5 milhões",
+          "destaque": true
+        }
+      ],
+      "narracao": "Começou no Fluminense do Piauí como ponta e virou zagueiro. No Ceará, noventa e nove jogos. O Botafogo pagou um milhão e meio de euros… e um ano depois vendeu por seis e meio."
+    },
+    {
+      "tipo": "numero",
+      "valor": 87,
+      "sufixo": "%",
+      "rotulo": "ACERTO NOS PASSES",
+      "sub": "e 75 lançamentos certos",
+      "narracao": "E sai jogando: oitenta e sete por cento de acerto nos passes, e setenta e cinco lançamentos certos, segundo entre os zagueiros."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "DETALHE:",
+      "grande": "TITULAR",
+      "linha": "EM TODOS OS JOGOS DA LIGA",
+      "nota": "na 2ª melhor defesa",
+      "narracao": "Até novembro, titular em todas as rodadas, na segunda melhor defesa da liga."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Só 29 jogos no Botafogo",
+        "Liga fora das copas europeias"
+      ],
+      "narracao": "O ponto fraco: no Botafogo, foram só vinte e nove jogos. E os clubes russos estão fora das competições europeias, o que dificulta medir o nível."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "O DYNAMO PAGOU",
+      "preco": "€ 6,5 MI",
+      "tag": "Contrato até 2030",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O Dynamo pagou seis milhões e meio de euros, e o contrato vai até dois mil e trinta. Canhoto, saindo pro jogo… Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Vavel — David Ricardo se destaca no Dynamo: 100 disputas vencidas, 87% nos passes, 75 lançamentos certos, titular em todas, 2ª melhor defesa, liderança dividida com o Zenit (16/11/2026; números do Sofascore citados na matéria)",
+      "url": "https://www.vavel.com/br/futebol-internacional/2026/11/16/1279547-david-ricardo-se-destaca-na-campanha-do-dynamo-moscow-na-busca-por-um-titulo-historico-na-russia.html"
+    },
+    {
+      "titulo": "FC Dynamo — apresentação de David Ricardo: Fluminense-PI, de ponta a zagueiro, Ceará 99 jogos, Botafogo por € 1,5 mi (21/01/2026)",
+      "url": "https://en.fcdynamo.ru/news/sygral-protiv-neimara-i-porabotal-s-ancelotti-predstavliaem-devida-rikardo"
+    },
+    {
+      "titulo": "Tupi — Botafogo negocia David Ricardo após 29 jogos, por € 6,5 milhões (14/01/2026)",
+      "url": "https://www.tupi.fm/esportes/fogao-negocia-jogador-apos-apenas-29-jogos-disputados/"
+    },
+    {
+      "titulo": "FC Dynamo — David Ricardo assina até 2030 (21/01/2026)",
+      "url": "https://en.fcdynamo.ru/news/david-rikardo-peresel-v-dynamo"
+    }
+  ]
+}

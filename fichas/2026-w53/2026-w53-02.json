@@ -1,0 +1,111 @@
+{
+  "id": "2026-w53-02",
+  "semana": "2026-w53",
+  "posicao": 2,
+  "tema": "Brasileiros na Europa: balanço de 2026",
+  "cor": "roxo",
+  "jogador": {
+    "nome": "Juan",
+    "clube": "Göztepe (Turquia)",
+    "posicao": "Centroavante"
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "9",
+      "rotulo": "GOLS NA LIGA TURCA",
+      "sub": "+ 2 ASSISTÊNCIAS EM 15 JOGOS",
+      "alerta": "SEGURADO MESMO COM OFERTA DE € 15 MI",
+      "narracao": "Nove gols e duas assistências em quinze jogos na liga turca… e o Göztepe segurou ele mesmo com oferta de quinze milhões de euros. Esse é o Juan, ex-São Paulo. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2023",
+          "linha1": "Copa do Brasil",
+          "linha2": "campeão pelo São Paulo"
+        },
+        {
+          "ano": "2024",
+          "linha1": "Vai para o Göztepe",
+          "linha2": "na Turquia"
+        },
+        {
+          "ano": "25/26",
+          "linha1": "11 gols",
+          "linha2": "e 5 assistências"
+        },
+        {
+          "ano": "2026",
+          "linha1": "9 gols no 1º turno",
+          "destaque": true
+        }
+      ],
+      "narracao": "Cria de Cotia, marcou no Corinthians na semifinal e foi campeão da Copa do Brasil de dois mil e vinte e três. Na Turquia, fez onze gols na temporada passada."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "EM AGOSTO:",
+      "grande": "€ 15 MI",
+      "linha": "CSKA DESISTIU NO FIM",
+      "nota": "negócio caiu por dinheiro",
+      "narracao": "Em agosto, o CSKA de Moscou acertou quinze milhões de euros, mais bônus… e desistiu na última hora."
+    },
+    {
+      "tipo": "numero",
+      "valor": 6,
+      "rotulo": "GOLS EM 7 JOGOS",
+      "sub": "+ 1 assistência na sequência",
+      "narracao": "E quando engrena, não para: num trecho de sete jogos, foram seis gols e uma assistência."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "É jogador de fases",
+        "10 jogos sem gol em 25/26",
+        "1º gol só na 3ª rodada"
+      ],
+      "narracao": "O ponto fraco: ele é de fases. Na temporada passada, passou dez jogos sem marcar. E neste campeonato, o primeiro gol só saiu na terceira rodada."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "A PEDIDA DEVE SER",
+      "preco": "€ 20 MI",
+      "tag": "CSKA e Premier de olho",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Pra tirar ele de lá, a pedida deve ser de vinte milhões. O CSKA ainda quer, e clubes da Premier League observam. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Haberkenti — Juan segue contribuindo: 9 gols e 2 assistências em 15 jogos; Göztepe não vende no meio da temporada (14/12/2026)",
+      "url": "https://www.haberkenti.com/goztepeli-juan-gol-katkisi-vermeye-devam-ediyor"
+    },
+    {
+      "titulo": "Yeni Asır — Juan fırtınası: mantido apesar da oferta de € 15 mi do Lille; pedida de ~€ 20 mi; CSKA e Premier League (27/11/2026)",
+      "url": "https://www.yeniasir.com.tr/spor/2026/11/27/juan-firtinasi"
+    },
+    {
+      "titulo": "BirGün — CSKA desiste de Juan: acordo de € 15 mi + bônus caiu por condições financeiras (04/08/2026)",
+      "url": "https://www.birgun.net/haber/cska-moskova-juan-transferinden-vazgecti-727389"
+    },
+    {
+      "titulo": "Fanatik — proposta europeia por Juan: 6 gols e 1 assistência em 7 jogos; 1º gol na 3ª rodada; 11 gols em 2025/26 (28/10/2026)",
+      "url": "https://www.fanatik.com.tr/goztepe/goztepeli-juana-avrupadan-transfer-teklifi-2642576"
+    },
+    {
+      "titulo": "Fanatik — jejum de Juan: 10 jogos sem gol em 2025/26 (12/03/2026)",
+      "url": "https://www.fanatik.com.tr/goztepe/goztepede-juanin-gol-hasreti-suruyor-2615787"
+    },
+    {
+      "titulo": "ABC do ABC — Juan: Cotia, Copa do Brasil 2023, gol no Corinthians na semifinal, 31 jogos, 11 gols e 5 assistências em 2025/26 (13/05/2026)",
+      "url": "https://abcdoabc.com.br/sao-paulo-que-se-destaca/"
+    }
+  ]
+}
