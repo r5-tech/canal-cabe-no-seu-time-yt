@@ -1,0 +1,129 @@
+{
+  "id": "rumor-2026-12-28",
+  "semana": "2026-w53",
+  "avulso": true,
+  "publicarEm": "2026-12-28",
+  "tema": "Rumor · São Paulo",
+  "cor": "rosa",
+  "rumor": {
+    "clubeInteressado": "São Paulo",
+    "estagio": "especulacao",
+    "fonte": "Mais Goiás",
+    "url": "https://www.maisgoias.com.br/esportes/futebol/mercado-da-bola/revelacao-vila-nova-lateral-entra-mira-sao-paulo/",
+    "data": "2026-12-27",
+    "titularComparado": "Wendell",
+    "origem": "busca"
+  },
+  "jogador": {
+    "nome": "Higor Luiz",
+    "clube": "Vila Nova",
+    "posicao": "Lateral-esquerdo",
+    "idade": 22
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "22 ANOS",
+      "rotulo": "LATERAL DO VILA NOVA",
+      "sub": "HIGOR LUIZ",
+      "alerta": "SÃO PAULO DE OLHO",
+      "narracao": "O São Paulo quer o Higor Luiz, lateral-esquerdo do Vila Nova… segundo o Mais Goiás. Vinte e dois anos, titular no acesso à Série A. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 45,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "JOGOS EM 2026",
+      "sub": "3 assistências, nenhum gol",
+      "narracao": "Em dois mil e vinte e seis, foram quarenta e cinco jogos e três assistências."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "JOGOS EM 2026",
+      "sub": "NA TEMPORADA",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Higor Luiz (Vila)",
+          "valor": 45,
+          "destaque": true
+        },
+        {
+          "nome": "Wendell (São Paulo)",
+          "valor": 35
+        }
+      ],
+      "narracao": "E o Wendell, que mais jogou na lateral do São Paulo? Trinta e cinco jogos… as mesmas três assistências. E perdeu espaço no fim do ano."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "A PEÇA DA NEGOCIAÇÃO",
+      "grande": "MAILTON",
+      "linha": "PODE IR EMPRESTADO AO VILA",
+      "nota": "segundo Mais Goiás e ABCD Jornal",
+      "narracao": "E tem um detalhe… o Mailton, do nosso top dez da Série B, pode ir emprestado ao Vila Nova. Lembra dele?"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Nenhum gol em 2026",
+        "3 assistências em 45 jogos",
+        "Sem proposta oficial ainda"
+      ],
+      "narracao": "O ponto fraco: nenhum gol no ano, e só três assistências em quarenta e cinco jogos. E, segundo um setorista do Vila, ainda não chegou proposta oficial."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VALOR DO NEGÓCIO",
+      "preco": "A DEFINIR",
+      "tag": "Empréstimo em pauta",
+      "conversao": "Contrato até nov/2027",
+      "pergunta": "CABE NO SÃO PAULO?",
+      "narracao": "Com o Enzo Díaz negociando a saída, a vaga está aberta. E o Higor tem contrato com o Vila até novembro de dois mil e vinte e sete. Cabe no São Paulo?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Mais Goiás — Revelação do Vila Nova, lateral entra na mira do São Paulo (27/12/2026, Willian Rommel, informação de Alexsander Vieira; 22 anos; contrato até 30/11/2027; 45 partidas, nenhum gol e 3 assistências na temporada; Maílton pode facilitar a operação; sem valores)",
+      "url": "https://www.maisgoias.com.br/esportes/futebol/mercado-da-bola/revelacao-vila-nova-lateral-entra-mira-sao-paulo/"
+    },
+    {
+      "titulo": "DM (Diário da Manhã) — Higor Luiz, do Vila Nova, interessa ao São Paulo (27/12/2026; um dos titulares do Vila Nova no acesso à Série A; contrato até 30/11/2027; 45 partidas, nenhum gol, 3 assistências em 2026; Vila Nova quer Maílton por empréstimo; nenhum acordo anunciado)",
+      "url": "https://www.dm.com.br/esportes/higor-luiz-vila-nova-sao-paulo-2027/"
+    },
+    {
+      "titulo": "Bolavip — São Paulo acelera negociação por Higor Luiz e prepara troca envolvendo Mailton (27/12/2026, Matheus Martins Fontes, segundo Alexsander Vieira, do 352 Play; 22 anos; 45 partidas e 3 assistências; Enzo Díaz negocia rescisão)",
+      "url": "https://br.bolavip.com/sao-paulo/sao-paulo-contratacao-higor-luiz"
+    },
+    {
+      "titulo": "ABCD Jornal — São Paulo negocia empréstimo de Higor Luiz, do Vila Nova, para reforçar a lateral-esquerda (27/12/2026, João Vitor; Mailton emprestado por uma temporada ao Vila Nova, com renovação com o São Paulo até dez/2028)",
+      "url": "https://abcdjornal.com.br/esporte/noticia/2026/12/27/sao-paulo-negocia-emprestimo-de-higor-luiz-do-vila-nova-para-reforcar-a-lateral-esquerda/"
+    },
+    {
+      "titulo": "Blog do São Paulo — Higor no São Paulo? Setorista do Vila Nova diz que lateral-esquerdo não recebeu proposta ainda (27/12/2026, Alexandre Zanquetta, segundo Igor Santhiago, do Feras do Esporte; nenhuma proposta oficial chegou ao Vila Nova; Enzo Díaz negocia rescisão)",
+      "url": "https://saopaulo.blog/2026/12/27/higor-sao-paulo-vila-nova-nega-proposta-oficial-lateral/"
+    },
+    {
+      "titulo": "Gazeta Esportiva — Em temporada conturbada, São Paulo acumula decepções individuais (23/12/2026, Murilo Gomes; Wendell: 35 partidas, 3 assistências e nenhum gol em 2026; perdeu espaço para Iago)",
+      "url": "https://www.gazetaesportiva.com/times/sao-paulo/sao-paulo-maiores-decepcoes-2026/"
+    },
+    {
+      "titulo": "Gazeta Esportiva — São Paulo utilizou 47 jogadores em 2026; veja raio-x do elenco (07/12/2026; Iago Borduchi participou de 19 partidas; Wendell acima de 30 jogos)",
+      "url": "https://www.gazetaesportiva.com/times/sao-paulo/sao-paulo-47-jogadores-utilizados-temporada-2026/"
+    },
+    {
+      "titulo": "365Scores — São Paulo negocia rescisão com lateral Enzo Díaz (27/12/2026, Paulo Belleze; 24 jogos em 2026, último em 31/05; não atua desde então)",
+      "url": "https://www.365scores.com/pt-br/news/magazine/sao-paulo-rescisao-enzo-diaz/"
+    }
+  ],
+  "capa": {
+    "grande": "45 x 35",
+    "linha": "HIGOR LUIZ OU WENDELL?"
+  }
+}
