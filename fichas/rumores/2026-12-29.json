@@ -1,0 +1,125 @@
+{
+  "id": "rumor-2026-12-29",
+  "semana": "2026-w53",
+  "avulso": true,
+  "publicarEm": "2026-12-29",
+  "tema": "Rumor · Botafogo",
+  "cor": "azul",
+  "rumor": {
+    "clubeInteressado": "Botafogo",
+    "estagio": "negociacao",
+    "fonte": "Lance",
+    "url": "https://www.lance.com.br/botafogo/botafogo-intensifica-interesse-em-crystopher-destaque-do-crb-na-serie-b.html",
+    "data": "2026-12-28",
+    "titularComparado": "Álvaro Montoro",
+    "origem": "busca"
+  },
+  "jogador": {
+    "nome": "Crystopher",
+    "clube": "Boavista-RJ (ex-CRB)",
+    "posicao": "Meia",
+    "idade": 28
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "R$ 3 MI",
+      "rotulo": "PEDIDA DO BOAVISTA",
+      "sub": "CRYSTOPHER, MEIA EX-CRB",
+      "alerta": "BOTAFOGO NEGOCIA",
+      "narracao": "Lembra dele? O Crystopher, nosso número um da Série B, está na mira do Botafogo… segundo o Lance e o ge. As conversas com o Boavista ganharam força. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 18,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "PARTICIPAÇÕES EM GOL",
+      "sub": "9 gols + 9 assist. em 51 jogos",
+      "narracao": "Em dois mil e vinte e seis: cinquenta e um jogos, nove gols e nove assistências. Dezoito participações em gol."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "PARTICIPAÇÕES 2026",
+      "sub": "GOLS + ASSISTÊNCIAS NO ANO",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Crystopher (ex-CRB)",
+          "valor": 18,
+          "destaque": true
+        },
+        {
+          "nome": "Montoro (Botafogo)",
+          "valor": 10
+        }
+      ],
+      "narracao": "E o Montoro, o meia que mais jogou no Botafogo? Quarenta e sete jogos, três gols e sete assistências. Dez participações… oito a menos."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "O PREÇO DO MONTORO",
+      "grande": "€ 30 MI",
+      "linha": "PEDIDA DO BOTAFOGO",
+      "nota": "segundo o Jogada10",
+      "narracao": "E a conta: pelo Montoro, que sinaliza saída, o Botafogo pede trinta milhões de euros. Pelo Crystopher, o Boavista quer uns três milhões de reais."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Números na Série B, não na A",
+        "Ainda sem proposta oficial",
+        "Inter, Grêmio e Sport sondaram"
+      ],
+      "narracao": "O ponto fraco: os números saíram na Série B… e ainda não existe proposta oficial. Ela deve vir quando o Rodrigo Caetano assumir como CEO."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "PEDIDA DO BOAVISTA",
+      "preco": "R$ 3 MI",
+      "tag": "Proposta só com novo CEO",
+      "conversao": "Vila Nova levou um não",
+      "pergunta": "CABE NO BOTAFOGO?",
+      "narracao": "Rebaixado, o Botafogo joga a Série B em dois mil e vinte e sete… que ele conhece bem. Cabe no Botafogo?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Lance! — Botafogo intensifica interesse em Crystopher, destaque do CRB na Série B (28/12/2026, 11h31, Redação Lance!; conversas entre os clubes ganharam força, ainda sem proposta oficial; oferta deve vir quando Rodrigo Caetano assumir como CEO de futebol; Boavista pede cerca de R$ 3 milhões; Vila Nova teve proposta recusada; Inter sondou, Grêmio e Sport buscaram informações; 28 anos)",
+      "url": "https://www.lance.com.br/botafogo/botafogo-intensifica-interesse-em-crystopher-destaque-do-crb-na-serie-b.html"
+    },
+    {
+      "titulo": "Alagoas 24 Horas — Botafogo declara interesse em Crystopher, que deve deixar o CRB; meia é sondado (28/12/2026, Fillipe Lima, segundo o Globo Esporte; Boavista espera proposta após a chegada de Rodrigo Caetano; pede R$ 3 milhões; pelo CRB, 51 jogos, 9 gols e 9 assistências em 2026; Vila Nova teve proposta recusada)",
+      "url": "https://www.alagoas24horas.com.br/1783191/botafogo-declara-interesse-em-crystopher-que-deve-deixar-o-crb-em-2027-meia-e-sondado-por-outros-clubes/"
+    },
+    {
+      "titulo": "Terra, via Jogada10 — Ativo no mercado, Botafogo avança por destaque da Série B (28/12/2026, segundo o ge; Botafogo lidera a disputa, ainda sem proposta oficial; Boavista pede cerca de R$ 3 milhões; 18 participações em gols na temporada)",
+      "url": "https://www.terra.com.br/esportes/futebol/mercado-da-bola/ativo-no-mercado-botafogo-avanca-por-destaque-da-serie-b,524a665ec840b617e391fa21bef50571r3nov15q.html"
+    },
+    {
+      "titulo": "Diário do Grande ABC — Botafogo avança por lateral argentino e negocia com destaque da Série B (28/12/2026; negociação por Crystopher em estágio inicial; proposta depende da chegada de Rodrigo Caetano; Boavista quer R$ 3 milhões; proposta do Vila Nova recusada)",
+      "url": "https://www.dgabc.com.br/Noticia/4376742/botafogo-avanca-por-lateral-argentino-e-negocia-com-destaque-da-serie-b"
+    },
+    {
+      "titulo": "TNH1 — CRB estava acertado com Crystopher e ofereceu R$ 1 milhão ao Boavista-RJ, diz jornalista (24/12/2026; jogador deixou o CRB; 51 jogos, 9 gols e 9 assistências)",
+      "url": "https://www.tnh1.com.br/noticia/nid/crb-estava-acertado-com-crystopher-e-ofereceu-r-1-milhao-ao-boavista-rj-diz-jornalista/"
+    },
+    {
+      "titulo": "Terra, via Jogada10 — Montoro sinaliza saída; saiba quanto o Botafogo pede (16/12/2026; em 2026, 47 jogos, 3 gols e 7 assistências; contrato até o fim de 2030; Botafogo pede 30 milhões de euros; Ajax ofereceu 25 milhões de euros; saída para reduzir a folha após o rebaixamento à Série B, segundo O Globo)",
+      "url": "https://www.terra.com.br/esportes/botafogo/montoro-sinaliza-saida-saiba-quanto-o-botafogo-pede,bc5b4560ecd7205428a2da7fb04d66c2b349e6sc.html"
+    },
+    {
+      "titulo": "NETFOGO — Elenco do Botafogo 2026: jogadores, números e posições (atualizado em 28/12/2026, dados da ESPN, só Brasileirão Série A; Álvaro Montoro é o meio-campista com mais jogos, 31, à frente de Cristian Medina, 30)",
+      "url": "https://netfogo.com/elenco"
+    }
+  ],
+  "capa": {
+    "grande": "18 x 10",
+    "linha": "CRYSTOPHER OU MONTORO?"
+  }
+}
