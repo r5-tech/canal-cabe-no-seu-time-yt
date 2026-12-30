@@ -1,0 +1,132 @@
+{
+  "id": "rumor-2026-12-30",
+  "semana": "2026-w53",
+  "avulso": true,
+  "publicarEm": "2026-12-30",
+  "tema": "Rumor · Bragantino",
+  "cor": "laranja",
+  "rumor": {
+    "clubeInteressado": "RB Bragantino",
+    "estagio": "proposta",
+    "fonte": "Lance",
+    "url": "https://www.lance.com.br/vasco/goias-encerra-as-negociacoes-com-o-vasco-por-lucas-rodrigues-veja-provavel-destino.html",
+    "data": "2026-12-29",
+    "titularComparado": "Eric Ramires",
+    "origem": "busca"
+  },
+  "jogador": {
+    "nome": "Lucas Rodrigues",
+    "clube": "Goiás",
+    "posicao": "Volante",
+    "idade": 19
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "R$ 28 MI",
+      "rotulo": "OFERTA DO BRAGANTINO",
+      "sub": "LUCAS RODRIGUES, 19 ANOS",
+      "alerta": "PROPOSTA NA MESA",
+      "narracao": "Lembra dele? O Goiás encerrou a negociação com o Vasco pelo Lucas Rodrigues… e, segundo o Lance, agora prioriza o Bragantino. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 6,
+      "decimais": 0,
+      "prefixo": "",
+      "sufixo": "",
+      "rotulo": "GOLS EM 2026",
+      "sub": "33 jogos e 1 assistência",
+      "narracao": "Volante de dezenove anos… trinta e três jogos, seis gols e uma assistência na temporada pelo Goiás."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS NO NACIONAL",
+      "sub": "SÉRIE B X SÉRIE A, EM 2026",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "L. Rodrigues (Goiás)",
+          "valor": 2,
+          "destaque": true
+        },
+        {
+          "nome": "Ramires (Bragantino)",
+          "valor": 1
+        }
+      ],
+      "narracao": "No Bragantino, o volante com mais jogos no Brasileirão foi o Eric Ramires: vinte e nove jogos e um gol. O garoto fez dois na Série B… em menos jogos."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "POR QUE O VASCO PERDEU A VEZ",
+      "grande": "R$ 28 MI",
+      "linha": "MESMO VALOR, ENTRADA MAIOR",
+      "nota": "segundo o Jogada10",
+      "narracao": "O Bragantino oferece os mesmos vinte e oito milhões… mas com uma entrada maior. E o Goiás, em crise financeira, precisa de dinheiro à vista."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Só 2 gols na Série B",
+        "Lesão no joelho em junho",
+        "Salto da Série B para a A"
+      ],
+      "narracao": "O ponto fraco: só dois gols na Série B… uma lesão no joelho em junho… e o salto para a Série A, aos dezenove anos."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "OFERTA DO BRAGANTINO",
+      "preco": "R$ 28 MI",
+      "tag": "Mesmo valor do Vasco",
+      "pergunta": "CABE NO BRAGANTINO?",
+      "narracao": "Vinte e oito milhões numa aposta de dezenove anos. O Vasco ficou para trás… e o Bragantino tem a vez. Cabe no Bragantino?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Lance! — Goiás encerra as negociações com o Vasco por Lucas Rodrigues; veja provável destino (29/12/2026, 19h43, Breno Prata; nota oficial do Goiás: garantias do Vasco não atenderam, decisão definitiva; transferência avaliada em R$ 28 milhões; Goiás passa a priorizar o RB Bragantino, disposto a pagar os mesmos R$ 28 milhões em menos parcelas)",
+      "url": "https://www.lance.com.br/vasco/goias-encerra-as-negociacoes-com-o-vasco-por-lucas-rodrigues-veja-provavel-destino.html"
+    },
+    {
+      "titulo": "Terra, via Jogada10 — Goiás encerra negociação com Vasco para venda de Lucas Rodrigues (29/12/2026; segundo a Itatiaia, o Goiás comunicou ao Vasco que negociará com o Bragantino; o Bragantino formalizou oferta no mesmo valor total, com entrada financeira maior; ainda sem assinatura)",
+      "url": "https://www.terra.com.br/esportes/futebol/mercado-da-bola/goias-encerra-negociacao-com-vasco-para-venda-de-lucas-rodrigues,80fc1af549fe1665eb5dd0621bdad352t7z9xhjr.html"
+    },
+    {
+      "titulo": "Portal 6 — Quem é Lucas Rodrigues, volante de 19 anos (26/11/2026; em 2026, 33 jogos, 6 gols e 1 assistência pelo Goiás; na Série B, 2 gols em 20 jogos)",
+      "url": "https://portal6.com.br/2026/11/26/quem-e-lucas-rodrigues-volante-de-19-anos-que-o-flamengo-quer-tirar-do-goias-por-cerca-de-r-42-milhoes/"
+    },
+    {
+      "titulo": "Bem Paraná — Athletico tenta trazer volante da seleção sub-20 (24/12/2026; 33 partidas, 6 gols e 1 assistência no ano; na Série B, 22 jogos e 2 gols)",
+      "url": "https://www.bemparana.com.br/esportes/atletico-paranaense/athletico-tenta-trazer-volante-da-selecao-sub-20-e-que-pode-bater-recorde/"
+    },
+    {
+      "titulo": "ESPN — Vasco e a joia do Goiás (11/12/2026; 19 anos; em 2026, 33 partidas, 6 gols e 1 assistência)",
+      "url": "https://www.espn.com.br/futebol/mercado-da-bola/artigo/_/id/17628382/vasco-acerta-contratacao-lucas-rodrigues-joia-goias"
+    },
+    {
+      "titulo": "VAVEL — Estatísticas do Red Bull Bragantino 2026, Brasileirão Série A (Eric Ramires: 29 jogos, 1 gol, 1 assistência, 1.662 minutos; o meio-campista com mais jogos à frente de Gabriel, 23, Fabinho, 22, Matheus Fernandes, 21, e Ignacio Sosa, 18)",
+      "url": "https://www.vavel.com/br/data/rb-bragantino/estatisticas"
+    },
+    {
+      "titulo": "ESPN — elenco do Red Bull Bragantino 2026 no Brasileirão (Ramires: 28 jogos, 1 gol, 1 assistência)",
+      "url": "https://www.espn.com/soccer/team/squad/_/id/6079/league/BRA.1"
+    },
+    {
+      "titulo": "Placar — Bragantino tem suspenso e dúvidas para enfrentar o Palmeiras (20/10/2026; \"volante Eric Ramires\")",
+      "url": "https://placar.com.br/brasileirao/bragantino-tem-suspenso-e-duvidas-no-dm-contra-o-palmeiras/"
+    },
+    {
+      "titulo": "SuperVasco — setorista do Goiás elogia Lucas Rodrigues, com informações do ge (12/12/2026; lesão no ligamento colateral medial do joelho em junho, seis semanas fora)",
+      "url": "https://www.supervasco.com/noticias/setorista-do-goias-elogia-lucas-rodrigues-proximo-do-vasco-461726.html"
+    }
+  ],
+  "capa": {
+    "grande": "R$ 28 MI",
+    "linha": "VASCO PERDEU A VEZ?"
+  }
+}
