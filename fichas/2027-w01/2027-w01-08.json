@@ -1,0 +1,90 @@
+{
+  "id": "2027-w01-08",
+  "semana": "2027-w01",
+  "posicao": 8,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "Guilherme Batista",
+    "clube": "Guarani",
+    "posicao": "Atacante"
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "7",
+      "rotulo": "GOLS NO PAULISTA SUB-20",
+      "sub": "PELO GUARANI EM 2026",
+      "alerta": "LONGE DO RADAR DOS GRANDES",
+      "narracao": "Sete gols no Paulista sub-20… num Guarani que pouca gente acompanha. Esse é o Guilherme Batista, atacante do Bugre. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2025",
+          "linha1": "Vice-artilheiro do time",
+          "linha2": "no Paulista sub-20"
+        },
+        {
+          "ano": "2026",
+          "linha1": "2 gols e 1 assistência",
+          "linha2": "nas 2 primeiras rodadas"
+        },
+        {
+          "ano": "2026",
+          "linha1": "7 gols no Paulista",
+          "linha2": "artilheiro do Bugre",
+          "destaque": true
+        }
+      ],
+      "narracao": "Em dois mil e vinte e cinco, foi o vice-artilheiro do time no Paulista da categoria. Em dois mil e vinte e seis, começou com dois gols e uma assistência nas duas primeiras rodadas."
+    },
+    {
+      "tipo": "numero",
+      "valor": 3,
+      "rotulo": "DE 5 GOLS DO TIME",
+      "sub": "participou de 3 dos 5 gols",
+      "narracao": "Quatro a zero no Porto e um a zero no Flamengo de Guarulhos: dos cinco gols do Guarani, ele participou de três."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "COPINHA 2027",
+      "grande": "GRUPO 2",
+      "linha": "SEDE EM JOSÉ BONIFÁCIO",
+      "narracao": "Na Copinha, o Guarani joga o grupo dois, em José Bonifácio, longe dos holofotes da capital."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Números só do estadual",
+        "Idade não divulgada",
+        "Precisa provar contra grandes"
+      ],
+      "narracao": "O ponto fraco: os números são só do Paulista sub-20, e contra a base dos grandes, como o Palmeiras, ele ainda precisa provar que é artilheiro de verdade."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "GARIMPO DO INTERIOR",
+      "preco": "SEM VALOR",
+      "tag": "Guarani, de Campinas",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Não tem valor divulgado, não tem holofote… é garimpo puro. Se fizer gol na Copinha, o preço sobe rápido. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Futebol Interior — Guia especial Copa SP 2027 (01/01/2027)",
+      "url": "https://www.futebolinterior.com.br/guia-especial-copa-sp-2027-128-clubes-255-jogos-e-a-cacada-aos-proximos-craques-do-futebol-brasileiro/"
+    },
+    {
+      "titulo": "ACidade ON — Artilheiro do Guarani no Paulista Sub-20, Guilherme Batista projeta duelo contra o Palmeiras (25/06/2026)",
+      "url": "https://www.acidadeon.com/campinas/esportes/artilheiro-do-guarani-no-paulista-sub-20-guilherme-batista-projeta-duelo-contra-o-palmeiras/amp/"
+    }
+  ]
+}

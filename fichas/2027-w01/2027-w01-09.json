@@ -1,0 +1,83 @@
+{
+  "id": "2027-w01-09",
+  "semana": "2027-w01",
+  "posicao": 9,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "Juan Potes",
+    "clube": "São Paulo",
+    "posicao": "Atacante (ponta)"
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "10",
+      "rotulo": "PARTICIPAÇÕES EM GOL",
+      "sub": "EM 39 JOGOS EM 2026",
+      "alerta": "COLOMBIANO MIRA O PROFISSIONAL",
+      "narracao": "Dez participações em gol em dois mil e vinte e seis… e um colombiano que quer usar a Copinha como escada. Esse é o Juan Potes, atacante do São Paulo. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 8,
+      "rotulo": "GOLS",
+      "sub": "e 2 assistências em 39 jogos",
+      "narracao": "Foram trinta e nove jogos, oito gols e duas assistências na base tricolor."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "ESTILO",
+      "grande": "1 × 1",
+      "linha": "JOGA ABERTO, GOSTA DO DRIBLE",
+      "narracao": "Joga pelos lados do campo e gosta do um contra um. É o tipo de jogador que a Copinha adora: campo aberto, marcação jovem e espaço para arriscar."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NASCIDO EM",
+      "grande": "2006",
+      "linha": "ÚLTIMA COPINHA POSSÍVEL",
+      "narracao": "E tem um detalhe: ele é de dois mil e seis. É a última Copinha que ele pode jogar. Ou aparece agora, ou a janela fecha.",
+      "nota": "só valem nascidos de 2006 a 2011"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Um gol a cada 5 jogos",
+        "Nome da pré-lista",
+        "Última chance na base"
+      ],
+      "narracao": "O ponto fraco: oito gols em trinta e nove jogos é pouco para atacante, quase um gol a cada cinco partidas."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VALOR NÃO DIVULGADO",
+      "preco": "2006",
+      "tag": "Grupo 15, São Carlos",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Na Copinha, o São Paulo joga em São Carlos. Valor de mercado? Não divulgado. Então eu te pergunto: cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Lance! — Atacante colombiano do São Paulo mira Copinha (27/12/2026)",
+      "url": "https://www.lance.com.br/sao-paulo/atacante-colombiano-do-sao-paulo-mira-copinha-para-se-aproximar-do-profissional.html"
+    },
+    {
+      "titulo": "Tribuna de Jundiaí — São Paulo na Copinha 2027: veja os inscritos (pré-lista, 23/12/2026)",
+      "url": "https://tribunadejundiai.com.br/mais/esportes/sao-paulo-na-copinha-2027-veja-os-inscritos/"
+    },
+    {
+      "titulo": "Gazeta Esportiva — São Paulo inscreve jogadores do profissional na Copinha 2027 (24/12/2026)",
+      "url": "https://www.gazetaesportiva.com/times/sao-paulo/sao-paulo-inscreve-jogadores-profissional-copinha-2027/"
+    },
+    {
+      "titulo": "Revista Oeste — Copinha 2027: 7 joias para ficar de olho (23/12/2026)",
+      "url": "https://revistaoeste.com/esporte/copinha-2027-jogadores-promessas-para-ficar-de-olho/"
+    }
+  ]
+}

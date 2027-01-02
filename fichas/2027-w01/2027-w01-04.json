@@ -1,0 +1,97 @@
+{
+  "id": "2027-w01-04",
+  "semana": "2027-w01",
+  "posicao": 4,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "Lucca Caramico",
+    "clube": "Corinthians",
+    "posicao": "Meia / volante"
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "17",
+      "rotulo": "GOLS NO BRASILEIRO SUB-17",
+      "sub": "2 DELES NA FINAL",
+      "alerta": "E ELE NEM É CENTROAVANTE",
+      "narracao": "Dezessete gols no Brasileiro sub-17… e ele nem é centroavante. Esse é o Lucca Caramico, meio-campista do Corinthians. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 2,
+      "rotulo": "GOLS NA FINAL",
+      "sub": "na ida, 3 a 0 no Cruzeiro",
+      "narracao": "E dois desses gols vieram justamente no jogo de ida da final, nos três a zero contra o Cruzeiro. Gol em decisão, coisa de quem não se esconde."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS NO BR SUB-17",
+      "sub": "UMA EDIÇÃO",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Davi Alves (2025)",
+          "valor": 19
+        },
+        {
+          "nome": "Thaylon (2026)",
+          "valor": 18
+        },
+        {
+          "nome": "Caramico (2026)",
+          "valor": 17,
+          "destaque": true
+        },
+        {
+          "nome": "Ryan Francisco (2023)",
+          "valor": 14
+        }
+      ],
+      "narracao": "Antes da volta, só o Thaylon, do Cruzeiro, tinha mais gols. E os dois chegaram perto do recorde de dezenove numa edição."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "SELEÇÃO SUB-17",
+      "grande": "ELOGIO",
+      "linha": "CONEXÃO COM O GOL",
+      "narracao": "O técnico da seleção sub-17, Dudu Patetuci, apontou ele para a Copinha: versátil no meio e com uma conexão muito grande com o gol.",
+      "nota": "Dudu Patetuci, técnico da seleção"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Números de sub-17",
+        "Vai encarar até 20 anos"
+      ],
+      "narracao": "O ponto fraco: os números são do sub-17. Na Copinha, ele encara adversários até três, quatro anos mais velhos e bem mais fortes fisicamente. É outro jogo."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "JOIA DE SEEDORF",
+      "preco": "SEM VALOR",
+      "tag": "Inscrito na Copinha 2027",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "É uma das três joias do Seedorf inscritas na Copinha. Valor? Ninguém divulgou. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "CBF — Thaylon pode se tornar maior artilheiro de uma edição do Brasileirão Sub-17 (03/11/2026)",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-sub17/thaylon-do-cruzeiro-pode-se-tornar-maior-artilheiro-de-uma-edicao-do-brasileirao-sub-17"
+    },
+    {
+      "titulo": "Jornal Opinião (entrevista do ge com Dudu Patetuci, técnico da seleção sub-17; 01/01/2027)",
+      "url": "https://jornalopiniao.net/tecnico-da-selecao-sub-17-aponta-dois-nomes-para-ficar-de-olho-na-copinha-e-analisa-favoritos"
+    },
+    {
+      "titulo": "Regional Notícia — Corinthians divulga os 30 inscritos para a Copinha 2027 (02/01/2027)",
+      "url": "https://www.regionalnoticia.com/noticia/9015/campo-grande/esportes/com-tres-joias-de-seedorf-corinthians-divulga-os-30-inscritos-para-a-copinha-2027-veja-a-lista-completa.html"
+    }
+  ]
+}

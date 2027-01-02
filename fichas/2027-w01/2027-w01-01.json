@@ -1,0 +1,102 @@
+{
+  "id": "2027-w01-01",
+  "semana": "2027-w01",
+  "posicao": 1,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "Thaylon",
+    "clube": "Cruzeiro",
+    "posicao": "Atacante",
+    "idade": 16
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "19",
+      "rotulo": "GOLS NO BRASILEIRO SUB-17",
+      "sub": "IGUALOU O RECORDE",
+      "alerta": "E ELE TEM SÓ 16 ANOS",
+      "narracao": "Dezenove gols num Brasileiro sub-17… igualou o recorde da competição. E ele tem só dezesseis anos. Esse é o Thaylon, atacante do Cruzeiro. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 26,
+      "rotulo": "GOLS EM 32 JOGOS",
+      "sub": "em 2026, nos registros da CBF",
+      "narracao": "Nos registros da CBF, foram vinte e seis gols em trinta e dois jogos em dois mil e vinte e seis."
+    },
+    {
+      "tipo": "barras",
+      "titulo": "ARTILHARIA SUB-17",
+      "sub": "RECORDES DE UMA EDIÇÃO",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Thaylon (2026)",
+          "valor": 19,
+          "destaque": true
+        },
+        {
+          "nome": "Davi Alves (2025)",
+          "valor": 19
+        },
+        {
+          "nome": "Lázaro (2019)",
+          "valor": 14
+        },
+        {
+          "nome": "Ryan Francisco (2023)",
+          "valor": 14
+        }
+      ],
+      "narracao": "Com isso, ele empatou com o Davi Alves, do Athletico, dono da marca de dezenove gols. Lázaro e Ryan Francisco pararam em catorze."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "DEZEMBRO DE 2026",
+      "grande": "€ 6,5 MI",
+      "linha": "PROPOSTA DA ALEMANHA RECUSADA",
+      "narracao": "Em dezembro, o Cruzeiro recusou uma proposta de seis milhões e meio de euros vinda da Alemanha… sem ele ter estreado no profissional."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Nenhum jogo no profissional",
+        "16 anos contra até 20"
+      ],
+      "narracao": "O ponto fraco: nenhum jogo no profissional ainda. E na Copinha, ele vai enfrentar marcadores até quatro anos mais velhos."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "MULTA RESCISÓRIA",
+      "preco": "€ 100 MI",
+      "tag": "Já convocado ao sub-17",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "O contrato vai até dois mil e vinte e nove, com multa de cem milhões de euros. Fora do alcance de quase todo mundo… mas cabe no seu time?",
+      "conversao": "contrato até 2029"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Jornal Opinião (entrevista do ge com Dudu Patetuci, técnico da seleção sub-17; 01/01/2027)",
+      "url": "https://jornalopiniao.net/tecnico-da-selecao-sub-17-aponta-dois-nomes-para-ficar-de-olho-na-copinha-e-analisa-favoritos"
+    },
+    {
+      "titulo": "Lance! — Joias do Cruzeiro para ficar de olho em 2027 (27/12/2026)",
+      "url": "https://www.lance.com.br/cruzeiro/joias-do-cruzeiro-quatro-jovens-para-ficar-de-olho-em-2027.html"
+    },
+    {
+      "titulo": "CBF — Thaylon pode se tornar maior artilheiro de uma edição do Brasileirão Sub-17 (03/11/2026)",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-sub17/thaylon-do-cruzeiro-pode-se-tornar-maior-artilheiro-de-uma-edicao-do-brasileirao-sub-17"
+    },
+    {
+      "titulo": "CBF — perfil de Thaylon Barbosa, temporada 2026 (32 jogos, 26 gols)",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/atletas/copa-do-brasil/sub-17/2026/773303"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "2027-w01-06",
+  "semana": "2027-w01",
+  "posicao": 6,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "Arthur Izaque",
+    "clube": "Botafogo",
+    "posicao": "Centroavante",
+    "idade": 19
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "12",
+      "rotulo": "GOLS NO SUB-20 EM 2026",
+      "sub": "ARTILHEIRO DO BOTAFOGO",
+      "alerta": "REVELADO LONGE DO RIO",
+      "narracao": "Doze gols no sub-20 em dois mil e vinte e seis… artilheiro do Botafogo, e revelado longe do Rio. Esse é o Arthur Izaque, centroavante de dezenove anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "BASE",
+          "linha1": "América-MG",
+          "linha2": "e Ferroviária"
+        },
+        {
+          "ano": "2025",
+          "linha1": "Chega ao Botafogo",
+          "linha2": "campeão carioca sub-20"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Artilheiro do sub-20",
+          "linha2": "e 6 jogos no profissional",
+          "destaque": true
+        }
+      ],
+      "narracao": "Mineiro de Belo Horizonte, passou por América e Ferroviária, chegou ao Botafogo em dois mil e vinte e cinco e já foi campeão carioca sub-20."
+    },
+    {
+      "tipo": "numero",
+      "valor": 3,
+      "rotulo": "GOLS NA COPINHA 2026",
+      "sub": "e 1 assistência",
+      "narracao": "Na última Copinha, três gols e uma assistência. Desde que chegou à base do Botafogo, já são cinquenta e nove jogos e treze gols."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "NO PROFISSIONAL",
+      "grande": "6",
+      "linha": "JOGOS NO CARIOCA",
+      "narracao": "E ele já sentiu o gosto do profissional: seis jogos no Carioca, com uma assistência. Pouco tempo, mas suficiente para mostrar que não treme.",
+      "nota": "com 1 assistência"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "12 gols em 48 jogos",
+        "1 assistência no ano"
+      ],
+      "narracao": "O ponto fraco: doze gols em quarenta e oito jogos é média baixa para um centroavante. E foi só uma assistência no ano inteiro."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VALOR NÃO DIVULGADO",
+      "preco": "CAMISA 9",
+      "tag": "Grupo 13, Ribeirão Preto",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Na Copinha, o Botafogo joga em Ribeirão Preto, com Capivariano no grupo. Camisa nove da base alvinegra… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Lance! — Artilheiro do Botafogo Sub-20 projeta Copinha (30/12/2026)",
+      "url": "https://www.lance.com.br/botafogo/artilheiro-do-botafogo-sub-20-projeta-copinha-e-fala-sobre-responsabilidade.html"
+    }
+  ]
+}

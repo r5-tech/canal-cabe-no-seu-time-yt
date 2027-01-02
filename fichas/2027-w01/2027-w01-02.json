@@ -1,0 +1,83 @@
+{
+  "id": "2027-w01-02",
+  "semana": "2027-w01",
+  "posicao": 2,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "David Nogueira",
+    "clube": "Santos",
+    "posicao": "Atacante",
+    "idade": 17
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "15",
+      "rotulo": "GOLS EM 22 JOGOS",
+      "sub": "NO SUB-17 DO SANTOS",
+      "alerta": "E JÁ DECIDIU CONTRA O PALMEIRAS",
+      "narracao": "Quinze gols em vinte e dois jogos no sub-17… e um gol que derrubou o Palmeiras no sub-20. Esse é o David Nogueira, atacante do Santos, dezessete anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "barras",
+      "titulo": "GOLS NO SUB-17",
+      "sub": "EM 2026, POR CAMPEONATO",
+      "decimais": 0,
+      "barras": [
+        {
+          "nome": "Brasileiro (17 j)",
+          "valor": 9,
+          "destaque": true
+        },
+        {
+          "nome": "Paulista (5 j)",
+          "valor": 6
+        }
+      ],
+      "narracao": "Foram nove gols em dezessete jogos no Brasileiro sub-17, e seis em cinco no Paulista. Mais de um por jogo no estadual."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "SEMI DO PAULISTA SUB-20",
+      "grande": "2 × 1",
+      "linha": "SOBRE O PALMEIRAS",
+      "narracao": "Em novembro, subiu para o sub-20, saiu do banco na semifinal do Paulista e fez o gol da vitória por dois a um sobre o Palmeiras.",
+      "nota": "saiu do banco e decidiu"
+    },
+    {
+      "tipo": "destaque",
+      "topo": "FAMÍLIA DE BOLA",
+      "grande": "IRMÃOS",
+      "linha": "NETO JOGA PELO AMÉRICA-SP",
+      "narracao": "E é coisa de família: filho do ex-santista Edimilson, ele tem um irmão, o Neto, inscrito pelo América na mesma Copinha.",
+      "nota": "filho do ex-santista Edimilson"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "17 anos contra até 20",
+        "Amostra curta no sub-20"
+      ],
+      "narracao": "O ponto fraco: no sub-20, a amostra ainda é curta. E ele vai encarar zagueiros até três anos mais velhos."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "CONTRATO ATÉ",
+      "preco": "JUL/2028",
+      "tag": "Estreia contra o Itabaiana",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Tem contrato com o Santos até julho de dois mil e vinte e oito. E aí: cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Lance! — David Nogueira mira Copinha 2027 e divide sonho com o irmão (31/12/2026)",
+      "url": "https://www.lance.com.br/santos/destaque-do-santos-david-nogueira-mira-copinha-2027-e-divide-sonho-com-irmao.html"
+    }
+  ]
+}

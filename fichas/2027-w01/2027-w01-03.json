@@ -1,0 +1,74 @@
+{
+  "id": "2027-w01-03",
+  "semana": "2027-w01",
+  "posicao": 3,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "Luiz Fernando",
+    "clube": "Corinthians",
+    "posicao": "Atacante",
+    "idade": 19
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "21",
+      "rotulo": "GOLS EM 2026",
+      "sub": "ARTILHEIRO DA BASE DO TIMÃO",
+      "alerta": "NA ÚLTIMA COPINHA FEZ SÓ 1",
+      "narracao": "Vinte e um gols em dois mil e vinte e seis, artilheiro da base do Corinthians… mas na última Copinha, fez só um. Esse é o Luiz Fernando, atacante de dezenove anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 11,
+      "rotulo": "GOLS NO BR SUB-20",
+      "sub": "em 21 jogos",
+      "narracao": "No Brasileiro sub-20, onze gols em vinte e um jogos. Um gol a cada dois jogos, contra as bases dos melhores times do país."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "CONTRATO",
+      "grande": "RENOVOU",
+      "linha": "EM OUTUBRO DE 2026",
+      "narracao": "O Corinthians não quis correr risco: renovou o contrato dele em outubro."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "COPINHA 2026",
+      "grande": "1 + 1",
+      "linha": "GOL E ASSISTÊNCIA EM 4 JOGOS",
+      "narracao": "Na Copinha passada, foram quatro jogos, um gol e uma assistência. Pouco demais para quem é o artilheiro do time… e ele sabe disso."
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Só 1 gol na Copinha 2026",
+        "Precisa provar no mata-mata"
+      ],
+      "narracao": "O ponto fraco é justamente esse: quando a vitrine foi a Copinha, ele sumiu. Agora, aos dezenove, tem a chance de apagar isso."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "INSCRITO NA COPINHA",
+      "preco": "RENOVADO",
+      "tag": "Candidato à artilharia",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Está inscrito e é candidato à artilharia. Se fizer na Copinha o que fez no ano, vai ser difícil segurar. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Revista Oeste — Copinha 2027: 7 joias para ficar de olho (23/12/2026)",
+      "url": "https://revistaoeste.com/esporte/copinha-2027-jogadores-promessas-para-ficar-de-olho/"
+    },
+    {
+      "titulo": "Regional Notícia — Corinthians divulga os 30 inscritos para a Copinha 2027 (02/01/2027)",
+      "url": "https://www.regionalnoticia.com/noticia/9015/campo-grande/esportes/com-tres-joias-de-seedorf-corinthians-divulga-os-30-inscritos-para-a-copinha-2027-veja-a-lista-completa.html"
+    }
+  ]
+}

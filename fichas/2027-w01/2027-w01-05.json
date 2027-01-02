@@ -1,0 +1,79 @@
+{
+  "id": "2027-w01-05",
+  "semana": "2027-w01",
+  "posicao": 5,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "Gabriel Capella",
+    "clube": "Criciúma",
+    "posicao": "Atacante",
+    "idade": 20
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "50",
+      "rotulo": "JOGOS EM 2026",
+      "sub": "ENTRE BASE E PROFISSIONAL",
+      "alerta": "E AINDA PODE JOGAR A COPINHA",
+      "narracao": "Cinquenta jogos em dois mil e vinte e seis, entre base e profissional… e ele ainda pode jogar a Copinha. Esse é o Gabriel Capella, atacante do Criciúma, vinte anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 13,
+      "rotulo": "GOLS",
+      "sub": "e 3 assistências no ano",
+      "narracao": "Foram treze gols e três assistências, somando tudo."
+    },
+    {
+      "tipo": "numero",
+      "valor": 5,
+      "rotulo": "GOLS NO SUB-20",
+      "sub": "em 24 jogos, segundo a CBF",
+      "narracao": "Só no sub-20, segundo a CBF, foram vinte e quatro jogos e cinco gols. O resto veio em outras competições da base e no time de cima."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "COPINHA 2027",
+      "grande": "GRUPO 30",
+      "linha": "NA CAPITAL PAULISTA",
+      "narracao": "Na Copinha, o Criciúma está no grupo trinta, na capital, com São Bernardo, Canaã e Juventus. Um dos quatro catarinenses semifinalistas do estadual sub-20.",
+      "nota": "com São Bernardo, Canaã e Juventus"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Última Copinha: é de 2006",
+        "Estava na pré-lista"
+      ],
+      "narracao": "O ponto fraco: ele é de dois mil e seis, então é a última Copinha. E o nome dele apareceu na pré-lista, sem confirmação da lista final."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VALOR NÃO DIVULGADO",
+      "preco": "20 ANOS",
+      "tag": "Cria do Tigre",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Experiência de profissional com idade de Copinha. Num torneio de garotos, isso pesa… e pode ser o diferencial do Tigre. Cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Futebol Interior — Guia especial Copa SP 2027 (01/01/2027)",
+      "url": "https://www.futebolinterior.com.br/guia-especial-copa-sp-2027-128-clubes-255-jogos-e-a-cacada-aos-proximos-craques-do-futebol-brasileiro/"
+    },
+    {
+      "titulo": "CBF — perfil de Gabriel Capella (nascido em 16/04/2006; 24 jogos e 5 gols no sub-20 em 2026)",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/atletas/campeonato-brasileiro/sub-20/2026/711961"
+    },
+    {
+      "titulo": "Brasileirão.com.br — Copinha 2027: catarinenses estreiam no domingo (27/12/2026)",
+      "url": "https://www.brasileirao.com.br/copinha-2027-estreias-catarinenses"
+    }
+  ]
+}

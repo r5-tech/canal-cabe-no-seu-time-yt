@@ -1,0 +1,89 @@
+{
+  "id": "2027-w01-07",
+  "semana": "2027-w01",
+  "posicao": 7,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "Coutinho",
+    "clube": "Palmeiras",
+    "posicao": "Meia",
+    "idade": 20
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "4ª",
+      "rotulo": "COPINHA DA CARREIRA",
+      "sub": "AOS 20 ANOS",
+      "alerta": "E JÁ ESTREOU NO PROFISSIONAL",
+      "narracao": "Quarta Copinha da carreira… e agora ele chega como quem já estreou no profissional. Esse é o Coutinho, meia e capitão do sub-20 do Palmeiras, vinte anos. Cabe no seu time?"
+    },
+    {
+      "tipo": "linhaDoTempo",
+      "titulo": "A HISTÓRIA",
+      "itens": [
+        {
+          "ano": "2021",
+          "linha1": "Chega ao Palmeiras"
+        },
+        {
+          "ano": "2024",
+          "linha1": "Primeira Copinha"
+        },
+        {
+          "ano": "2026",
+          "linha1": "Campeão paulista sub-20",
+          "linha2": "e estreia no profissional",
+          "destaque": true
+        }
+      ],
+      "narracao": "Chegou ao Palmeiras em dois mil e vinte e um, jogou a primeira Copinha em dois mil e vinte e quatro… e em dois mil e vinte e seis levantou o Paulista sub-20."
+    },
+    {
+      "tipo": "numero",
+      "valor": 2,
+      "rotulo": "JOGOS NO BRASILEIRÃO",
+      "sub": "estreia em novembro de 2026",
+      "narracao": "Em novembro, estreou no Brasileirão: dois jogos, contra Chapecoense e Coritiba."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "ELE DISSE:",
+      "grande": "COPA",
+      "linha": "\"É NOSSA COPA DO MUNDO\"",
+      "narracao": "E ele sabe o peso do torneio: disse que a Copinha é a Copa do Mundo da base, e que agora é um dos mais experientes do grupo.",
+      "nota": "agora é um dos mais experientes"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Última Copinha: tem 20 anos",
+        "Só 2 jogos no profissional"
+      ],
+      "narracao": "O ponto fraco: aos vinte anos, é a última Copinha dele. E dois jogos no profissional ainda é amostra pequena para o nível do Palmeiras."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VALOR NÃO DIVULGADO",
+      "preco": "CAPITÃO",
+      "tag": "Grupo 25 da Copinha",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Na Copinha, o Palmeiras tem Pinheiro, Cascavel e Santa Cruz no grupo. Sem vaga garantida no elenco principal… cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Palmeiras — Sub-20 inicia preparação para a Copinha e Coutinho projeta torneio (16/12/2026)",
+      "url": "https://palmeiras.com.br/noticias/sub-20-inicia-preparacao-para-copinha-e-coutinho-projeta-torneio-apos-estreia-no-profissional/"
+    },
+    {
+      "titulo": "Revista Oeste — Copinha 2027: 7 joias para ficar de olho (23/12/2026)",
+      "url": "https://revistaoeste.com/esporte/copinha-2027-jogadores-promessas-para-ficar-de-olho/"
+    }
+  ]
+}

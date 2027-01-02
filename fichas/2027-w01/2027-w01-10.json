@@ -1,0 +1,84 @@
+{
+  "id": "2027-w01-10",
+  "semana": "2027-w01",
+  "posicao": 10,
+  "tema": "Sub-20 de olho na Copinha 2027",
+  "cor": "rosa",
+  "jogador": {
+    "nome": "Marvin Ávila",
+    "clube": "São Paulo",
+    "posicao": "Atacante",
+    "idade": 18
+  },
+  "voz": "narrador",
+  "velocidade": 1.15,
+  "musica": "scout-01",
+  "cenas": [
+    {
+      "tipo": "gancho",
+      "numero": "3 EM 3",
+      "rotulo": "JOGOS COM PART. EM GOL",
+      "sub": "NO SUB-20 DO SÃO PAULO",
+      "alerta": "E ELE NEM É BRASILEIRO",
+      "narracao": "Três jogos, três participações em gol… e ele nem é brasileiro. Esse é o Marvin Ávila, guatemalteco de dezoito anos, atacante do sub-20 do São Paulo. Cabe no seu time?"
+    },
+    {
+      "tipo": "numero",
+      "valor": 2,
+      "rotulo": "ASSISTÊNCIAS",
+      "sub": "nos primeiros jogos no sub-20",
+      "narracao": "Chegou ao São Paulo em dois mil e vinte e seis e não pediu licença: duas assistências logo nos primeiros jogos pelo sub-20."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "PAULISTA SUB-20",
+      "grande": "GOL",
+      "linha": "DA VITÓRIA CONTRA O UNIÃO SJ",
+      "narracao": "E no Paulista da categoria, foi dele o gol da vitória contra o União São João. Atacante que decide cedo."
+    },
+    {
+      "tipo": "destaque",
+      "topo": "COPINHA 2027",
+      "grande": "GRUPO 15",
+      "linha": "SÃO PAULO EM SÃO CARLOS",
+      "narracao": "Na Copinha, o São Paulo joga o grupo quinze, em São Carlos, com o Quixadá no caminho. Vitrine perfeita para quem pouca gente viu jogar.",
+      "nota": "Quixadá no caminho"
+    },
+    {
+      "tipo": "pontoFraco",
+      "titulo": "O PONTO FRACO",
+      "itens": [
+        "Amostra de só 3 jogos",
+        "Nome da pré-lista",
+        "13 atacantes na disputa"
+      ],
+      "narracao": "O ponto fraco: a amostra é pequena, só três jogos. E na pré-lista do São Paulo, ele divide o ataque com outros doze nomes."
+    },
+    {
+      "tipo": "veredito",
+      "topo": "VALOR NÃO DIVULGADO",
+      "preco": "18 ANOS",
+      "tag": "Guatemalteco no Tricolor",
+      "pergunta": "CABE NO SEU TIME?",
+      "narracao": "Preço? Ninguém divulgou. Mas se ele repetir na Copinha o que fez no sub-20, o São Paulo tem um problema bom. E aí: cabe no seu time?"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Revista Oeste — Copinha 2027: 7 joias para ficar de olho (23/12/2026)",
+      "url": "https://revistaoeste.com/esporte/copinha-2027-jogadores-promessas-para-ficar-de-olho/"
+    },
+    {
+      "titulo": "Tribuna de Jundiaí — São Paulo na Copinha 2027: veja os inscritos (pré-lista, 23/12/2026)",
+      "url": "https://tribunadejundiai.com.br/mais/esportes/sao-paulo-na-copinha-2027-veja-os-inscritos/"
+    },
+    {
+      "titulo": "Lance! — Atacante colombiano do São Paulo mira Copinha (27/12/2026)",
+      "url": "https://www.lance.com.br/sao-paulo/atacante-colombiano-do-sao-paulo-mira-copinha-para-se-aproximar-do-profissional.html"
+    }
+  ],
+  "capa": {
+    "grande": "3 EM 3",
+    "linha": "GUATEMALTECO DE 18 ANOS"
+  }
+}
